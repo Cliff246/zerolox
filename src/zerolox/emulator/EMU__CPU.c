@@ -1567,6 +1567,7 @@ OPERATION(major_returnp)
 	OPERATION_SETUP;
 
 	uint32_t rp = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_return_pointer);	
+	if (rp & 1) MY_FAULT("return target must be parcel aligned");
 	
 	output.pc_set_or_add = false;	
 	output.pc_changed = true;
