@@ -14,15 +14,16 @@ path. One general register read and one register write can occur per cycle.
 General register dependencies resolve by keeping one instruction in execute
 until its final write. A fused accumulator move supplies the new value to
 either ALU operand that reads the move destination. Taken branches redirect
-fetch. Stores invalidate prefetched instructions so code written immediately
-before execution is visible. The single fetch buffer and shared bus can leave
-cycles between retirements, even on a zero-wait-state bus.
+fetch. Stores preserve prefetched instructions. Software must keep executable
+bytes unchanged while the core is running. The single fetch buffer and shared
+bus can leave cycles between retirements, even on a zero-wait-state bus.
 
 ## Interface
 
 Reset is synchronous and active high. After reset deasserts, the core spends
 30 clocks clearing the general register file through its write port. It then
-fetches from byte address zero.
+fetches from byte address zero. Instruction addresses must be even. An odd
+indirect jump or return target faults before the instruction changes state.
 
 A bus transfer occurs on a rising edge with both `bus_valid` and `bus_ready`
 high. The core holds the request stable while it waits. `bus_addr[19:0]` is the

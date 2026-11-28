@@ -22,8 +22,8 @@ module zlx1_decode
     wire [1:0] minor_width = first[10:9];
     wire [2:0] minor_offset = first[8:6];
     wire [9:0] major = first[15:6];
-    wire [10:0] imm11 = {second[0], second[10:6], second[15:11]};
-    wire [8:0] imm9 = {second[0], second[8:6], second[15:11]};
+    wire [10:0] imm11 = {second[15:11], second[10:6], second[0]};
+    wire [8:0] imm9 = {second[15:11], second[8:6], second[0]};
     wire [31:0] displacement10 = {{21{first[10]}}, first[10:1], 1'b0};
     wire [31:0] displacement8 = {{23{first[8]}}, first[8:1], 1'b0};
     wire [31:0] displacement21 = {{10{first[5]}}, field_b, second, 1'b0};
@@ -229,10 +229,10 @@ module zlx1_decode
                 23, 24, 25, 26, 27, 28, 29, 30, 44, 45, 46, 47, 48, 49, 51:
                 begin
                     operation = OP_ALU;
-                    right_reg = second[10:6];
+                    right_reg = second[5:1];
                     destination = second[15:11];
-                    move_from = second[0] ? second[5:1] : AC;
-                    move_to = second[0] ? AC : second[5:1];
+                    move_from = second[0] ? second[10:6] : AC;
+                    move_to = second[0] ? AC : second[10:6];
                     case (major)
                         24: alu_function = ALU_SUB;
                         25: alu_function = ALU_SLL;
@@ -282,8 +282,8 @@ module zlx1_decode
                 57, 58:
                 begin
                     operation = major[0] ? OP_PUSH3 : OP_POP3;
-                    right_reg = second[10:6];
-                    widths = {second[0], second[15:11]};
+                    destination = second[10:6];
+                    widths = {second[15:11], second[0]};
                     if (widths[1:0] == 3 || widths[3:2] == 3 || widths[5:4] == 3)
                         operation = OP_FAULT;
                     if (major == 58 &&

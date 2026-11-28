@@ -1,7 +1,7 @@
 """Experimental instruction selection and iterative layout."""
 import re
 import extra
-from model import Error, CURRENT_ISA, V3_ISA, LEGACY_ISA, legacy_encoding, mnemonic
+from model import Error, CURRENT_ISA, V5_ISA, V4_ISA, V3_ISA, LEGACY_ISA, legacy_encoding, mnemonic
 from opcodes import LEGACY_REG_SELECTOR
 from dialect import lower
 from syntax import split_args
@@ -96,14 +96,14 @@ def select(rec,symbols,pc,target=CURRENT_ISA):
 def link(obj):
     if obj.get('format') != 'zerolox-experiment-2':
         raise Error('unsupported experimental object format')
-    if obj.get('target') not in (CURRENT_ISA, V3_ISA, LEGACY_ISA, 'zerolox1'):
+    if obj.get('target') not in (CURRENT_ISA, V5_ISA, V4_ISA, V3_ISA, LEGACY_ISA, 'zerolox1'):
         raise Error(f"unsupported ISA target {obj.get('target')!r}")
     records = obj['records']
     sizes = []
     for record in records:
         if record['kind'] != 'instruction':
             sizes.append(0)
-        elif (obj['target'] == CURRENT_ISA and record['operation'] in extra.COMPACT_IMMEDIATE
+        elif (obj['target'] in (CURRENT_ISA, V5_ISA, V4_ISA) and record['operation'] in extra.COMPACT_IMMEDIATE
               and len(record['args']) == 2):
             sizes.append(2)
         elif mnemonic(record) in ('calli', 'm.calli', 'bcall10', 'm.bcall10', 'blink10', 'm.blink10', 'get5', 'm.get5'):

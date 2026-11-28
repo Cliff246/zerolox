@@ -1,5 +1,7 @@
 currently_in:
 
+See [Zerolox-1 wire forms](wire-forms.md) for parcel layouts and opcode assignments.
+
 w = watched and may be redone
 p = pending
 f = future(may be redone)
@@ -19,11 +21,11 @@ majors:
 	1 | retired popp slot  | Faults on ZLX-1.
 	2 | get16	|			|
 	3 | get32	|			|
-    2 | push3, pop3 | 5_655 | Three registers with independent widths.
-    2 | ori, andi, xori     | 5_b5 | signed 11-bit immediate
-    2 | slli, srli, srai    | 5_b5 | low 5 bits of the 11-bit shift count
-    2 | extb                | 5_b5 | rd = (rs >> index) & 1, bit 0 is least significant, ZLX-1 accepts 0..31
-    2 | sext                | 5_b5 | sign-extend the low 1..32 bits of the source
+    2 | push3, pop3 | 5_556 | Three registers with independent widths.
+    2 | ori, andi, xori     | 5_5b | signed 11-bit immediate
+    2 | slli, srli, srai    | 5_5b | low 5 bits of the 11-bit shift count
+    2 | extb                | 5_5b | rd = (rs >> index) & 1, bit 0 is least significant, ZLX-1 accepts 0..31
+    2 | sext                | 5_5b | sign-extend the low 1..32 bits of the source
     1 | anda, xora, ora     | 5    | accumulator receives the result
     1 | aand, axor, aor     | 5    | named register receives the result
 	2 | addi	|			|
@@ -46,10 +48,12 @@ Comparisons take `rd, lhs, rhs` and write 1 for true or 0 for false to `rd`.
 `clt` and `cge` compare signed 32-bit integers. The `u` forms compare unsigned
 values. `ceq` and `cneq` compare all 32 bits for equality and inequality.
 
-Each register major above has its own provisional opcode. In parcel two,
-the low six bits are the move register followed by the direction bit. Direction
-zero copies ac to the named register. Direction one copies that register to ac.
-Six zero bits discard the copy into z0.
+Each register major above has its own provisional opcode. The first parcel
+contains the left operand. The second parcel is
+`[destination5][move-register5][right-source5][direction1]` from most to least
+significant. Direction zero copies ac to the move register. Direction one
+copies the move register to ac. A zero move field with direction zero
+discards the copy into z0.
 
 The move latches its source first. The ALU then reads its operands, including the
 moved value if it reads the move destination. Both writes commit together. Two
@@ -63,16 +67,22 @@ The one-parcel major `55` format uses `[class5][magnitude5][register5][0]`.
 | 4, 5, 6 | slli, srli, srai in place | 1…31. Field zero is reserved on ZLX-1. |
 | 7, 8 | getpos, getneg | 1…32. Write the positive or negative magnitude. |
 
+For a second parcel written as `[T5][S5][F5][X1]`, register operands use F
+before S and T. In `5_5b`, T and S hold the upper ten immediate bits and X
+holds the low bit. In `5_529`, S instead holds the two-bit access width
+followed by three offset bits. The `5_g` long branch and call forms take the
+low 16 displacement bits from parcel two and the high five from parcel one.
+`get32` uses `5_g_g` and takes the high 16 bits from parcel two and the low 16
+from parcel three. Bytes within each parcel are little-endian.
+
 Memory width codes 0, 1, and 2 select 8, 16, and 32 bits. Code 3 faults on ZLX-1 and is reserved for 64-bit transfers. The retired push and pop slots are reserved for 64-bit stack operations.
 
 `bcall10`, `bcall21`, and `jcall` save the full 32-bit old rp in a four-byte stack slot. `jret` restores it and advances sp by four bytes. Rebuild code that assumes the old three-byte stack layout.
 
 `push3` and `pop3` take three sized registers, for example
-`push3 t0.8, t1.16, t2.32`. The `5_655` fields are `r1, widths, r2, r3`.
-The width pairs in `b6` occupy bits 1:0 for r1, 3:2 for r2, and 5:4 for r3.
-Each pair uses the ordinary ZLX-1 memory width codes.
-In parcel two, bits 15:11 hold the low five bits of `b6`, bits 10:6 hold r2,
-bits 5:1 hold r3, and bit 0 holds the high bit of `b6`.
+`push3 t0.8, t1.16, t2.32`. In `5_556`, r1 is in P1.F. P2 contains
+`[widths[5:1]][r3][r2][widths[0]]`. The width pairs occupy bits 1:0 for r1,
+3:2 for r2, and 5:4 for r3.
 
 Push predecrements sp separately for each operand in source order. Pop reads
 in reverse order and zero-extends each value into its associated destination,

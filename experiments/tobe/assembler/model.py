@@ -1,7 +1,9 @@
 """Shared types and register definitions."""
 
 SOURCE_SYNTAX = 'zerolox-source-v1'
-CURRENT_ISA = 'zerolox1-emu-v4'
+CURRENT_ISA = 'zerolox1-emu-v6'
+V5_ISA = 'zerolox1-emu-v5'
+V4_ISA = 'zerolox1-emu-v4'
 V3_ISA = 'zerolox1-emu-v3'
 LEGACY_ISA = 'zerolox1-legacy-emu-v1'
 

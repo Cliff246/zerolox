@@ -92,8 +92,8 @@ typedef enum ZLX_ISA_minor_format_type
 {
 	ZLX_ISA_minor_format_type_invalid,
 	ZLX_ISA_minor_format_type_55,
-	ZLX_ISA_minor_format_type_235,
-	ZLX_ISA_minor_format_type_28,
+	ZLX_ISA_minor_format_type_532,
+	ZLX_ISA_minor_format_type_82,
 	ZLX_ISA_minor_format_type_a,
 }ZLX_ISA_minor_format_type_t;
 
@@ -105,18 +105,20 @@ typedef struct ZLX_ISA_Minor_format_55
 	uint8_t b5;
 }ZLX_ISA_Minor_format_55_t;
 
-typedef struct ZLX_ISA_Minor_format_235
+typedef struct ZLX_ISA_Minor_format_532
 {
-	uint8_t a2;
-	uint8_t b3;
-	uint8_t c5;
-}ZLX_ISA_Minor_format_235_t;
+	/* [op5][width][selector][reg][1] */
+	uint8_t reg;
+	uint8_t selector;
+	uint8_t width;
+}ZLX_ISA_Minor_format_532_t;
 
-typedef struct ZLX_ISA_Minor_format_28
+typedef struct ZLX_ISA_Minor_format_82
 {
-	uint8_t a2;
-	uint8_t b8;
-}ZLX_ISA_Minor_format_28_t;
+	/* [op5][selector][payload][1] */
+	uint8_t payload;
+	uint8_t selector;
+}ZLX_ISA_Minor_format_82_t;
 
 typedef struct ZLX_ISA_Minor_format_a
 {
@@ -137,8 +139,8 @@ typedef struct ZLX_ISA_Minor
 	union
 	{
 		ZLX_ISA_Minor_format_55_t u__format_55;
-		ZLX_ISA_Minor_format_235_t u__format_235;
-		ZLX_ISA_Minor_format_28_t u__format_28;
+		ZLX_ISA_Minor_format_532_t u__format_532;
+		ZLX_ISA_Minor_format_82_t u__format_82;
 		ZLX_ISA_Minor_format_a_t u__format_a;
 	};
 }ZLX_ISA_Minor_t;
@@ -276,49 +278,39 @@ typedef enum ZLX_ISA_major_format_type
 	ZLX_ISA_major_format_type_5,
 	ZLX_ISA_major_format_type_55,
 	ZLX_ISA_major_format_type_5_5551,
-	ZLX_ISA_major_format_type_5_952,
-	ZLX_ISA_major_format_type_32,
-	ZLX_ISA_major_format_type_5_b5,
-	ZLX_ISA_major_format_type_5_f,
-	ZLX_ISA_major_format_type_5_f_f,
-	ZLX_ISA_major_format_type_5_655,
-	ZLX_ISA_major_format_type_5_53251,
+	ZLX_ISA_major_format_type_5_529,
+	ZLX_ISA_major_format_type_23,
+	ZLX_ISA_major_format_type_5_5b,
+	ZLX_ISA_major_format_type_5_g,
+	ZLX_ISA_major_format_type_5_g_g,
+	ZLX_ISA_major_format_type_5_556,
+	ZLX_ISA_major_format_type_5_52351,
 }ZLX_ISA_major_format_type_t;
 
 
 
 typedef struct ZLX_ISA_Major_format_5_5551
 {
-	// [opcode][left][0] [destination][right][move register][direction]
-
-	//parcel1
-	uint8_t a5;
-	//parcel2
-	uint8_t b5;
-	uint8_t c5;
-	uint8_t d5;
-	uint8_t e1;
+	/* [op10][rs1][0] [rd][move][rs2][direction] */
+	uint8_t rs1;
+	uint8_t rs2;
+	uint8_t move;
+	uint8_t rd;
+	uint8_t direction;
 }ZLX_ISA_Major_format_5_5551_t;
 
-typedef struct ZLX_ISA_Major_format_5_952
+typedef struct ZLX_ISA_Major_format_5_529
 {
-	//[opcode][a5][1]
-	//[b9{0:4}][d2][b9{5:7}][c5][b9{8}
-	uint8_t a5;
-
-	//imm9
-	uint16_t b9;
-
-	uint8_t c5;
-
-	uint8_t d2;
-
-
-}ZLX_ISA_Major_format_5_952_t;
+	/* [op10][base][0] [offset[8:4]][width][offset[3:1]][reg][offset[0]] */
+	uint8_t base;
+	uint8_t reg;
+	uint8_t width;
+	uint16_t offset;
+}ZLX_ISA_Major_format_5_529_t;
 
 typedef struct ZLX_ISA_Major_format_5
 {
-	//[opcode][a5][1]
+	//[opcode][a5][0]
 	uint8_t a5;
 }ZLX_ISA_Major_format_5_t;
 
@@ -328,26 +320,25 @@ typedef struct ZLX_ISA_Major_format_55
 	uint8_t b5; /* register */
 }ZLX_ISA_Major_format_55_t;
 
-typedef struct ZLX_ISA_Major_format_32
+typedef struct ZLX_ISA_Major_format_23
 {
-	//[opcode][a3][b2][1]
+	//[opcode][a3][b2][0]
 	uint8_t a3;
 	uint8_t b2;
-}ZLX_ISA_Major_format_32_t;
+}ZLX_ISA_Major_format_23_t;
 
-typedef struct ZLX_ISA_Major_format_5_655
+typedef struct ZLX_ISA_Major_format_5_556
 {
-	//[opcode][a5][1] [b{0:4]][c5][d5][b:{5}]
-	uint8_t a5;
+	/* [op10][r1][0] [widths[5:1]][r3][r2][widths[0]] */
+	uint8_t r1;
+	uint8_t r2;
+	uint8_t r3;
+	uint8_t widths;
+}ZLX_ISA_Major_format_5_556_t;
 
-	uint8_t b6;
-   	uint8_t c5;
-	uint8_t d5;
-}ZLX_ISA_Major_format_5_655_t;
-
-typedef struct ZLX_ISA_Major_format_5_53251
+typedef struct ZLX_ISA_Major_format_5_52351
 {
-	//[opcode][a5][1] [b5][c3][d2][e5][f1]
+	//[opcode][a5][0] [b5][c3][d2][e5][f1]
 	uint8_t a5;
 
 	uint8_t b5;
@@ -356,28 +347,30 @@ typedef struct ZLX_ISA_Major_format_5_53251
 	uint8_t e5;
 	uint8_t f1;
 
-}ZLX_ISA_Major_format_5_53251_t;
+}ZLX_ISA_Major_format_5_52351_t;
 
-typedef struct ZLX_ISA_Major_format_5_b5
+typedef struct ZLX_ISA_Major_format_5_5b
 {
-	//[opcode][a5][1] [b11{0:4}][b11{5:9}[c5]{b{10}]
-	uint8_t a5;
-	uint16_t b11;
-	uint8_t c5;
-}ZLX_ISA_Major_format_5_b5_t;
+	/* [op10][rs1][0] [imm[10:6]][imm[5:1]][reg][imm[0]] */
+	uint8_t rs1;
+	uint8_t reg;
+	uint16_t immediate;
+}ZLX_ISA_Major_format_5_5b_t;
 
-typedef struct ZLX_ISA_Major_format_5_f
+typedef struct ZLX_ISA_Major_format_5_g
 {
-	uint8_t a5;
-	uint16_t bf;
-}ZLX_ISA_Major_format_5_f_t;
+	/* [op10][register or displacement high bits][0] [parcel2] */
+	uint8_t reg_or_high;
+	uint16_t parcel2;
+}ZLX_ISA_Major_format_5_g_t;
 
-typedef struct ZLX_ISA_Major_format_5_f_f
+typedef struct ZLX_ISA_Major_format_5_g_g
 {
-	uint8_t a5;
-	uint16_t bf;
-	uint16_t cf;
-}ZLX_ISA_Major_format_5_f_f_t;
+	/* [op10][rd][0] [parcel2: high half] [parcel3: low half] */
+	uint8_t rd;
+	uint16_t parcel2;
+	uint16_t parcel3;
+}ZLX_ISA_Major_format_5_g_g_t;
 
 
 
@@ -388,15 +381,15 @@ typedef struct ZLX_ISA_Major
 	union
 	{
 		ZLX_ISA_Major_format_55_t u__format_55;
-		ZLX_ISA_Major_format_5_b5_t u__format_5_b5;
-		ZLX_ISA_Major_format_5_655_t u__format_5_655;
-		ZLX_ISA_Major_format_5_952_t u__format_5_952;
-		ZLX_ISA_Major_format_5_53251_t u__format_5_53251;
+		ZLX_ISA_Major_format_5_5b_t u__format_5_5b;
+		ZLX_ISA_Major_format_5_556_t u__format_5_556;
+		ZLX_ISA_Major_format_5_529_t u__format_5_529;
+		ZLX_ISA_Major_format_5_52351_t u__format_5_52351;
 		ZLX_ISA_Major_format_5_5551_t u__format_5_5551;
-		ZLX_ISA_Major_format_32_t u__foramt_32;
+		ZLX_ISA_Major_format_23_t u__format_23;
 		ZLX_ISA_Major_format_5_t u__foramt_5;
-		ZLX_ISA_Major_format_5_f_t u__format_5_f;
-		ZLX_ISA_Major_format_5_f_f_t u__format_5_f_f;
+		ZLX_ISA_Major_format_5_g_t u__format_5_g;
+		ZLX_ISA_Major_format_5_g_g_t u__format_5_g_g;
 	};
 
 }ZLX_ISA_Major_t;

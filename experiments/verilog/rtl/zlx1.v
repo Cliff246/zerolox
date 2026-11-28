@@ -45,17 +45,16 @@ module zlx1
                              read_reg == AC ? accumulator : gpr_value;
 
     // Fetch assembles complete instructions for the decode stage.
-    reg [31:0] fetch_pc;
+    reg [30:0] fetch_pc_words;
+    wire [31:0] fetch_pc = {fetch_pc_words, 1'b0};
     reg [15:0] fetch_first, fetch_second, fetch_third;
     reg [1:0] fetch_index, fetch_length;
-    reg fetch_full, fetch_bad, fetch_wait, fetch_half;
-    reg [7:0] fetch_low;
-    wire [20:0] parcel_addr = {1'b0, fetch_pc[19:0]} + {18'b0, fetch_index, 1'b0};
-    wire fetch_in_range = fetch_pc[31:20] == 0 && parcel_addr < 21'hfffff;
-    wire [19:1] fetch_word = parcel_addr[19:1] + {{18{1'b0}}, fetch_half};
-    wire [15:0] fetched_parcel = fetch_half ? {bus_read_data[7:0], fetch_low} : bus_read_data;
+    reg fetch_full, fetch_bad, fetch_wait;
+    wire [19:0] fetch_word = {1'b0, fetch_pc_words[18:0]} +
+                             {18'b0, fetch_index};
+    wire fetch_in_range = fetch_pc_words[30:19] == 0 && !fetch_word[19];
     wire [1:0] first_length;
-    zlx1_length length_decode(fetched_parcel, first_length);
+    zlx1_length length_decode(bus_read_data, first_length);
 
     wire [4:0] decoded_op, decoded_left, decoded_right, decoded_dst;
     wire [4:0] decoded_move_from, decoded_move_to;
@@ -93,7 +92,7 @@ module zlx1
     reg [31:0] left_or_memory, extra_value;
     wire [31:0] mem_value = left_or_memory;
     wire [31:0] left_latch = left_or_memory;
-    reg redirect, wrote_memory, iterator_taken;
+    reg redirect, iterator_taken;
     wire [20:0] stack_cursor = extra_value[20:0];
     reg [1:0] stack_index;
 
@@ -174,7 +173,7 @@ module zlx1
     assign bus_valid = !reset && !fault && (data_request || fetch_request);
     assign bus_fetch = !data_request;
     assign bus_write = data_request && mem_store;
-    assign bus_addr = data_request ? {mem_addr[19:1], 1'b0} : {fetch_word, 1'b0};
+    assign bus_addr = data_request ? {mem_addr[19:1], 1'b0} : {fetch_word[18:0], 1'b0};
     assign bus_byte_enable = data_request && !mem_word ?
                             (mem_addr[0] ? 2'b10 : 2'b01) : 2'b11;
     assign bus_write_data = !bus_write ? 16'b0 :
@@ -293,14 +292,13 @@ module zlx1
     wire simple_retire = state == RUN &&
                          ((x_op == OP_ALU && x_move_to == Z0) ||
                           x_op == OP_EXTB || (x_op == OP_BRANCH && !alu_result[0]));
-    wire flush_fetch = redirect || wrote_memory;
     assign retire_valid = !reset && !fault && (simple_retire || state == SIGN_SHIFT ||
-                          (state == FINISH && (!flush_fetch || !fetch_wait)));
+                          (state == FINISH && (!redirect || !fetch_wait)));
     assign retire_pc = x_pc;
     assign retire_next_pc = redirect ? immediate_or_target : fallthrough;
-    wire discard_fetch = retire_valid && flush_fetch;
+    wire discard_fetch = retire_valid && redirect;
     wire issue = fetch_full && !fault &&
-                 (state == IDLE || (retire_valid && !flush_fetch));
+                 (state == IDLE || (retire_valid && !redirect));
 
     always @*
     begin
@@ -378,22 +376,20 @@ module zlx1
     begin
         if (reset)
         begin
-            fetch_pc <= 0;
+            fetch_pc_words <= 0;
             fetch_index <= 0;
             fetch_full <= 0;
             fetch_bad <= 0;
             fetch_wait <= 0;
-            fetch_half <= 0;
         end
         else if (discard_fetch || issue)
         begin
-            fetch_pc <= discard_fetch ? retire_next_pc :
-                        fetch_pc + {29'b0, fetch_length, 1'b0};
+            fetch_pc_words <= discard_fetch ? retire_next_pc[31:1] :
+                              fetch_pc_words + {29'b0, fetch_length};
             fetch_full <= 0;
             fetch_bad <= 0;
             fetch_index <= 0;
             fetch_wait <= 0;
-            fetch_half <= 0;
         end
         else if (!fault && state != FAULT_WAIT && !fetch_full && !fetch_in_range)
         begin
@@ -405,33 +401,27 @@ module zlx1
             fetch_wait <= !bus_ready;
             if (bus_ready)
             begin
-                fetch_half <= parcel_addr[0] && !fetch_half;
-                if (parcel_addr[0] && !fetch_half)
-                    fetch_low <= bus_read_data[15:8];
-                else
-                begin
-                    case (fetch_index)
-                        0:
-                        begin
-                            fetch_first <= fetched_parcel;
-                            fetch_length <= first_length;
-                            fetch_bad <= first_length == 0;
-                            fetch_full <= first_length <= 1;
-                        end
-                        1:
-                        begin
-                            fetch_second <= fetched_parcel;
-                            fetch_full <= fetch_length == 2;
-                        end
-                        2:
-                        begin
-                            fetch_third <= fetched_parcel;
-                            fetch_full <= 1;
-                        end
-                        default: begin end
-                    endcase
-                    fetch_index <= fetch_index + 1'b1;
-                end
+                case (fetch_index)
+                    0:
+                    begin
+                        fetch_first <= bus_read_data;
+                        fetch_length <= first_length;
+                        fetch_bad <= first_length == 0;
+                        fetch_full <= first_length <= 1;
+                    end
+                    1:
+                    begin
+                        fetch_second <= bus_read_data;
+                        fetch_full <= fetch_length == 2;
+                    end
+                    2:
+                    begin
+                        fetch_third <= bus_read_data;
+                        fetch_full <= 1;
+                    end
+                    default: begin end
+                endcase
+                fetch_index <= fetch_index + 1'b1;
             end
         end
     end
@@ -463,7 +453,6 @@ module zlx1
             x_pc_left <= decoded_pc_left;
             x_widths <= decoded_widths;
             redirect <= 0;
-            wrote_memory <= 0;
             pending_update <= 0;
 
             if (fetch_bad || decoded_op == OP_FAULT)
@@ -511,7 +500,7 @@ module zlx1
                         end
                         OP_JUMP, OP_JLINK, OP_JCALL, OP_RET:
                         begin
-                            if (left_value[0] && x_op != OP_RET)
+                            if (left_value[0])
                                 state <= FAULT_WAIT;
                             else
                             begin
@@ -594,7 +583,6 @@ module zlx1
                     end
                 MEMORY_DONE:
                 begin
-                    if (mem_store) wrote_memory <= 1;
                     if (!stack_access)
                         state <= FINISH;
                     else if (stack_last)

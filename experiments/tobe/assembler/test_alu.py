@@ -37,7 +37,7 @@ class EncodingTests(unittest.TestCase):
         for name in ('push3', 'pop3'):
             first = (MAJOR[name] << 6) | (8 << 1)
             # Width fields for 8, 16, and 32 are 00, 01, and 10 from low to high.
-            second = (4 << 11) | (9 << 6) | (10 << 1) | 1
+            second = (18 << 11) | (10 << 6) | (9 << 1)
             expected = first.to_bytes(2, 'little') + second.to_bytes(2, 'little')
             self.assertEqual(binary(f'{name} t0.8, t1.16, t2.32'), expected)
             self.assertEqual(binary(f'n.{name} t0.8, t1.16, t2.32'), expected)
@@ -61,6 +61,15 @@ class EncodingTests(unittest.TestCase):
             opcode = 14 if name.startswith('inc') else 15
             self.assertEqual(build_image(assemble(f'{name} t0', target='zerolox1-legacy-emu-v1')),
                              ((opcode << 6) | 16).to_bytes(2, 'little'))
+
+    def test_v5_split_payloads_preserve_bytes(self):
+        source = (
+            'n.addi t0, t1, 0x12d\n'
+            'n.ld.32 t0, [t1, -91]\n'
+            'push3 t0.8, t1.16, t2.32'
+        )
+        data = build_image(assemble(source, target='zerolox1-emu-v5'))
+        self.assertEqual(data, bytes.fromhex('12 03 50 6a 12 00 51 2d 50 0e 55 22'))
 
     def test_bcall10_and_tiny_get_encodings(self):
         for offset in range(-1024, 1024, 2):
@@ -88,6 +97,34 @@ class EncodingTests(unittest.TestCase):
                 with self.assertRaises(Error):
                     binary(f'{name} {offset}')
 
+    def test_immediate_wire_order(self):
+        # X carries the least significant bit. S and T carry the rest in order.
+        for bit, position in enumerate((0, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15)):
+            value = -(1 << bit) if bit == 10 else 1 << bit
+            first = (MAJOR['addi'] << 6) | (9 << 1)
+            second = (8 << 1) | (1 << position)
+            self.assertEqual(binary(f'n.addi t0, t1, {value}'),
+                             first.to_bytes(2, 'little') + second.to_bytes(2, 'little'))
+        for bit, position in enumerate((0, 6, 7, 8, 11, 12, 13, 14, 15)):
+            value = -(1 << bit) if bit == 8 else 1 << bit
+            first = (MAJOR['ld'] << 6) | (9 << 1)
+            second = (8 << 1) | (2 << 9) | (1 << position)
+            self.assertEqual(binary(f'n.ld.32 t0, [t1, {value}]'),
+                             first.to_bytes(2, 'little') + second.to_bytes(2, 'little'))
+        for bit in range(21):
+            value = -(1 << bit) if bit == 20 else 1 << bit
+            first = MAJOR['bcall21'] << 6
+            second = 0
+            if bit < 16:
+                second = 1 << bit
+            else:
+                first |= 1 << (bit - 15)
+            self.assertEqual(binary(f'bcall21 {value * 2}'),
+                             first.to_bytes(2, 'little') + second.to_bytes(2, 'little'))
+        first = (MAJOR['get32'] << 6) | (8 << 1)
+        self.assertEqual(binary('get32 t0, 0x11223344'),
+                         first.to_bytes(2, 'little') + bytes.fromhex('22 11 44 33'))
+
     def test_minor_count_is_excluded(self):
         self.assertNotIn('count', MINOR)
         with self.assertRaises(Error):
@@ -96,10 +133,16 @@ class EncodingTests(unittest.TestCase):
     def test_ultra_encoding(self):
         plain = binary('n.add t1, t2, t3')
         self.assertEqual(len(plain), 4)
-        self.assertEqual(plain[2] & 63, 0)
+        first = ((MAJOR['add'] << 6) | (10 << 1)).to_bytes(2, 'little')
+        self.assertEqual(plain, first + ((9 << 11) | (11 << 1)).to_bytes(2, 'little'))
         self.assertEqual(plain, binary('add t1, t2, t3 ; amv z0'))
-        for move, bits in [('amv t0', 16), ('mva t0', 17)]:
-            self.assertEqual(binary('add t1, t2, t3 ; ' + move)[2] & 63, bits)
+        for move, direction in [('amv t0', 0), ('mva t0', 1)]:
+            source = 'add t1, t2, t3 ; ' + move
+            self.assertEqual(binary(source), first +
+                             ((9 << 11) | (8 << 6) | (11 << 1) | direction).to_bytes(2, 'little'))
+            old = build_image(assemble(source, target='zerolox1-emu-v4'))
+            self.assertEqual(old, first +
+                             ((9 << 11) | (11 << 6) | (8 << 1) | direction).to_bytes(2, 'little'))
 
     def test_legacy_grouped_encodings(self):
         source = 'n.add t0, t1, t2\nxori t1, t0, -1'
@@ -129,7 +172,7 @@ class EncodingTests(unittest.TestCase):
         for op in ('clt', 'cge', 'cltu', 'cgeu', 'ceq', 'cneq'):
             with self.subTest(op=op):
                 expected = ((MAJOR[op] << 6) | (9 << 1)).to_bytes(2, 'little')
-                expected += ((8 << 11) | (10 << 6)).to_bytes(2, 'little')
+                expected += ((8 << 11) | (10 << 1)).to_bytes(2, 'little')
                 self.assertEqual(binary(f'{op} t0, t1, t2'), expected)
                 self.assertEqual(binary(f'n.{op} t0, t1, t2'), expected)
                 with self.assertRaises(Error):
@@ -203,9 +246,9 @@ class ExecutionTests(unittest.TestCase):
         for index in (-1, 32, 63, 2047):
             with self.assertRaises(Error):
                 binary(f'extb t0, t1, {index}')
-        # Bit 5 of imm11 occupies bit 6 of the second parcel.
+        # Bit 5 of imm11 occupies bit 10 of the second parcel.
         raw = bytearray(binary('extb t0, t1, 0'))
-        raw[2] |= 0x40
+        raw[3] |= 0x04
         result = self.execute(raw, 1)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('extb index outside 0..31', result.stdout + result.stderr)
@@ -237,8 +280,8 @@ class ExecutionTests(unittest.TestCase):
 
     def test_invalid_raw_images(self):
         base = int.from_bytes(binary('n.add t0, t1, t2')[2:], 'little')
-        faults = [(binary('n.add t0, t1, t2')[:2] + (base | 16).to_bytes(2,'little'), 'w1 == w2'),
-                  (binary('n.add ac, t1, t2')[:2] + ((base & 2047) | (1<<11) | 17).to_bytes(2,'little'), 'w1 == w2')]
+        faults = [(binary('n.add t0, t1, t2')[:2] + (base | (8 << 6)).to_bytes(2,'little'), 'w1 == w2'),
+                  (binary('n.add ac, t1, t2')[:2] + ((base & 2047) | (1 << 11) | (8 << 6) | 1).to_bytes(2,'little'), 'w1 == w2')]
         for major in (max(MAJOR.values()) + 1, 1023):
             faults.append(((major << 6).to_bytes(2,'little'), 'could not decode'))
         for family in ('shift_left', 'shift_right', 'shift_arith'):
@@ -246,7 +289,7 @@ class ExecutionTests(unittest.TestCase):
         for minor in set(range(32)) - (set(MINOR.values()) - {MINOR['mvw'], MINOR['wmv']}):
             faults.append((((minor << 11) | 1).to_bytes(2,'little'), 'could not decode'))
         for width in (0,33):
-            second = ((width & 31) << 11) | ((width >> 5) << 6)
+            second = ((width >> 1) << 6) | (width & 1)
             faults.append((binary('sext z0, ac, 1')[:2] + second.to_bytes(2,'little'), 'sext width'))
         for data, reason in faults:
             with self.subTest(image=data.hex()):
@@ -265,7 +308,7 @@ class ExecutionTests(unittest.TestCase):
 
     def test_stack_triplet_invalid_raw_encodings(self):
         for name in ('push3', 'pop3'):
-            for field in (0x1800, 0x6000, 0x8001):
+            for field in (0x0801, 0x3000, 0xc000):
                 raw = binary(f'{name} t0.8, t1.8, t2.8')
                 invalid = int.from_bytes(raw[2:], 'little') | field
                 result = self.execute(raw[:2] + invalid.to_bytes(2, 'little'), 1)
@@ -274,7 +317,7 @@ class ExecutionTests(unittest.TestCase):
 
         prefix = binary('get16 sp, 0x8000\npush3 t0.8, t1.16, t2.32')
         pop = binary('pop3 t0.8, t1.16, t2.32')
-        second = (int.from_bytes(pop[2:], 'little') & ~0x3e) | (2 << 1)
+        second = (int.from_bytes(pop[2:], 'little') & ~(31 << 6)) | (2 << 6)
         result = self.execute(prefix + pop[:2] + second.to_bytes(2, 'little'), 3)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('overlapping w4', result.stdout + result.stderr)

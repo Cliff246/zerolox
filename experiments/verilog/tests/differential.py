@@ -37,7 +37,7 @@ def compact(op, reg, amount):
 
 
 def imm_word(value, reg):
-    return ((value & 31) << 11) | (((value >> 5) & 31) << 6) | (reg << 1) | ((value >> 10) & 1)
+    return (((value & 2047) >> 1) << 6) | (reg << 1) | (value & 1)
 
 
 def wide_get(reg, value):
@@ -45,12 +45,13 @@ def wide_get(reg, value):
 
 
 def mem_word(offset, reg, width):
-    return imm_word(offset & 255, reg) | (width << 9) | ((offset >> 8) & 1)
+    offset &= 511
+    return ((offset >> 4) << 11) | (width << 9) | (((offset >> 1) & 7) << 6) | (reg << 1) | (offset & 1)
 
 
 def triplet_word(widths, reg2, reg3):
     packed = sum(width << (2 * i) for i, width in enumerate(widths))
-    return ((packed & 31) << 11) | (reg2 << 6) | (reg3 << 1) | (packed >> 5)
+    return ((packed >> 1) << 11) | (reg3 << 6) | (reg2 << 1) | (packed & 1)
 
 
 def image(*words):
@@ -87,7 +88,7 @@ def instruction_mix():
                 right = move_dst
             if dst == move_dst:
                 dst = 0
-            words += [major(op, left), (dst << 11) | (right << 6) | (mov << 1) | direction]
+            words += [major(op, left), (dst << 11) | (mov << 6) | (right << 1) | direction]
     for op in (12, *range(31, 38), 52):
         values = range(1, 33) if op == 37 else range(32) if op == 52 else (-1024, -1, 0, 1, 31, 32, 1023)
         for value in values:
@@ -145,13 +146,14 @@ def instruction_mix():
 
 def cases():
     yield "instruction-mix", instruction_mix()
-    # Rewrite the next instruction after it could already have entered fetch.
-    store_location = 10
-    yield "self-modifying", image(major(10, 8), store_location, compact(7, 1, 1),  # ac = the encoded NOP
-                                  major(1, 8), mem_word(0, 1, 1), STOP, STOP)
-    # jret in the C emulator can use an odd RP. Place parcels across word boundaries.
-    yield "odd-return", image(major(10, 2), 0x80, major(10, 3), 13, major(22),
-                              STOP) + b"\0" + image(minor(4, 19), STOP)
+    yield "data-store-keeps-prefetch", image(major(10, 8), 0x100, compact(7, 1, 19),
+                                            major(1, 8), mem_word(0, 1, 1),
+                                            compact(2, 1, 1), STOP)
+    # An odd RP must fault at jret before restoring the stack or jumping.
+    yield "odd-return", image(major(10, 2), 0x80, major(10, 3), 13, major(22), STOP)
+    # A three-parcel instruction may cross a 4 KiB boundary.
+    entry = image(major(10, 8), 0x0ffe, major(50, 8))
+    yield "fetch-crosses-boundary", entry.ljust(0x0ffe, b"\0") + image(*wide_get(9, 0x12345678), STOP)
     yield "last-parcel", image(*wide_get(8, 0xffffe), major(50, 8)).ljust(0xffffe, b"\0") + image(NOP)
     yield "truncated-get32", image(*wide_get(8, 0xffffe), major(50, 8)).ljust(0xffffe, b"\0") + image(major(11, 9))
     yield "long-negative-branch", image(major(10, 8), 8, major(50, 8), STOP,
@@ -170,7 +172,7 @@ def cases():
         "minor-width-64": [minor(9, (3 << 8))],
         "invalid-sext": [major(37), imm_word(33, 8)],
         "invalid-extb": [major(52), imm_word(32, 8)],
-        "move-conflict": [major(23), (8 << 11) | (8 << 1)],
+        "move-conflict": [major(23), (8 << 11) | (8 << 6)],
         "post-load-conflict": [minor(15, 1)],
         "pop-to-sp": [major(6, 2)],
         "pop3-conflict": [major(58, 8), triplet_word((0, 1, 2), 8, 0)],

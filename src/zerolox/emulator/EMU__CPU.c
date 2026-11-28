@@ -773,7 +773,7 @@ OPERATION(major_load)
 {
 	OPERATION_SETUP; 
 	//rs is in s1 and rd is s2	
-	//[opcode][s1][1] [i9{0:4}][size][i9{5:7}[source2][i9{8}]
+	//[opcode][s1][0] [i9{0:4}][size][i9{5:7}][source2][i9{8}]
 
 	uint32_t data_1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
 	
@@ -809,7 +809,7 @@ OPERATION(major_store)
 {
 	OPERATION_SETUP; 
 	//rs1 is in s1 and rs2 is s2	
-	//[opcode][s1][1] [i9{0:4}][size][i9{5:7}[source2][i9{8}]
+	//[opcode][s1][0] [i9{0:4}][size][i9{5:7}][source2][i9{8}]
 
 	uint32_t data_1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
 	uint32_t data_2 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_2);
@@ -1003,7 +1003,7 @@ OPERATION(major_pop32)
 //addi rd rs1 imm
 OPERATION(major_add_immediate)
 {
-	//[opcode][rs1][1] [i11{0:4][ill{5:9}][rs1][i11{10}]
+	//[opcode][rs1][0] [i11{0:4}][i11{5:9}][rd][i11{10}]
 	OPERATION_SETUP; 
 	
 	uint32_t data_1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
@@ -1060,12 +1060,12 @@ static ultra_operands_t stage_ultra_move(ZLX_EMU__CPU_t *cpu,
 	uint32_t moved = ZLX_EMU_get_register__CPU(cpu, src);
 	stage_register(output, dst, moved);
 	output->use_destination_2 = true;
-	output->destination_2 = p.source_2;
+	output->destination_2 = p.source_3;
 
 	// The ALU sees the move first. Writes to z0 are discarded.
 	return (ultra_operands_t){
 		.left = dst && dst == p.source_1 ? moved : ZLX_EMU_get_register__CPU(cpu, p.source_1),
-		.right = dst && dst == p.source_3 ? moved : ZLX_EMU_get_register__CPU(cpu, p.source_3),
+		.right = dst && dst == p.source_2 ? moved : ZLX_EMU_get_register__CPU(cpu, p.source_2),
 	};
 }
 
@@ -1861,37 +1861,37 @@ ZLX_EMU__CPU_output_t ZLX_EMU_major_execution(ZLX_EMU_Machine_t *machine, ZLX_IS
 			parameters.source_1 = major.u__foramt_5.a5;
 			break;
 		case ZLX_ISA_major_format_type_5_5551:
-			parameters.source_1 = major.u__format_5_5551.a5;
-			parameters.source_2 = major.u__format_5_5551.b5;
-			parameters.source_3 = major.u__format_5_5551.c5;
-			parameters.source_4 = major.u__format_5_5551.d5;
-			parameters.imm1_x = major.u__format_5_5551.e1;
+			parameters.source_1 = major.u__format_5_5551.rs1;
+			parameters.source_2 = major.u__format_5_5551.rs2;
+			parameters.source_3 = major.u__format_5_5551.rd;
+			parameters.source_4 = major.u__format_5_5551.move;
+			parameters.imm1_x = major.u__format_5_5551.direction;
 			break;
-		case ZLX_ISA_major_format_type_5_655:
-			parameters.source_1 = major.u__format_5_655.a5;
-			parameters.imm6 = major.u__format_5_655.b6;
-			parameters.source_2 = major.u__format_5_655.c5;
-			parameters.source_3 = major.u__format_5_655.d5;
+		case ZLX_ISA_major_format_type_5_556:
+			parameters.source_1 = major.u__format_5_556.r1;
+			parameters.source_2 = major.u__format_5_556.r2;
+			parameters.source_3 = major.u__format_5_556.r3;
+			parameters.imm6 = major.u__format_5_556.widths;
 			break;
-		case ZLX_ISA_major_format_type_5_952:
-			parameters.source_1 = major.u__format_5_952.a5;
-			parameters.source_2 = major.u__format_5_952.c5;
-			parameters.imm2 = major.u__format_5_952.d2;
-			parameters.imm9 = major.u__format_5_952.b9;
+		case ZLX_ISA_major_format_type_5_529:
+			parameters.source_1 = major.u__format_5_529.base;
+			parameters.source_2 = major.u__format_5_529.reg;
+			parameters.imm2 = major.u__format_5_529.width;
+			parameters.imm9 = major.u__format_5_529.offset;
 			break;
-		case ZLX_ISA_major_format_type_5_b5:
-			parameters.source_1 = major.u__format_5_b5.a5;
-			parameters.source_2 = major.u__format_5_b5.c5;
-			parameters.imm11 = major.u__format_5_b5.b11;
+		case ZLX_ISA_major_format_type_5_5b:
+			parameters.source_1 = major.u__format_5_5b.rs1;
+			parameters.source_2 = major.u__format_5_5b.reg;
+			parameters.imm11 = major.u__format_5_5b.immediate;
 			break;
-		case ZLX_ISA_major_format_type_5_f:
-			parameters.source_1 = major.u__format_5_f.a5;
-			parameters.imm16 = major.u__format_5_f.bf;
-			parameters.imm32 = ((uint32_t)major.u__format_5_f.a5 << 16) | major.u__format_5_f.bf;
+		case ZLX_ISA_major_format_type_5_g:
+			parameters.source_1 = major.u__format_5_g.reg_or_high;
+			parameters.imm16 = major.u__format_5_g.parcel2;
+			parameters.imm32 = ((uint32_t)major.u__format_5_g.reg_or_high << 16) | major.u__format_5_g.parcel2;
 			break;
-		case ZLX_ISA_major_format_type_5_f_f:
-			parameters.source_1 = major.u__format_5_f_f.a5;
-			parameters.imm32 = ((uint32_t)major.u__format_5_f_f.bf << 16) | major.u__format_5_f_f.cf;
+		case ZLX_ISA_major_format_type_5_g_g:
+			parameters.source_1 = major.u__format_5_g_g.rd;
+			parameters.imm32 = ((uint32_t)major.u__format_5_g_g.parcel2 << 16) | major.u__format_5_g_g.parcel3;
 			break;
 		default:
 			MY_FAULT("unsupported major operand format");
@@ -1914,14 +1914,14 @@ ZLX_EMU__CPU_output_t ZLX_EMU_minor_execution(ZLX_EMU_Machine_t *machine, ZLX_IS
 			parameters.source_1 = minor.u__format_55.a5;
 			parameters.source_2 = minor.u__format_55.b5;
 			break;
-		case ZLX_ISA_minor_format_type_235:
-			parameters.imm2 = minor.u__format_235.a2;
-			parameters.imm3 = minor.u__format_235.b3;
-			parameters.source_1 = minor.u__format_235.c5;
+		case ZLX_ISA_minor_format_type_532:
+			parameters.imm2 = minor.u__format_532.width;
+			parameters.imm3 = minor.u__format_532.selector;
+			parameters.source_1 = minor.u__format_532.reg;
 			break;
-		case ZLX_ISA_minor_format_type_28:
-			parameters.imm2 = minor.u__format_28.a2;
-			parameters.imm8 = minor.u__format_28.b8;
+		case ZLX_ISA_minor_format_type_82:
+			parameters.imm2 = minor.u__format_82.selector;
+			parameters.imm8 = minor.u__format_82.payload;
 			break;
 		case ZLX_ISA_minor_format_type_a:
 			parameters.imm10 = minor.u__format_a.aa;

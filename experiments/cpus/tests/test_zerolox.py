@@ -25,15 +25,15 @@ class Test(unittest.TestCase):
         for w in (1,2):
             c=self.cpu(code,w);self.assertEqual(c.registers[10],25);self.assertEqual(c.retired,4)
     def test_move_atomic(self):
-        code=raw(family(7,3,1),family(7,4,8),major('add',9),(10<<11)|(8<<6)|(9<<1))
+        code=raw(family(7,3,1),family(7,4,8),major('add',9),(10<<11)|(9<<6)|(8<<1))
         c=CPU(ZeroloxFrontend(code),issue_width=2)
         while not c.done:
             c.step()
             if c.retired<3:self.assertEqual(c.registers[9],0)
         self.assertEqual(c.registers[9:11],[3,7])
     def test_stack(self):
-        code=raw(major('push3',8), (36<<11 & 0xffff)|(9<<6)|(10<<1)|1,major('pop3',11),(36<<11 & 0xffff)|(12<<6)|(13<<1)|1)
-        # width codes 0,1,2 = 36, top width bit in parcel bit 0.
+        code=raw(major('push3',8), (18<<11)|(10<<6)|(9<<1),major('pop3',11),(18<<11)|(13<<6)|(12<<1))
+        # width codes 0,1,2 = 36, low width bit in parcel bit 0.
         def setup(c):c.registers[2]=100;c.registers[8:11]=[0x123,0x12345,0x12345678]
         for w in (1,2):
             c=self.cpu(code,w,setup);self.assertEqual(c.registers[2],100);self.assertEqual(c.registers[11:14],[0x23,0x2345,0x12345678]);self.assertEqual(c.retired,2)
@@ -49,7 +49,7 @@ class Test(unittest.TestCase):
         code=raw((21<<11)|(255<<1)|1) # branch -1 parcel when unequal, not taken with ix=cx
         c=self.cpu(code);self.assertEqual(c.registers[4],1);self.assertEqual(c.retired,1)
     def test_dual_compound(self):
-        code=raw(family(7,3,1),family(7,4,8),major('add',8),(10<<11)|(8<<6)|(9<<1))
+        code=raw(family(7,3,1),family(7,4,8),major('add',8),(10<<11)|(9<<6)|(8<<1))
         a,b=(self.cpu(code,w) for w in (1,2))
         self.assertEqual(a.registers,b.registers)
         self.assertEqual(b.registers[9:11],[3,8])

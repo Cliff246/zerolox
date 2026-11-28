@@ -80,6 +80,8 @@ module zlx1_tb;
             if (cycle > 1000 + steps * 200) $fatal(1, "Simulation timeout");
             random_state <= {random_state[14:0], random_state[15] ^ random_state[13] ^
                              random_state[12] ^ random_state[10]};
+            if (valid && fetch && (address[0] !== 1'b0 || lanes !== 2'b11 || write))
+                $fatal(1, "Instruction fetch must read an aligned parcel");
             if (stalled && (!valid || bus_pins !== previous_bus))
                 $fatal(1, "Bus changed before accepting a request");
             stalled <= valid && !ready;
@@ -101,6 +103,8 @@ module zlx1_tb;
 
             if (retire)
             begin
+                if (dut.x_op == dut.OP_STORE && dut.fetch_full && !dut.issue)
+                    $fatal(1, "Data store discarded a prefetched instruction");
                 if (pc !== previous_pc) $fatal(1, "Retirement PC is discontinuous");
                 previous_pc = next_pc;
                 // Sample after the writes on the retirement edge.

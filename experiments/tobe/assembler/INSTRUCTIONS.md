@@ -1,6 +1,6 @@
 # ZLX-1 emulator encoding forms
 
-This table describes the forms available to the `zerolox1-emu-v4` backend. See [README.md](README.md) for current source examples and [docs/instructions.md](../../../docs/instructions.md) for the evolving ISA inventory. Each listed form emits one instruction. `m.` and `n.` constrain the form; unprefixed spellings below are experimental selectable aliases. A register is `r`, a value expression is `v`, and branch displacement `d` is in bytes from the instruction start and must be even. Memory syntax is `[base, byte_offset]`.
+This table describes the forms available to the `zerolox1-emu-v6` backend. See [README.md](README.md) for current source examples and [docs/instructions.md](../../../docs/instructions.md) for the evolving ISA inventory. Each listed form emits one instruction. `m.` and `n.` constrain the form; unprefixed spellings below are experimental selectable aliases. A register is `r`, a value expression is `v`, and branch displacement `d` is in bytes from the instruction start and must be even. Memory syntax is `[base, byte_offset]`.
 
 | Forms | Arguments |
 | --- | --- |
@@ -45,7 +45,9 @@ The C code's comments say stack-relative accumulator operations subtract their o
 
 Append ` ; amv r` (r receives ac) or ` ; mva r` (ac receives r) to a three-register
 ALU operation (including any of the six register comparisons). This selects the
-four-byte major. A bare major encodes `amv z0`. The move executes first and
+four-byte major. Its second parcel holds destination, move register, right
+source, then move direction, in that order from the most significant bit.
+A bare major encodes `amv z0`. The move executes first and
 forwards its value to either ALU input. Both destinations commit together.
 The assembler and emulator reject overlapping nonzero destinations.
 

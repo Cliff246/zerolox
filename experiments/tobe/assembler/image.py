@@ -3,7 +3,7 @@ import ast
 import extra
 from linker import link
 from dialect import lower
-from model import Error, CURRENT_ISA, legacy_encoding, mnemonic
+from model import Error, CURRENT_ISA, V5_ISA, legacy_encoding, mnemonic
 from syntax import split_args
 from values import expr, reg, data_size
 
@@ -21,7 +21,7 @@ def encode(rec, chosen, symbols, pc, target=CURRENT_ISA):
     major, minor = (MAJOR, MINOR) if not legacy_encoding(target) else (LEGACY_MAJOR, LEGACY_MINOR)
     if op in extra.names(target):
         form,fields=extra.parse(op,args,symbols,pc,target)
-        return extra.encode(form,fields)
+        return extra.encode(form, fields, target)
     if chosen in ('m.mv','m.add','m.adda','m.sub'):
         if op in ('add','n.add','sub','n.sub'):
             d,a,b=map(reg,args)
@@ -41,7 +41,9 @@ def encode(rec, chosen, symbols, pc, target=CURRENT_ISA):
             return parcel((major['reg_group']<<6)|(a<<1))+parcel((selector<<11)|(d<<6)|(b<<1))
         direction, move_reg = rec.get('move', ('amv', 'z0'))
         first = (major[chosen[2:]] << 6) | (a << 1)
-        second = (d << 11) | (b << 6) | (reg(move_reg) << 1) | (direction == 'mva')
+        move = reg(move_reg)
+        s, f = (move, b) if target in (CURRENT_ISA, V5_ISA) else (b, move)
+        second = (d << 11) | (s << 6) | (f << 1) | (direction == 'mva')
         return parcel(first) + parcel(second)
     if base in ('m.lda','m.ald','m.sta','m.ast','n.ld','n.st'):
         fields=split_args(args[-1][1:-1]); address=reg(fields[0]); offset=expr(fields[1],symbols,pc) if len(fields)==2 else 0
@@ -52,7 +54,11 @@ def encode(rec, chosen, symbols, pc, target=CURRENT_ISA):
             return parcel((minor[base[2:]]<<11)|(WIDTH[width]<<9)|((offset//size)<<6)|(operand<<1)|1)
         raw=offset & 0x1ff
         first=(major[base[2:]]<<6)|(address<<1)
-        second=((raw&31)<<11)|(WIDTH[width]<<9)|(((raw>>5)&7)<<6)|(value_reg<<1)|((raw>>8)&1)
+        if target == CURRENT_ISA:
+            high, middle, low = raw >> 4, (raw >> 1) & 7, raw & 1
+        else:
+            high, middle, low = raw & 31, (raw >> 5) & 7, raw >> 8
+        second = (high << 11) | (WIDTH[width] << 9) | (middle << 6) | (value_reg << 1) | low
         return parcel(first)+parcel(second)
     raise Error(f'no image encoder for {chosen}')
 

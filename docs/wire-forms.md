@@ -1,0 +1,150 @@
+# Zerolox-1 wire forms
+
+This reference describes the `zerolox1-emu-v6` instruction encoding.
+
+## Parcel order and field order
+
+- A parcel is 16 bits. Instructions begin at even byte addresses. Fetch reads
+  an aligned parcel at a time. Unaligned data loads and stores are allowed.
+- Write bit fields from bit 15 to bit 0. Write parcels in increasing address
+  order as P1, P2, P3. Bytes are little-endian **within each parcel**.
+- Written from MSB to LSB, a parcel has slots **T, S, F, X**. The labels
+  F, S, and T mean First, Second, and Third in operand order. X is bit 0.
+- Process parcels in fetch order. Visit **First → Second → Third**
+  (**F → S → T**) in parcel one, then repeat that order in parcel two and
+  each following parcel. Assign sources in operand order first,
+  then destinations in order to the remaining slots. Skip any slot occupied
+  by the opcode or an immediate field. A named form fixes each role, including
+  the existing minor layouts carried forward in this draft. Decode does not
+  move a field based on its register value or direction bit.
+
+| Position | Parcel bits | Use |
+| --- | --- | --- |
+| T | 15:11 | High field or last-priority register slot |
+| S | 10:6 | Middle field or a register. Splits into `[10:9][8:6]` when the form calls for 2 + 3 bits. |
+| F | 5:1 | Highest-priority register slot when available |
+| X | 0 | P1 family tag. In P2, a low immediate bit, extension bit, or direction bit, as specified by the form. |
+
+A P1 tag of `1` selects a minor with one parcel and a five-bit opcode
+in `[15:11]`. A P1 tag of `0` selects a major. Major classes `0x00` and
+`0x01` use the ten-bit opcode in `[15:6]`. Classes `0x02–0x08` use a
+five-bit class and one parcel. Classes `0x09–0x1F` have no defined length
+or execution. For an assigned major, fetch obtains the parcel count from P1.
+A known parcel count does not make a reserved encoding executable.
+
+## Hex form names
+
+A form name lists logical field widths in hexadecimal, parcel by parcel.
+Underscores separate parcels. Within a parcel, count F, then S, then T. If
+S contains two independent fields, name the field closer to F first.
+Count a split field once, in the slot that owns it. For example, the
+`5_529` offset belongs to T and takes extension bits from S and X. S's
+two-bit width remains a separate field. Count X as a trailing `1` when it
+is a standalone operand, as in `5_5551`. When X extends a field, include it
+in that field's width. Opcode and family tag bits are implicit in the form
+name. The width alphabet extends hexadecimal by one digit. `g` means 16 bits,
+so a full parcel is written as `g`.
+
+## Major forms
+
+| Form | Parcels | P1 · bits 15:0 | P2 · bits 15:0 | P3 · bits 15:0 |
+| --- | ---: | --- | --- | --- |
+| `5` | 1 | `[op10][reg5][0]` | — | — |
+| `55` | 1 | `[class5][magnitude5][reg5][0]` | — | — |
+| `5_5551` | 2 | `[op10][rs1_5][0]` | `[rd5][move-reg5][rs2_5][direction1]` | — |
+| `5_5b` | 2 | `[op10][rs1_5][0]` | `[imm[10:6]][imm[5:1]][reg5][imm[0]]` | — |
+| `5_529` | 2 | `[op10][base5][0]` | `[off[8:4]][width2][off[3:1]][value-reg5][off[0]]` | — |
+| `5_556` | 2 | `[op10][r1_5][0]` | `[widths[5:1]][r3_5][r2_5][widths[0]]` | — |
+| `5_g` · literal | 2 | `[op10][rd5][0]` | `[literal[15:0]]` | — |
+| `5_g` · relative control transfer | 2 | `[op10][disp[20:16]][0]` | `[disp[15:0]]` | — |
+| `5_g_g` · literal | 3 | `[op10][rd5][0]` | `[literal[31:16]]` | `[literal[15:0]]` |
+
+### Major opcode assignments
+
+| Form | Opcode assignments | Operand role or interpretation |
+| --- | --- | --- |
+| `5` | `02` push8, `03` push16, `04` push32 | P1 register is the store source. |
+| `5` | `06` pop8, `07` pop16, `08` pop32 | P1 register is the load destination. |
+| `5` | `13` jlink, `15` jcall, `32` j | P1 register supplies the target byte address. |
+| `5` | `16` jret | P1 register receives the old accumulator. The old return pointer supplies the target. |
+| `5` | `26` anda, `27` xora, `28` ora | P1 register is the explicit source. The accumulator is the other source and the destination. |
+| `5` | `29` aand, `2A` axor, `2B` aor | P1 register is both an input and the destination. The accumulator is the other source. |
+| `5` | `38` addpc | P1 register receives the instruction PC plus the accumulator. |
+| `55` | classes `02` inc, `03` dec, `04` shift left, `05` shift right, `06` arithmetic shift right, `07` getpos, `08` getneg | Classes 02, 03, 07 and 08 interpret magnitude zero as 32. Classes 04–06 reserve zero and accept 1–31. |
+| `5_5551` | `17` add, `18` sub, `19` sll, `1A` srl, `1B` sra, `1C` xor, `1D` or, `1E` and, `2C` clt, `2D` cge, `2E` cltu, `2F` cgeu, `30` ceq, `31` cneq, `33` andn | P1 F is the left source. P2 F is the right source. P2 S is the move register. P2 T is the destination. X=0 copies ac to the move register. X=1 copies the move register to ac. X=0 with move=z0 discards that write. The move feeds any matching ALU input. Duplicate nonzero destinations fault before either write. |
+| `5_5b` | `0C` addi, `22` xori, `23` andi, `24` ori | P2 F is the destination. Sign-extend the 11-bit immediate. |
+| `5_5b` | `1F` slli, `20` srli, `21` srai | P2 F is the destination. The shift count is the low five bits of the 11-bit field. |
+| `5_5b` | `25` sext, `34` extb | P2 F is the destination. Treat the field as unsigned and validate the whole field. Sext accepts 1–32. Extb accepts 0–31. |
+| `5_5b` | `0D` bneq, `0E` beq, `0F` blt, `10` bge, `11` bltu, `12` bgeu | P2 F is the right comparison source. Sign-extend an 11-bit **parcel** displacement and multiply by two. |
+| `5_529` | `00` ld, `01` st | P1 F is the base. P2 F is the load destination or store source. Sign-extend a nine-bit **byte** offset. |
+| `5_556` | `39` push3, `3A` pop3 | Width pairs `[1:0]`, `[3:2]`, `[5:4]` belong to r1, r2, r3. Push writes in operand order with predecrement. Pop loads in reverse order. The stack update occurs once. Precheck the whole span. Nonzero pop destinations must be distinct and exclude sp. |
+| `5_g` · literal | `0A` get16 | Zero-extend P2. |
+| `5_g` · relative control transfer | `35` bcall21, `36` blink21, `37` b21 | Concatenate P1 F as `disp[20:16]` and P2 as `disp[15:0]`. Sign-extend, then multiply by two to get bytes. |
+| `5_g_g` · literal | `0B` get32 | Concatenate P2 as high half and P3 as low half. |
+
+## Minor forms
+
+| Form | P1 · bits 15:0 | Opcode assignments and field roles |
+| --- | --- | --- |
+| `55` | `[op5][S5][F5][1]` | `00` mv has S=destination, F=source. `01` add and `03` sub have S=left, F=right and write ac. `02` adda has S=destination, F=explicit source and uses ac as the other source. This preserves existing minor source roles, including subtraction order. |
+| `532` | `[op5][width2][S-low3][F5][1]` | `09` lda, `0A` ald, `0B` sta, `0C` ast use an unsigned 3-bit displacement scaled by access width. F is the base for lda/sta and the destination/source for ald/ast. `0F` ld+a and `10` st+a use F as the base and S-low3 as the post-update selector. |
+| `82` · get | `[op5][selector2][imm8][1]` | `05` get8 zero-extends imm8 to t0–t3 selected by `selector2`. |
+| `82` · stack offset | `[op5][width2][off8][1]` | `0D` stsa and `0E` ldsa access `sp + unsigned(off8)` with an implicit accumulator value. |
+| `82` · branch | `[op5][selector2][disp8][1]` | `11` bieqc uses selector bit 1 for x/y and bit 0 for equal/not-equal. `12` bteqa and `13` btneqa use it to select t0–t3. `14` bieqc+ and `15` bineqc+ use bit 1 for x/y and bit 0 for increment/decrement. Iterator update forms compare the old values and update the iterator on either outcome. Sign-extend the parcel displacement and multiply by two. |
+| `a` | `[op5][payload10][1]` | `04` geta sign-extends the payload into ac. `06` b, `07` baeqz, `08` baneqz, `19` blink10, and `1A` bcall10 sign-extend the payload as a parcel displacement and multiply by two. |
+
+## Shared execution rules
+
+- Width codes `0, 1, 2` mean 1, 2, and 4 bytes. Code `3` is reserved.
+- For ld+a and st+a, the eight selector values `0..7` map to
+  `4, 1, 2, 3, −4, 8, −2, −1` access units. Access the old address, then
+  add the scaled delta to the base. ld+a cannot target ac twice.
+- Relative branch and call displacements are based on the instruction's start
+  PC. Link forms save the next instruction's PC. Call forms save the old
+  return pointer in a four-byte stack slot. jret restores that slot and
+  advances sp by four bytes. An odd indirect target faults before the
+  instruction changes the stack or registers.
+- ast uses ac plus the scaled displacement. ldsa and stsa use sp plus the unsigned byte offset.
+
+## Reserved forms and slots
+
+| Space | Decision |
+| --- | --- |
+| Major `05` pushp and `09` popp | Retired one-parcel slots. Fault. |
+| Major `14` reserved ret | Unassigned format. Fault. |
+| Remaining ordinary majors `3B–3F` | Unassigned. Fault. These numbers are ordinary opcodes, not compact class numbers. |
+| Major classes `09–1F` | Unassigned. Fault. |
+| Minor `16–18` | Reserved W-transfer slots. Fault on ZLX-1. |
+| Minor `1B–1F` | Unassigned. Fault. |
+| Major form `23` and `5_52351` | Reserved extraction forms. No ZLX-1 opcode selects them. |
+
+## Byte examples
+
+Numeric instruction parcels are shown in fetch order. The byte column shows
+increasing memory addresses.
+
+| Source | Parcels in hex | Bytes in hex |
+| --- | --- | --- |
+| `n.add t1, t2, t3 ; mva t0` | `05D4 4A17` | `D4 05 17 4A` |
+| `n.addi t0, t1, 0x12D` | `0312 2591` | `12 03 91 25` |
+| `n.ld.32 t0, [t1, -91]` | `0012 D491` | `12 00 91 D4` |
+| `bcall21 0x22468` | `0D42 1234` | `42 0D 34 12` |
+| `get32 t0, 0x11223344` | `02D0 1122 3344` | `D0 02 22 11 44 33` |
+| `push3 t0.8, t1.16, t2.32` | `0E50 9292` | `50 0E 92 92` |
+
+## Decoder and flat images
+
+P1 selects the operation, parcel count, and form. The structured P2 fields
+have these fixed payload gathers.
+
+```verilog
+imm11 = {p2[15:11], p2[10:6], p2[0]};
+off9  = {p2[15:11], p2[8:6],  p2[0]};
+widths = {p2[15:11], p2[0]};
+disp21 = {p1[5:1], p2};
+literal32 = {p2, p3};
+```
+
+Reassemble flat images from v5 or earlier before running them on v6. The
+[Python assembler](../experiments/tobe/assembler/README.md) can still emit
+the older layouts for those targets.

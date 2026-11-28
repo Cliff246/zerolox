@@ -1,4 +1,4 @@
-"""Zerolox R32 binary frontend; wire definitions from 0541f51."""
+"""Zerolox R32 binary frontend; current wire definitions."""
 from ..base import *
 
 AC,SP,RP=map(R,range(1,4))
@@ -70,38 +70,38 @@ class ZeroloxFrontend:
         if name in ('pushp','popp','reserved'): raise ValueError('retired or reserved')
         size=2 if name in one else 6 if name=='get32' else 4
         q=Builder(pc,size); s=self.parcel(pc+2) if size>=4 else 0
-        right=R((s>>6)&31); dst=R(s>>11); mov=R((s>>1)&31); direction=s&1
-        imm11=(s>>11)|(((s>>6)&31)<<5)|((s&1)<<10)
+        field_s=R((s>>6)&31); dst=R(s>>11); field_f=R((s>>1)&31); direction=s&1
+        imm11=((s>>6)<<1)|(s&1)
         if name in ALU or name=='andn':
-            md,ms=(AC,mov) if direction else (mov,AC)
+            md,ms=(AC,field_s) if direction else (field_s,AC)
             if md!=Z and md==dst: raise ValueError('conflicting destinations')
             if md!=Z: q.mv(md,ms)
             if name=='andn':
-                t=q.tmp(); q.emit(O.XOR,t,right,q.imm(MASK)); q.emit(O.AND,dst,reg,t)
-            else: q.emit(ALU[name],dst,reg,right)
+                t=q.tmp(); q.emit(O.XOR,t,field_f,q.imm(MASK)); q.emit(O.AND,dst,reg,t)
+            else: q.emit(ALU[name],dst,reg,field_f)
         elif name in ('ld','st'):
             width=(s>>9)&3
             if width==3: raise ValueError('reserved width')
-            off=sx((s>>11)|(((s>>6)&7)<<5)|((s&1)<<8),9)
-            (q.ld if name=='ld' else q.st)(mov,reg,off,width)
+            off=sx(((s>>11)<<4)|(((s>>6)&7)<<1)|(s&1),9)
+            (q.ld if name=='ld' else q.st)(field_f,reg,off,width)
         elif name in ('get16','get32'): q.mv(reg,q.imm(s if name=='get16' else (s<<16)|self.parcel(pc+4)))
         elif name in ('addi','slli','srli','srai','xori','andi','ori'):
-            op=ALU[name[:-1]]; q.emit(op,mov,reg,q.imm(sx(imm11,11)))
+            op=ALU[name[:-1]]; q.emit(op,field_f,reg,q.imm(sx(imm11,11)))
         elif name in ('extb','sext'):
             if name=='extb':
                 if imm11>=32: raise ValueError('bit index')
-                t=q.tmp(); q.emit(O.SRL,t,reg,q.imm(imm11)); q.emit(O.AND,mov,t,q.imm(1))
+                t=q.tmp(); q.emit(O.SRL,t,reg,q.imm(imm11)); q.emit(O.AND,field_f,t,q.imm(1))
             else:
                 if not 1<=imm11<=32: raise ValueError('sign extension width')
-                if imm11==32: q.mv(mov,reg)
+                if imm11==32: q.mv(field_f,reg)
                 else:
-                    t=q.tmp(); sh=q.imm(32-imm11); q.emit(O.SLL,t,reg,sh); q.emit(O.SRA,mov,t,sh)
-        elif name in BR: q.jump(q.imm(pc+2*sx(imm11,11)),q.cond(BR[name],reg,mov))
+                    t=q.tmp(); sh=q.imm(32-imm11); q.emit(O.SLL,t,reg,sh); q.emit(O.SRA,field_f,t,sh)
+        elif name in BR: q.jump(q.imm(pc+2*sx(imm11,11)),q.cond(BR[name],reg,field_f))
         elif name=='addpc': q.emit(O.ADD,reg,AC,q.imm(pc))
         elif name.startswith(('push','pop')):
             push=name.startswith('push')
             if name.endswith('3'):
-                ws=(s>>11)|((s&1)<<5); regs=[reg,right,mov]; widths=[(ws>>(2*i))&3 for i in range(3)]
+                ws=((s>>11)<<1)|(s&1); regs=[reg,field_f,field_s]; widths=[(ws>>(2*i))&3 for i in range(3)]
                 if 3 in widths: raise ValueError('reserved width')
                 if not push and (SP in regs or len([x for x in regs if x!=Z])!=len(set(x for x in regs if x!=Z))): raise ValueError('conflicting pop')
                 # Snapshot push sources before SP changes. Compute each address from old SP.

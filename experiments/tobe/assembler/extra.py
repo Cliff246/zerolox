@@ -1,5 +1,5 @@
 """Additional ISA forms, spelled explicitly while syntax remains experimental."""
-from model import Error, CURRENT_ISA, V3_ISA, legacy_encoding
+from model import Error, CURRENT_ISA, V5_ISA, V4_ISA, V3_ISA, legacy_encoding
 from values import expr, reg
 
 from opcodes import MAJOR, MAJOR_CLASS, MINOR, V3_MINOR, LEGACY_MAJOR, LEGACY_MINOR, LEGACY_IMM_SELECTOR
@@ -29,11 +29,11 @@ def names(target=CURRENT_ISA):
     added = set()
     if not legacy_encoding(target):
         added.add('get5')
-        if target == CURRENT_ISA:
+        if target in (CURRENT_ISA, V5_ISA, V4_ISA):
             added.update(('bcall10', 'm.bcall10', 'blink10', 'm.blink10', 'bcall21', 'blink21', 'b21'))
         else:
             added.update(('calli', 'm.calli'))
-    if target == CURRENT_ISA:
+    if target in (CURRENT_ISA, V5_ISA, V4_ISA):
         added.update(CLASS_NAMES)
         added.update('n.' + k for k in CLASS_NAMES)
         added.add('n.get5')
@@ -76,7 +76,7 @@ def parse(op,args,symbols,pc,target=CURRENT_ISA):
         offset = immediate(args[0], -2097152, 2097150)
         if offset % 2: raise Error('branch displacement must be parcel aligned')
         return 'branch21', (major[name], (offset // 2) & 0x1fffff)
-    if target == CURRENT_ISA and name in COMPACT_IMMEDIATE and len(args) == 2:
+    if target in (CURRENT_ISA, V5_ISA, V4_ISA) and name in COMPACT_IMMEDIATE and len(args) == 2:
         if name in ('get5', 'addi'):
             value = immediate(args[1], -32, 32)
             if not value:
@@ -113,8 +113,8 @@ def parse(op,args,symbols,pc,target=CURRENT_ISA):
             raise Error(f'{op} requires x+, x-, y+ or y-')
         offset = immediate(args[1], -256, 254)
         if offset % 2: raise Error('branch offset must be parcel aligned')
-        return 'minor28', (minor[ITER[branch]], modes[args[0]], (offset // 2) & 255)
-    if name in STACK_TRIPLET and target == CURRENT_ISA:
+        return '82', (minor[ITER[branch]], modes[args[0]], (offset // 2) & 255)
+    if name in STACK_TRIPLET and target in (CURRENT_ISA, V5_ISA, V4_ISA):
         count(3)
         registers = []
         size_codes = 0
@@ -127,14 +127,14 @@ def parse(op,args,symbols,pc,target=CURRENT_ISA):
         destinations = [register for register in registers if register != reg('z0')]
         if name == 'pop3' and (reg('sp') in destinations or len(set(destinations)) != len(destinations)):
             raise Error('pop3 requires distinct nonzero destinations other than sp')
-        return 'stack655', (major[name], registers[0], size_codes, registers[1], registers[2])
+        return '5_556', (major[name], registers[0], size_codes, registers[1], registers[2])
     if name in ONE:
         count(1); return 'one',(major[ONE[name]],reg(args[0]))
     if name in ('get16','get32'):
         count(2); bits=16 if name=='get16' else 32
         return 'get',(major[name],reg(args[0]),immediate(args[1],0,(1<<bits)-1),bits)
     if name=='addi':
-        count(3); return 'imm11',(major['addi'],reg(args[1]),reg(args[0]),immediate(args[2],-1024,1023)&2047)
+        count(3); return '5_5b',(major['addi'],reg(args[1]),reg(args[0]),immediate(args[2],-1024,1023)&2047)
     if name in IMM:
         count(3)
         if legacy:
@@ -145,22 +145,22 @@ def parse(op,args,symbols,pc,target=CURRENT_ISA):
         if name in ('slli','srli','srai'): lo, hi = 0, 2047
         if name == 'sext': lo, hi = 1, 32
         if name == 'extb': lo, hi = 0, 31
-        return 'imm11', (major[name], reg(args[1]), reg(args[0]), immediate(args[2], lo, hi) & 2047)
+        return '5_5b', (major[name], reg(args[1]), reg(args[0]), immediate(args[2], lo, hi) & 2047)
     if name in BRANCH:
         count(3); offset=immediate(args[2],-2048,2046)
         if offset%2: raise Error('branch offset must be parcel aligned')
-        return 'imm11',(major[name],reg(args[0]),reg(args[1]),(offset//2)&2047)
+        return '5_5b',(major[name],reg(args[0]),reg(args[1]),(offset//2)&2047)
     if op.startswith('m.'):
         parts=op.split('.'); instruction=parts[1]
         if instruction in ('ldsa','stsa'):
-            count(1); return 'minor28',(minor[instruction],WIDTH[parts[2]],immediate(args[0],0,255))
+            count(1); return '82',(minor[instruction],WIDTH[parts[2]],immediate(args[0],0,255))
         if instruction in PLUS:
             count(2); step=immediate(args[1],-4,8)
             mapping={4:0,1:1,2:2,3:3,-4:4,8:5,-2:6,-1:7}
             if step not in mapping: raise Error('increment must be -4, -2, -1, 1, 2, 3, 4, or 8 access units')
             base=reg(args[0])
             if instruction=='ldplus' and base==1: raise Error('m.ldplus cannot write both base and accumulator to ac')
-            return 'minor235',(minor[PLUS[instruction]],WIDTH[parts[2]],mapping[step],base)
+            return '532',(minor[PLUS[instruction]],WIDTH[parts[2]],mapping[step],base)
         if instruction in ('bieqc','bteqa','btneqa'):
             count(2)
             if instruction=='bieqc': selector=immediate(args[0],0,3)
@@ -169,20 +169,24 @@ def parse(op,args,symbols,pc,target=CURRENT_ISA):
                 if selector not in range(4): raise Error(f'{op} requires t0..t3')
             offset=immediate(args[1],-256,254)
             if offset%2: raise Error('branch offset must be parcel aligned')
-            return 'minor28',(minor[instruction],selector,(offset//2)&255)
+            return '82',(minor[instruction],selector,(offset//2)&255)
     raise Error(f'unsupported instruction {op}')
 
 def size(form, fields):
     if form=='get': return 4 if fields[-1]==16 else 6
     if form=='branch21': return 4
-    return 4 if form in ('imm11', 'imm6', 'stack655') else 2
+    return 4 if form in ('5_5b', 'imm6', '5_556') else 2
 
-def encode(form, f):
+def encode(form, f, target=CURRENT_ISA):
     def p(n): return n.to_bytes(2,'little')
     if form=='branch21': return p((f[0]<<6)|((f[1]>>16)<<1))+p(f[1]&65535)
-    if form == 'stack655':
+    if form == '5_556':
         op, first, sizes, second, third = f
-        return p((op << 6) | (first << 1)) + p(((sizes & 31) << 11) | (second << 6) | (third << 1) | (sizes >> 5))
+        if target == CURRENT_ISA:
+            parcel2 = ((sizes >> 1) << 11) | (third << 6) | (second << 1) | (sizes & 1)
+        else:
+            parcel2 = ((sizes & 31) << 11) | (second << 6) | (third << 1) | (sizes >> 5)
+        return p((op << 6) | (first << 1)) + p(parcel2)
     if form=='one': return p((f[0]<<6)|(f[1]<<1))
     if form=='get':
         op,r,v,bits=f
@@ -190,11 +194,15 @@ def encode(form, f):
     if form=='imm6':
         op,a,d,selector,v=f
         return p((op<<6)|(a<<1))+p(((v&31)<<11)|(d<<6)|(selector<<1)|((v>>5)&1))
-    if form=='imm11':
+    if form=='5_5b':
         op,a,c,v=f
-        return p((op<<6)|(a<<1))+p(((v&31)<<11)|(((v>>5)&31)<<6)|(c<<1)|((v>>10)&1))
+        if target == CURRENT_ISA:
+            parcel2 = ((v >> 1) << 6) | (c << 1) | (v & 1)
+        else:
+            parcel2 = ((v & 31) << 11) | (((v >> 5) & 31) << 6) | (c << 1) | (v >> 10)
+        return p((op << 6) | (a << 1)) + p(parcel2)
     if form=='minor10': return p((f[0]<<11)|(f[1]<<1)|1)
     if form=='minor55': return p((f[0]<<11)|(f[1]<<6)|(f[2]<<1)|1)
-    if form=='minor28': return p((f[0]<<11)|(f[1]<<9)|(f[2]<<1)|1)
-    if form=='minor235': return p((f[0]<<11)|(f[1]<<9)|(f[2]<<6)|(f[3]<<1)|1)
+    if form=='82': return p((f[0]<<11)|(f[1]<<9)|(f[2]<<1)|1)
+    if form=='532': return p((f[0]<<11)|(f[1]<<9)|(f[2]<<6)|(f[3]<<1)|1)
     raise Error('unknown instruction format')

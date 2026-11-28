@@ -3,7 +3,7 @@ import re
 
 from extra import IN_PLACE
 
-from model import CURRENT_ISA, V3_ISA, legacy_encoding, Error, REGISTERS
+from model import CURRENT_ISA, V5_ISA, V4_ISA, V3_ISA, legacy_encoding, Error, REGISTERS
 from syntax import split_args
 from values import expr, reg
 
@@ -37,7 +37,7 @@ def lower(op, args, symbols, pc, target=CURRENT_ISA):
                 value -= 1 << 32
             if value == 0:
                 return 'm.mv', [args[0], 'z0']
-            if target == CURRENT_ISA and -32 <= value <= 32:
+            if target in (CURRENT_ISA, V5_ISA, V4_ISA) and -32 <= value <= 32:
                 return 'get5', [args[0], str(value)]
             if target == V3_ISA and -16 <= value <= 16:
                 return 'm.get5', [args[0], str(value)]

@@ -48,7 +48,7 @@ class DesignCases(unittest.TestCase):
     def test_current_get_and_versioned_objects(self):
         obj = assemble('get t0, 44\nget ac, -1\nget t0, 256\nget t0, 65536')
         self.assertEqual(obj['syntax'], 'zerolox-source-v1')
-        self.assertEqual(obj['target'], 'zerolox1-emu-v4')
+        self.assertEqual(obj['target'], 'zerolox1-emu-v6')
         self.assertEqual([entry[1] for entry in link(obj)[0]], [2, 2, 4, 6])
         self.assertEqual(build_image(obj), build_image(dict(obj, target='zerolox1')))
         with self.assertRaisesRegex(Error, 'unsupported ISA target'):

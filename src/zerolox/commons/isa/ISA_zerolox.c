@@ -68,23 +68,23 @@ ZLX_ISA_minor_format_type_t ZLX_ISA_Minor_operation_formats[ZLX_ISA_minor_operat
 	[ZLX_ISA_minor_operation_adda] = ZLX_ISA_minor_format_type_55,
 	[ZLX_ISA_minor_operation_sub] = ZLX_ISA_minor_format_type_55,
 	[ZLX_ISA_minor_operation_geta] = ZLX_ISA_minor_format_type_a,
-	[ZLX_ISA_minor_operation_bieqc_update] = ZLX_ISA_minor_format_type_28,
-	[ZLX_ISA_minor_operation_bineqc_update] = ZLX_ISA_minor_format_type_28,
-	[ZLX_ISA_minor_operation_get8] = ZLX_ISA_minor_format_type_28, 
+	[ZLX_ISA_minor_operation_bieqc_update] = ZLX_ISA_minor_format_type_82,
+	[ZLX_ISA_minor_operation_bineqc_update] = ZLX_ISA_minor_format_type_82,
+	[ZLX_ISA_minor_operation_get8] = ZLX_ISA_minor_format_type_82,
 	[ZLX_ISA_minor_operation_b] = ZLX_ISA_minor_format_type_a, 
 	[ZLX_ISA_minor_operation_baeqz] = ZLX_ISA_minor_format_type_a,
 	[ZLX_ISA_minor_operation_baneqz] = ZLX_ISA_minor_format_type_a,
-	[ZLX_ISA_minor_operation_lda] = ZLX_ISA_minor_format_type_235, 
-	[ZLX_ISA_minor_operation_ald] = ZLX_ISA_minor_format_type_235,
-	[ZLX_ISA_minor_operation_sta] = ZLX_ISA_minor_format_type_235,
-	[ZLX_ISA_minor_operation_ast] = ZLX_ISA_minor_format_type_235,
-	[ZLX_ISA_minor_operation_ldsa] = ZLX_ISA_minor_format_type_28,
-	[ZLX_ISA_minor_operation_stsa] = ZLX_ISA_minor_format_type_28,
-	[ZLX_ISA_minor_operation_bieqc] = ZLX_ISA_minor_format_type_28,
-	[ZLX_ISA_minor_operation_ld_plus] = ZLX_ISA_minor_format_type_235,
-	[ZLX_ISA_minor_operation_st_plus] = ZLX_ISA_minor_format_type_235,
-	[ZLX_ISA_minor_operation_bteqa] = ZLX_ISA_minor_format_type_28,
-	[ZLX_ISA_minor_operation_btneqa] = ZLX_ISA_minor_format_type_28,
+	[ZLX_ISA_minor_operation_lda] = ZLX_ISA_minor_format_type_532,
+	[ZLX_ISA_minor_operation_ald] = ZLX_ISA_minor_format_type_532,
+	[ZLX_ISA_minor_operation_sta] = ZLX_ISA_minor_format_type_532,
+	[ZLX_ISA_minor_operation_ast] = ZLX_ISA_minor_format_type_532,
+	[ZLX_ISA_minor_operation_ldsa] = ZLX_ISA_minor_format_type_82,
+	[ZLX_ISA_minor_operation_stsa] = ZLX_ISA_minor_format_type_82,
+	[ZLX_ISA_minor_operation_bieqc] = ZLX_ISA_minor_format_type_82,
+	[ZLX_ISA_minor_operation_ld_plus] = ZLX_ISA_minor_format_type_532,
+	[ZLX_ISA_minor_operation_st_plus] = ZLX_ISA_minor_format_type_532,
+	[ZLX_ISA_minor_operation_bteqa] = ZLX_ISA_minor_format_type_82,
+	[ZLX_ISA_minor_operation_btneqa] = ZLX_ISA_minor_format_type_82,
 
 };
 
@@ -98,33 +98,33 @@ ZLX_ISA_major_format_type_t ZLX_ISA_Major_operation_formats[ZLX_ISA_major_operat
 	[ZLX_ISA_major_operation_shift_arith] = ZLX_ISA_major_format_type_55,
 	[ZLX_ISA_major_operation_get_pos] = ZLX_ISA_major_format_type_55,
 	[ZLX_ISA_major_operation_get_neg] = ZLX_ISA_major_format_type_55,
-	[ZLX_ISA_major_operation_ld] = ZLX_ISA_major_format_type_5_952 ,
-	[ZLX_ISA_major_operation_st] = ZLX_ISA_major_format_type_5_952 ,
+	[ZLX_ISA_major_operation_ld] = ZLX_ISA_major_format_type_5_529 ,
+	[ZLX_ISA_major_operation_st] = ZLX_ISA_major_format_type_5_529 ,
 	[ZLX_ISA_major_operation_push8] = ZLX_ISA_major_format_type_5,
 	[ZLX_ISA_major_operation_push16] = ZLX_ISA_major_format_type_5,
 	[ZLX_ISA_major_operation_push32] = ZLX_ISA_major_format_type_5,
-	[ZLX_ISA_major_operation_push3] = ZLX_ISA_major_format_type_5_655,
-	[ZLX_ISA_major_operation_pop3] = ZLX_ISA_major_format_type_5_655,
+	[ZLX_ISA_major_operation_push3] = ZLX_ISA_major_format_type_5_556,
+	[ZLX_ISA_major_operation_pop3] = ZLX_ISA_major_format_type_5_556,
 	[ZLX_ISA_major_operation_pushp] = ZLX_ISA_major_format_type_5,
 	[ZLX_ISA_major_operation_pop8] = ZLX_ISA_major_format_type_5,
 	[ZLX_ISA_major_operation_pop16] = ZLX_ISA_major_format_type_5,
 	[ZLX_ISA_major_operation_pop32] = ZLX_ISA_major_format_type_5,
 	[ZLX_ISA_major_operation_popp] = ZLX_ISA_major_format_type_5,
-	[ZLX_ISA_major_operation_bcall21] = ZLX_ISA_major_format_type_5_f,
-	[ZLX_ISA_major_operation_blink21] = ZLX_ISA_major_format_type_5_f,
-	[ZLX_ISA_major_operation_b21] = ZLX_ISA_major_format_type_5_f,
+	[ZLX_ISA_major_operation_bcall21] = ZLX_ISA_major_format_type_5_g,
+	[ZLX_ISA_major_operation_blink21] = ZLX_ISA_major_format_type_5_g,
+	[ZLX_ISA_major_operation_b21] = ZLX_ISA_major_format_type_5_g,
 	[ZLX_ISA_major_operation_addpc] = ZLX_ISA_major_format_type_5,
-	[ZLX_ISA_major_operation_get16] = ZLX_ISA_major_format_type_5_f,
-	[ZLX_ISA_major_operation_get32] = ZLX_ISA_major_format_type_5_f_f,
+	[ZLX_ISA_major_operation_get16] = ZLX_ISA_major_format_type_5_g,
+	[ZLX_ISA_major_operation_get32] = ZLX_ISA_major_format_type_5_g_g,
 
 
-	[ZLX_ISA_major_operation_addi] = ZLX_ISA_major_format_type_5_b5,
-	[ZLX_ISA_major_operation_bneq] = ZLX_ISA_major_format_type_5_b5,
-	[ZLX_ISA_major_operation_beq] = ZLX_ISA_major_format_type_5_b5,
-	[ZLX_ISA_major_operation_blt] = ZLX_ISA_major_format_type_5_b5,
-	[ZLX_ISA_major_operation_bge] = ZLX_ISA_major_format_type_5_b5,
-	[ZLX_ISA_major_operation_bltu] = ZLX_ISA_major_format_type_5_b5,
-	[ZLX_ISA_major_operation_bgeu] = ZLX_ISA_major_format_type_5_b5,
+	[ZLX_ISA_major_operation_addi] = ZLX_ISA_major_format_type_5_5b,
+	[ZLX_ISA_major_operation_bneq] = ZLX_ISA_major_format_type_5_5b,
+	[ZLX_ISA_major_operation_beq] = ZLX_ISA_major_format_type_5_5b,
+	[ZLX_ISA_major_operation_blt] = ZLX_ISA_major_format_type_5_5b,
+	[ZLX_ISA_major_operation_bge] = ZLX_ISA_major_format_type_5_5b,
+	[ZLX_ISA_major_operation_bltu] = ZLX_ISA_major_format_type_5_5b,
+	[ZLX_ISA_major_operation_bgeu] = ZLX_ISA_major_format_type_5_5b,
 	[ZLX_ISA_major_operation_j] = ZLX_ISA_major_format_type_5,
 	[ZLX_ISA_major_operation_jlink] = ZLX_ISA_major_format_type_5,
 	[ZLX_ISA_major_operation_jcall] = ZLX_ISA_major_format_type_5,
@@ -144,14 +144,14 @@ ZLX_ISA_major_format_type_t ZLX_ISA_Major_operation_formats[ZLX_ISA_major_operat
 	[ZLX_ISA_major_operation_cgeu] = ZLX_ISA_major_format_type_5_5551,
 	[ZLX_ISA_major_operation_ceq] = ZLX_ISA_major_format_type_5_5551,
 	[ZLX_ISA_major_operation_cneq] = ZLX_ISA_major_format_type_5_5551,
-	[ZLX_ISA_major_operation_slli] = ZLX_ISA_major_format_type_5_b5,
-	[ZLX_ISA_major_operation_srli] = ZLX_ISA_major_format_type_5_b5,
-	[ZLX_ISA_major_operation_srai] = ZLX_ISA_major_format_type_5_b5,
-	[ZLX_ISA_major_operation_xori] = ZLX_ISA_major_format_type_5_b5,
-	[ZLX_ISA_major_operation_andi] = ZLX_ISA_major_format_type_5_b5,
-	[ZLX_ISA_major_operation_ori] = ZLX_ISA_major_format_type_5_b5,
-	[ZLX_ISA_major_operation_extb] = ZLX_ISA_major_format_type_5_b5,
-	[ZLX_ISA_major_operation_sext] = ZLX_ISA_major_format_type_5_b5,
+	[ZLX_ISA_major_operation_slli] = ZLX_ISA_major_format_type_5_5b,
+	[ZLX_ISA_major_operation_srli] = ZLX_ISA_major_format_type_5_5b,
+	[ZLX_ISA_major_operation_srai] = ZLX_ISA_major_format_type_5_5b,
+	[ZLX_ISA_major_operation_xori] = ZLX_ISA_major_format_type_5_5b,
+	[ZLX_ISA_major_operation_andi] = ZLX_ISA_major_format_type_5_5b,
+	[ZLX_ISA_major_operation_ori] = ZLX_ISA_major_format_type_5_5b,
+	[ZLX_ISA_major_operation_extb] = ZLX_ISA_major_format_type_5_5b,
+	[ZLX_ISA_major_operation_sext] = ZLX_ISA_major_format_type_5_5b,
 	[ZLX_ISA_major_operation_anda] = ZLX_ISA_major_format_type_5,
 	[ZLX_ISA_major_operation_xora] = ZLX_ISA_major_format_type_5,
 	[ZLX_ISA_major_operation_ora] = ZLX_ISA_major_format_type_5,
@@ -165,13 +165,13 @@ uint8_t ZLX_ISA_Major_operation_size[] =
 	[ZLX_ISA_major_format_type_5] = 1,
 	[ZLX_ISA_major_format_type_55] = 1,
 	[ZLX_ISA_major_format_type_5_5551] = 2,
-	[ZLX_ISA_major_format_type_5_952] = 2,
-	[ZLX_ISA_major_format_type_32] = 1,
-	[ZLX_ISA_major_format_type_5_b5] = 2,
-	[ZLX_ISA_major_format_type_5_f] = 2,
-	[ZLX_ISA_major_format_type_5_f_f] = 3,
-	[ZLX_ISA_major_format_type_5_655] = 2,
-	[ZLX_ISA_major_format_type_5_53251] = 2
+	[ZLX_ISA_major_format_type_5_529] = 2,
+	[ZLX_ISA_major_format_type_23] = 1,
+	[ZLX_ISA_major_format_type_5_5b] = 2,
+	[ZLX_ISA_major_format_type_5_g] = 2,
+	[ZLX_ISA_major_format_type_5_g_g] = 3,
+	[ZLX_ISA_major_format_type_5_556] = 2,
+	[ZLX_ISA_major_format_type_5_52351] = 2
 };
 
 
@@ -265,14 +265,14 @@ bool ZLX_ISA_decode_instruction(ZLX_ISA_Instruction_t *instruction, ZLX_ISA_Parc
 					instruction->u__minor.u__format_55.a5 = (first >> 6) & 0x1F;
 					instruction->u__minor.u__format_55.b5 = (first >> 1) & 0x1F;
 					break;
-				case ZLX_ISA_minor_format_type_28:
-					instruction->u__minor.u__format_28.a2 = (first >> 9) & 0x3;
-					instruction->u__minor.u__format_28.b8 = (first >> 1) & 0xFF;
+				case ZLX_ISA_minor_format_type_82:
+					instruction->u__minor.u__format_82.selector = (first >> 9) & 0x3;
+					instruction->u__minor.u__format_82.payload = (first >> 1) & 0xFF;
 					break;
-				case ZLX_ISA_minor_format_type_235:
-					instruction->u__minor.u__format_235.a2 = (first >> 9) & 0x3;
-					instruction->u__minor.u__format_235.b3 = (first >> 6) & 0x7;
-					instruction->u__minor.u__format_235.c5 = (first >> 1) & 0x1F;
+				case ZLX_ISA_minor_format_type_532:
+					instruction->u__minor.u__format_532.width = (first >> 9) & 0x3;
+					instruction->u__minor.u__format_532.selector = (first >> 6) & 0x7;
+					instruction->u__minor.u__format_532.reg = (first >> 1) & 0x1F;
 					break;
 				default:
 					*count = 0;
@@ -323,52 +323,52 @@ bool ZLX_ISA_decode_instruction(ZLX_ISA_Instruction_t *instruction, ZLX_ISA_Parc
 		case ZLX_ISA_major_format_type_5:
 			instruction->u__major.u__foramt_5.a5 = a5;
 			break;
-		case ZLX_ISA_major_format_type_32:
-			instruction->u__major.u__foramt_32.a3 = (first >> 3) & 0x7;
-			instruction->u__major.u__foramt_32.b2 = (first >> 1) & 0x3;
+		case ZLX_ISA_major_format_type_23:
+			instruction->u__major.u__format_23.a3 = (first >> 3) & 0x7;
+			instruction->u__major.u__format_23.b2 = (first >> 1) & 0x3;
 			break;
 		case ZLX_ISA_major_format_type_5_5551:
-			instruction->u__major.u__format_5_5551.a5 = a5;
-			instruction->u__major.u__format_5_5551.b5 = (second >> 11) & 0x1F;
-			instruction->u__major.u__format_5_5551.c5 = (second >> 6) & 0x1F;
-			instruction->u__major.u__format_5_5551.d5 = (second >> 1) & 0x1F;
-			instruction->u__major.u__format_5_5551.e1 = second & 1;
+			instruction->u__major.u__format_5_5551.rs1 = a5;
+			instruction->u__major.u__format_5_5551.rs2 = (second >> 1) & 0x1F;
+			instruction->u__major.u__format_5_5551.move = (second >> 6) & 0x1F;
+			instruction->u__major.u__format_5_5551.rd = (second >> 11) & 0x1F;
+			instruction->u__major.u__format_5_5551.direction = second & 1;
 			break;
-		case ZLX_ISA_major_format_type_5_952:
-			instruction->u__major.u__format_5_952.a5 = a5;
-			instruction->u__major.u__format_5_952.b9 =
-				((second >> 11) & 0x1F) | (((second >> 6) & 0x7) << 5) | ((second & 1) << 8);
-			instruction->u__major.u__format_5_952.c5 = (second >> 1) & 0x1F;
-			instruction->u__major.u__format_5_952.d2 = (second >> 9) & 0x3;
+		case ZLX_ISA_major_format_type_5_529:
+			instruction->u__major.u__format_5_529.base = a5;
+			instruction->u__major.u__format_5_529.offset =
+				((second >> 11) << 4) | (((second >> 6) & 0x7) << 1) | (second & 1);
+			instruction->u__major.u__format_5_529.reg = (second >> 1) & 0x1F;
+			instruction->u__major.u__format_5_529.width = (second >> 9) & 0x3;
 			break;
-		case ZLX_ISA_major_format_type_5_b5:
-			instruction->u__major.u__format_5_b5.a5 = a5;
-			instruction->u__major.u__format_5_b5.b11 =
-				((second >> 11) & 0x1F) | (((second >> 6) & 0x1F) << 5) | ((second & 1) << 10);
-			instruction->u__major.u__format_5_b5.c5 = (second >> 1) & 0x1F;
+		case ZLX_ISA_major_format_type_5_5b:
+			instruction->u__major.u__format_5_5b.rs1 = a5;
+			instruction->u__major.u__format_5_5b.immediate =
+				((second >> 6) << 1) | (second & 1);
+			instruction->u__major.u__format_5_5b.reg = (second >> 1) & 0x1F;
 			break;
-		case ZLX_ISA_major_format_type_5_f:
-			instruction->u__major.u__format_5_f.a5 = a5;
-			instruction->u__major.u__format_5_f.bf = second;
+		case ZLX_ISA_major_format_type_5_g:
+			instruction->u__major.u__format_5_g.reg_or_high = a5;
+			instruction->u__major.u__format_5_g.parcel2 = second;
 			break;
-		case ZLX_ISA_major_format_type_5_f_f:
-			instruction->u__major.u__format_5_f_f.a5 = a5;
-			instruction->u__major.u__format_5_f_f.bf = second;
-			instruction->u__major.u__format_5_f_f.cf = third;
+		case ZLX_ISA_major_format_type_5_g_g:
+			instruction->u__major.u__format_5_g_g.rd = a5;
+			instruction->u__major.u__format_5_g_g.parcel2 = second;
+			instruction->u__major.u__format_5_g_g.parcel3 = third;
 			break;
-		case ZLX_ISA_major_format_type_5_655:
-			instruction->u__major.u__format_5_655.a5 = a5;
-			instruction->u__major.u__format_5_655.b6 = ((second >> 11) & 0x1F) | ((second & 1) << 5);
-			instruction->u__major.u__format_5_655.c5 = (second >> 6) & 0x1F;
-			instruction->u__major.u__format_5_655.d5 = (second >> 1) & 0x1F;
+		case ZLX_ISA_major_format_type_5_556:
+			instruction->u__major.u__format_5_556.r1 = a5;
+			instruction->u__major.u__format_5_556.widths = ((second >> 11) << 1) | (second & 1);
+			instruction->u__major.u__format_5_556.r2 = (second >> 1) & 0x1F;
+			instruction->u__major.u__format_5_556.r3 = (second >> 6) & 0x1F;
 			break;
-		case ZLX_ISA_major_format_type_5_53251:
-			instruction->u__major.u__format_5_53251.a5 = a5;
-			instruction->u__major.u__format_5_53251.b5 = (second >> 11) & 0x1F;
-			instruction->u__major.u__format_5_53251.c3 = (second >> 8) & 0x7;
-			instruction->u__major.u__format_5_53251.d2 = (second >> 6) & 0x3;
-			instruction->u__major.u__format_5_53251.e5 = (second >> 1) & 0x1F;
-			instruction->u__major.u__format_5_53251.f1 = second & 1;
+		case ZLX_ISA_major_format_type_5_52351:
+			instruction->u__major.u__format_5_52351.a5 = a5;
+			instruction->u__major.u__format_5_52351.b5 = (second >> 11) & 0x1F;
+			instruction->u__major.u__format_5_52351.c3 = (second >> 8) & 0x7;
+			instruction->u__major.u__format_5_52351.d2 = (second >> 6) & 0x3;
+			instruction->u__major.u__format_5_52351.e5 = (second >> 1) & 0x1F;
+			instruction->u__major.u__format_5_52351.f1 = second & 1;
 			break;
 		default:
 			*count = 0;
