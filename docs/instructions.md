@@ -1,6 +1,7 @@
 currently_in:
 
-See [Zerolox-1 wire forms](wire-forms.md) for parcel layouts and opcode assignments.
+See [Zerolox-1 wire forms](wire-forms.md) for parcel layouts and opcode assignments
+and the [provisional calling convention](calling-convention.md) for register and stack roles.
 
 w = watched and may be redone
 p = pending
