@@ -4,9 +4,9 @@ W registers are 64 bit (upto 128 bit in w128)
 C registers are condition registers, that allow conditional execution and work 
 U registers are system registers added with W64, there are 16 of them
 
-c0 -c7
+c0 -c3
 w0 - w32
-m0 - m15
+u0 - u15
 
 4 bit modifer for size fields, 
 3 bit size data, 1 bit lo, hi. 
@@ -91,4 +91,51 @@ condition registers should not exactly overlap their fields, it should be a bit 
 
 
 conditions and rules should be in the opcode, such as alternitives, rounding modes, saturating values
+
+
+
+
+
+
+
+
+
+floating point operations
+
+--------
+uniform scaling: these operations assume the same size for all floating point arguments
+
+w.fadd w1, w2, w3, c1(we don't know what condition does yet)
+
+-------
+convert scaling: these opertations take a 2 bit extra for the source size and the destination size, they auto convert  
+
+w.fadd.32 w1, w2:64, w1:16
+
+-------
+
+conditional execution
+
+the system uses c style ternary operations with condition codes to produce conditional production results
+result = source1 * source2
+dst = (condition) behaviour1(result)? behaviour2(result)
+
+these are designed to allow clamping, and such simply. in 3 or 4 parcels.
+
+x = condition ? a : b
+x = condition ? a + b : x
+x = (a + b < 0) ? 0 : a + b
+
+
+
+
+
+
+
+
+
+
+
+
+
 
