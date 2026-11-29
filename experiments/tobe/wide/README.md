@@ -1,0 +1,110 @@
+# Zerolox Python bench
+
+This instruction-level bench reuses the Zerolox R decoder in
+[`experiments/cpus`](../../cpus/README.md). The `zlx1`
+profile runs the existing R32 flat-image encoding. The experimental `zlx3`
+profile adds 32 W64 registers and eight C names. It can run the same R images
+and rejects reserved W encodings on ZLX-1.
+
+Requires Python 3.10 or later. Run from the repository root.
+
+```sh
+python -m experiments.tobe.wide.zerolox_bench --trace
+python -m experiments.tobe.wide.zerolox_bench program.bin --generation zlx1 --sp 0x10000 --trace
+python -m unittest discover -s experiments/tobe/wide/tests -t . -v
+```
+
+The machine stops at the end of the loaded image and faults on an instruction
+fetch outside that range. Data accesses use the full memory allocation. The
+bench reports retired instructions and executed parcels. Cycle timing,
+interrupts, and system devices are outside this model.
+
+## Writing a W test program
+
+```python
+from experiments.tobe.wide.zerolox_reference import Machine, ZLX3_EXPERIMENTAL
+from experiments.tobe.assembler.wide import encode_integer, encode_select
+
+image = (
+    encode_integer("cmpw", 0, 1, 2, signed=True, condition=1)
+    + encode_select(3, 1, 2, 1, 2)  # test 2 selects on less-than
+)
+cpu = Machine(image, ZLX3_EXPERIMENTAL, trace=True)
+cpu.wide.registers[1:3] = [0x80, 0x7f]  # signed 8-bit -128 and 127
+cpu.run()
+assert cpu.wide.registers[3] == 0x80
+assert cpu.parcels == 5
+```
+
+## Provisional W encodings
+
+The bench uses unused major class `0x09` and the three reserved W-transfer
+minors. These assignments are for the bench.
+
+| Encoding | Parcels | Operations |
+|---|---:|---|
+| Majors `0x120–0x128` | 2 | `fadd`, `fsub`, `fmul`, each with mixed, uniform FP32+C, and uniform FP64+C forms |
+| Majors `0x129–0x12f` | 3 | `addw`, `subw`, `negw`, `absw`, `cmpw`, `adcw`, `sbbw` |
+| Majors `0x130–0x133` | 2 | Bit-test C branch, W select, W load and store |
+| Major `0x134` | 3 | `bcm`, full-mask C branch |
+| Majors `0x135–0x137` | 1 | `cclr`, `cpush`, `cpop` |
+| Major `0x138` | 2 | `cmov`, transfers among C and R |
+| Major `0x139` | 1 | `rdexc`, read accrued FP exceptions from U |
+| Minors `0x16–0x18` | 1 | W copy, low W bits to R, zero-extended R to W |
+
+Mixed FP consumes three independent two-bit selectors. The experimental map
+uses 0 for FP32 and 1 for FP64. FP rounds once to the selected result format,
+nearest with ties to even, and zeroes the unused upper W bits. The model
+canonicalizes NaNs and detects tininess after rounding. Arithmetic writes fresh
+C status when the encoding has a C destination. Reads of `c0` are always zero,
+and writes to `c0` are discarded.
+
+Sized integer arithmetic extracts both source chunks, computes the exact
+integer result, then wraps or saturates to the selected destination chunk.
+Bits outside that chunk are preserved. The status for unsigned arithmetic
+reports range carry/borrow before correction, and signed arithmetic reports
+signed range overflow. The other status bits describe the value actually
+written. `cmpw` writes an operand relation. Carry-in uses the selected C
+register's carry/borrow bit.
+
+The C branch can test any of the 16 C bits in either polarity. Compact
+select's test codes 0–7 are equal, not equal, less, greater, unordered,
+carry/borrow, signed overflow, and FP overflow.
+
+The full-mask branch uses a 16-bit mask in P2 and a signed 16-bit parcel
+displacement in P3. It branches on any selected bit being set. Invert
+branches when all selected bits are zero. Displacements are relative to P1.
+
+`cclr` zeros one C register. `cpush` and `cpop` use a two-byte
+little-endian slot on the R stack. Push predecrements SP, pop postincrements
+SP, and `cpop c0` discards the value while advancing SP. `cmov` supports
+C to C, C to R with zero extension, and low 16 bits of R to C.
+
+The bench tracks accrued FP exceptions in thread-local U state, including
+for mixed FP and arithmetic targeting `c0`. `rdexc` is a provisional
+read into R. Only FP exception bits accrue. C classification and C save,
+restore, and clear operations are independent of U. The bench has one
+thread per machine instance.
+
+Fixed-point rescaling, guards, POST behavior, and an architectural
+U register index remain open.
+
+## Verification
+
+- The unit suite runs the existing timing-model tests plus the new architectural
+  tests, covering generation faults, FP special values and mixed rounding,
+  carry/borrow chains, partial writes, W memory, and C control flow.
+- The optional differential runner compares 2,784 instruction cases across 87 R
+  opcode forms with the pinned C emulator. From the Zerolox repo root, build a
+  reference shared object on Linux with:
+
+  ```sh
+  cc -shared -fPIC -O2 -Isrc/mylibrary -Isrc/zerolox/commons \
+    src/mylibrary/MY_commons.c src/zerolox/commons/isa/ISA_zerolox.c \
+    src/zerolox/emulator/EMU__CPU.c src/zerolox/emulator/EMU_Machine.c \
+    src/zerolox/emulator/EMU_Memory.c -o /tmp/zerolox-reference.so
+  python -m experiments.tobe.wide.tests.differential_zerolox /tmp/zerolox-reference.so
+  ```
+
+The raw W parcel encoders live beside the experimental Python assembler
+in [`experiments/tobe/assembler/wide.py`](../assembler/wide.py).
