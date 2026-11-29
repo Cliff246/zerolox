@@ -34,3 +34,10 @@ Layout starts with large instruction sizes, reselects forms, and detects repeate
 Zerolox one stores pointers and saved return pointers in four-byte slots. To assemble the retired three-byte forms for an older emulator, use an earlier checkout. The prototype has no cross-file linking, external symbols, or general target configuration. Run `ZEROLOX_EMULATOR=/path/to/ZLX_emu python3 -m unittest discover -s experiments/tobe/assembler -v` to run the emulator integration cases. The emulator runs a specified number of instructions; images have no automatic halt.
 
 See `INSTRUCTIONS.md` for the current complete enum-form inventory, experimental operand spellings, and known emulator ambiguities. Form coverage does not mean every operation has been independently executed in the emulator.
+
+## Experimental W parcel encoders
+
+Use `experiments.tobe.assembler.wide` from Python to encode raw parcels
+for the [W instruction bench](../wide/README.md). These helpers take
+register IDs and immediate values directly. The assembly text frontend
+currently targets the existing R instruction sets.
