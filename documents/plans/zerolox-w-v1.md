@@ -342,11 +342,18 @@ Branch displacements are signed and relative to P1.
 - **`rdexc`:** P1.F holds an R destination. It reads the accrued
   U bits using the same bit positions as the C FP exception bits.
 
-| Minor | Assembly | Transfer |
+#### Wide transfer names
+
+The C ISA names these reserved minors `mvw` (move wide), `wmv`
+(wide move), and `wmvw` (wide move wide). The bench currently gives
+the transfers the source spellings and slot assignments below.
+Use this table when comparing bench bytes with the C enum.
+
+| Minor | C ISA reservation | Bench assembly | Bench transfer |
 |---|---|---|
-| `0x16` | `movew wD, wS` | Copy all 64 W bits |
-| `0x17` | `movez rD, wS` | Copy low 32 W bits to R |
-| `0x18` | `movein wD, rS` | Zero-extend R into W |
+| `0x16` | `mvw` | `movew wD, wS` | Copy all 64 W bits |
+| `0x17` | `wmv` | `movez rD, wS` | Copy low 32 W bits to R |
+| `0x18` | `wmvw` | `movein wD, rS` | Zero-extend R into W |
 
 A transfer minor is `[opcode5][destination5][source5][1]`. R
 writes to the zero register are discarded.

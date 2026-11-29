@@ -3,6 +3,25 @@ currently_in:
 See [Zerolox-1 wire forms](wire-forms.md) for parcel layouts and opcode assignments
 and the [provisional calling convention](calling-convention.md) for register and stack roles.
 
+## Opcode names and assembly spellings
+
+Zerolox uses short names chosen per operation. A name in the opcode
+inventory can describe a family, while a source spelling can name an
+operand or option encoded within that family. Prefixes and suffixes
+follow each operation's established spelling.
+
+- `bieqc+` is the updating iterator-equals-counter opcode family.
+  `bxeqc+` and `bxeqc-` name the X iterator and its update direction
+  in source. Both compare the old iterator with the counter before
+  updating it. The current assemblers expose the pair and direction as
+  an operand, for example `bieqc+ x-, #target`.
+- `lda` loads into `ac`. `ald` uses `ac` as the address base and
+  loads into an explicit register.
+- `mvw` (move wide), `wmv` (wide move), and `wmvw` (wide move wide)
+  are the W-transfer names in the ISA enum. The Python W bench has
+  its own current spellings and slot assignments, listed in the
+  [W v1 plan](../documents/plans/zerolox-w-v1.md#wide-transfer-names).
+
 w = watched and may be redone
 p = pending
 f = future(may be redone)
