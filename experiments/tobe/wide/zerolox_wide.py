@@ -2,9 +2,13 @@
 from experiments.cpus.base import MASK, sx
 
 from .encoding import (
-    C_MASK, C_MOVE_BANKS, C_STATE_OPS, FP_FORMS, FP_OPS, TRANSFERS, WIDTHS, field,
+    C_MASK, C_MOVE_BANKS, C_STATE_OPS, FP_COMPARES, FP_CONVERSIONS, FP_FORMS, FP_OPS,
+    ROUNDED_MIX, TRANSFERS, WIDTHS, field,
 )
-from .zerolox_fp import Status, arithmetic, relation
+from .zerolox_fp import (
+    FORMATS, FP_RELATION, Status, arithmetic, compare_float, convert_float,
+    float_to_integer, relation, scale,
+)
 
 
 FP_EXCEPTIONS = Status.INVALID | Status.DIVZERO | Status.OVERFLOW | Status.UNDERFLOW | Status.INEXACT
@@ -14,6 +18,16 @@ SELECT_TESTS = (
     (Status.UNORDERED, False), (Status.CARRY, False),
     (Status.SIGNED_OVERFLOW, False), (Status.OVERFLOW, False),
 )
+
+
+def integer_result(op, left, right, carry):
+    if op in ('addw', 'adcw'):
+        return left + right + carry
+    if op in ('subw', 'sbbw'):
+        return left - right - carry
+    if op == 'negw':
+        return -left
+    return abs(left)
 
 
 class WideState:
@@ -74,10 +88,10 @@ class WideState:
             raise ValueError('chunk outside W register')
         return width, shift
 
-    def read_chunk(self, reg, descriptor, signed):
+    def read_chunk(self, reg, descriptor):
         width, shift = self.span(descriptor)
         value = (self.registers[reg] >> shift) & ((1 << width) - 1)
-        return sx(value, width) if signed else value
+        return value, width
 
     def execute(self, machine, op, parcels):
         first = parcels[0]
@@ -111,26 +125,62 @@ class WideState:
         if op == 'cmov':
             self.condition_move(machine, left, second)
             return None
+        if op in FP_COMPARES:
+            left_fmt, right_fmt = second & 3, (second >> 2) & 3
+            if max(left_fmt, right_fmt) >= len(FORMATS):
+                raise ValueError('reserved FP compare format')
+            right, condition, option = (second >> 4) & 31, (second >> 9) & 7, second >> 12
+            if op == 'fcmpm' and option:
+                raise ValueError('reserved masked FP compare bits')
+            flags = compare_float(self.registers[left], self.registers[right], left_fmt, right_fmt)
+            mask = parcels[2] if op == 'fcmpm' else (C_MASK ^ int(FP_RELATION)) | option
+            self.write_c(condition, flags & mask)
+            machine._u_exceptions |= int(flags & FP_EXCEPTIONS)
+            return None
 
         right = (second >> 1) & 31
         dest = (second >> 6) & 31
         mode = ((second >> 11) << 1) | (second & 1)
         if op in FP_OPS:
-            _, form = FP_FORMS[(first >> 6) - 0x120]
+            opcode = first >> 6
+            rounding = (mode >> 3) & 3
+            form = 'rounded' if opcode == ROUNDED_MIX[op] else FP_FORMS[opcode - 0x120][1]
+            if form != 'mixed' and mode & 32:
+                raise ValueError('reserved FP mode bit')
             if form == 'mixed':
                 formats = (mode & 3, (mode >> 2) & 3, (mode >> 4) & 3)
                 if max(formats) > 1:
                     raise ValueError('reserved FP format')
                 condition = 0
+                rounding = 0
+            elif form == 'rounded':
+                formats = (mode & 1, (mode >> 1) & 1, (mode >> 2) & 1)
+                condition = 0
             else:
-                if mode >> 3:
-                    raise ValueError('reserved uniform FP bits')
                 formats = (form,) * 3
-                condition = mode
+                condition = mode & 7
             bits, flags = arithmetic(op, self.registers[left],
-                                     self.registers[right], formats)
+                                     self.registers[right], formats, rounding)
             self.registers[dest] = bits
             self.write_c(condition, flags)
+            machine._u_exceptions |= int(flags & FP_EXCEPTIONS)
+        elif op in FP_CONVERSIONS:
+            if right or mode >> 4:
+                raise ValueError('reserved FP conversion bits')
+            fmt, option, rounding = mode & 1, (mode >> 1) & 1, (mode >> 2) & 3
+            if op == 'itof':
+                value = machine.read_r(left)
+                value = sx(value, 32) if option else value
+                bits, flags = FORMATS[fmt].round_finite(value < 0, scale(abs(value), 0), rounding)
+            elif op == 'ftoi':
+                bits, flags = float_to_integer(self.registers[left], fmt, bool(option), rounding)
+            else:
+                bits, flags = convert_float(self.registers[left], fmt, option, rounding)
+            if op == 'ftoi':
+                if dest:
+                    machine.registers[dest] = bits & MASK
+            else:
+                self.registers[dest] = bits
             machine._u_exceptions |= int(flags & FP_EXCEPTIONS)
         elif op == 'bc':
             if left > 7:
@@ -166,29 +216,28 @@ class WideState:
             raise ValueError('reserved carry input')
         if op in ('negw', 'absw') and (right or b_size):
             raise ValueError('reserved unary operand')
-        a = self.read_chunk(left, a_size, signed)
-        b = 0 if op in ('negw', 'absw') else self.read_chunk(right, b_size, signed)
+        a, a_width = self.read_chunk(left, a_size)
+        b, b_width = (0, 1) if op in ('negw', 'absw') else self.read_chunk(right, b_size)
+        signed_a, signed_b = sx(a, a_width), sx(b, b_width)
         if op == 'cmpw':
             if dest or d_size or saturating:
                 raise ValueError('reserved compare result')
-            self.write_c(condition, relation(a, b))
+            self.write_c(condition, relation(signed_a, signed_b) if signed else relation(a, b))
             return
 
         carry = int(bool(self.read_c(carry_in) & Status.CARRY))
-        if op in ('addw', 'adcw'):
-            exact = a + b + carry
-        elif op in ('subw', 'sbbw'):
-            exact = a - b - carry
-        elif op == 'negw':
-            exact = -a
-        else:
-            exact = abs(a)
+        unsigned_result = integer_result(op, a, b, carry)
+        signed_result = integer_result(op, signed_a, signed_b, carry)
         width, shift = self.span(d_size)
         mask = (1 << width) - 1
-        low, high = (-(1 << (width - 1)), (1 << (width - 1)) - 1) if signed else (0, mask)
+        signed_low, signed_high = -(1 << (width - 1)), (1 << (width - 1)) - 1
         flags = Status(0)
-        if not low <= exact <= high:
-            flags = Status.SIGNED_OVERFLOW if signed else Status.CARRY
+        if not 0 <= unsigned_result <= mask:
+            flags |= Status.CARRY
+        if not signed_low <= signed_result <= signed_high:
+            flags |= Status.SIGNED_OVERFLOW
+        exact = signed_result if signed else unsigned_result
+        low, high = (signed_low, signed_high) if signed else (0, mask)
         result = min(high, max(low, exact)) if saturating else exact
         bits = result & mask
         final = sx(bits, width) if signed else bits
