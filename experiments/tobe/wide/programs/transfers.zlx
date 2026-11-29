@@ -1,0 +1,15 @@
+get t0, &data
+ldw.64 w1, [t0, 1]
+movew w2, w1
+movez t1, w2
+movein w3, t1
+get t2, 0x300
+stw.64 w3, [t2, 1]
+ld.32 a0, [t2, 1]
+ld.32 a1, [t2, 5]
+b #done
+data:
+!db 0xff
+!dw {0x89abcdef, 0xfedcba98}
+%align 2
+done:

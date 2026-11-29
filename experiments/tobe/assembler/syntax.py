@@ -33,7 +33,7 @@ def split_comment(s):
         elif s.startswith(('//', '/:'), i): return s[:i], ''
     return s, ''
 
-def assemble(source, filename='<input>', *, target=CURRENT_ISA):
+def assemble(source, filename='<input>', *, target=CURRENT_ISA, extension=None):
     import extra
     from dialect import accepts
     records=[]; names=set(); errors=[]
@@ -45,11 +45,13 @@ def assemble(source, filename='<input>', *, target=CURRENT_ISA):
             rec={'line':line_no, 'file':filename}
             if re.fullmatch(r'[A-Za-z_][A-Za-z_0-9]*:',line):
                 name=line[:-1]
-                if name.lower() in REGISTERS or name in names: raise Error(f'duplicate or reserved symbol {name}')
+                if name.lower() in REGISTERS or name in names or (extension and extension.is_register(name)):
+                    raise Error(f'duplicate or reserved symbol {name}')
                 names.add(name); rec.update(kind='label',name=name)
             elif (definition := re.fullmatch(r'([A-Za-z_][A-Za-z_0-9]*)\s*=\s*(.+)', line)):
                 name, value = definition.groups()
-                if name.lower() in REGISTERS or name in names: raise Error(f'duplicate or reserved symbol {name}')
+                if name.lower() in REGISTERS or name in names or (extension and extension.is_register(name)):
+                    raise Error(f'duplicate or reserved symbol {name}')
                 names.add(name); rec.update(kind='constant',name=name,value=value)
             else:
                 pieces = line.split(None, 1)
@@ -61,6 +63,8 @@ def assemble(source, filename='<input>', *, target=CURRENT_ISA):
                 elif op in ('@jumpto','%align'):
                     if len(args)!=1: raise Error(f'{op} requires one value')
                     rec.update(kind=op[1:],value=args[0])
+                elif extension and extension.accepts(op):
+                    rec.update(kind='instruction', bank='wide', operation=op, form=None, width=None, args=args)
                 elif accepts(op) or op in extra.names(target) or op.removeprefix('n.') in extra.REG_ALU or op in ('m.add','m.adda','m.sub','mv','m.mv','m.geta','m.get8','b','m.b','beqz','bnez','m.baeqz','m.baneqz') or re.fullmatch(r'(?:m\.(?:lda|ald|sta|ast)|n\.(?:ld|st)|ld|st)\.(?:8|16|32)',op):
                     parts=op.split('.')
                     form=parts.pop(0) if parts[0] in ('m','n') else None
@@ -77,5 +81,8 @@ def assemble(source, filename='<input>', *, target=CURRENT_ISA):
             records.append(rec)
         except Error as e: errors.append(f'{filename}:{line_no}: {e}')
     if errors: raise Error('\n'.join(errors))
+    if extension:
+        return {'format':extension.FORMAT, 'target':extension.TARGET,
+                'syntax':extension.SYNTAX, 'records':records}
     return {'format':'zerolox-experiment-2','target':target,'syntax':SOURCE_SYNTAX,'records':records}
 

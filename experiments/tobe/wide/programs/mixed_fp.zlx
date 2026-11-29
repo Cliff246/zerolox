@@ -1,0 +1,12 @@
+get t0, &data
+ldw.64 w1, [t0]
+ldw.64 w2, [t0, 8]
+fadd.mix w3:f32, w1:f64, w2:f64
+movez a0, w3
+stw.64 w3, [t0, 16]
+ld.32 a1, [t0, 20]
+rdexc a2
+b #done
+data:
+!dw {0x10000000, 0x3ff00000, 0, 0x3c900000, 0, 0}
+done:

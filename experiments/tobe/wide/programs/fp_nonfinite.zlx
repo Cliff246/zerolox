@@ -1,0 +1,19 @@
+get t0, 0x7f7fffff
+get t1, 0x40000000
+get t2, 0x3f800000
+movein w1, t0
+movein w2, t1
+movein w4, t2
+fmul.f32 w3, w1, w2, c1
+bcm c1, 0x0030, #fallback
+get a0, 0
+b #record
+fallback:
+selw w3, w4, w3, c1, overflow
+get a0, 1
+record:
+movez a1, w3
+cmov a2, c1
+cclr c1
+fadd.f32 w5, w2, w2, c0
+rdexc a3

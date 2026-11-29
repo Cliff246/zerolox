@@ -1,0 +1,14 @@
+get sp, 0x301
+get t0, 0xdead8005
+get t1, 0x12345678
+cmov c1, t0
+cpush c1
+push.32 t1
+cclr c1
+pop.32 a0
+cpop c2
+cmov c3, c2
+cmov a1, c3
+cmov c0, c3
+cmov a2, c0
+rdexc a3

@@ -1,7 +1,7 @@
 """Experimental flat-image encoding, matching the current C decoder."""
 import ast
 import extra
-from linker import link
+from linker import link, r_target
 from dialect import lower
 from model import Error, CURRENT_ISA, V5_ISA, legacy_encoding, mnemonic
 from syntax import split_args
@@ -75,15 +75,19 @@ def encode_data(args,width,symbols,pc):
     for arg in args: add(arg)
     return bytes(out)
 
-def build_image(obj):
-    listing,symbols=link(obj)
+def build_image(obj, *, extension=None):
+    listing,symbols=link(obj, extension=extension)
+    target=r_target(obj, extension)
     selected=iter(listing); out=bytearray()
     for rec in obj['records']:
         pc=len(out); kind=rec['kind']
         if kind=='instruction':
             position,size,chosen,_=next(selected)
             if position!=pc: raise Error('internal layout mismatch')
-            code=encode(rec,chosen,symbols,pc,obj['target'])
+            if rec.get('bank') == 'wide':
+                code=extension.encode(rec,symbols,pc)
+            else:
+                code=encode(rec,chosen,symbols,pc,target)
             if len(code)!=size: raise Error('internal instruction size mismatch')
             out.extend(code)
         elif kind=='data':
@@ -93,7 +97,7 @@ def build_image(obj):
             alignment=expr(rec['value'],symbols,pc)
             out.extend(bytes((-pc)%alignment))
         elif kind=='jumpto':
-            target=expr(rec['value'],symbols,pc)
-            if target<pc: raise Error('@jumpto cannot move backwards')
-            out.extend(bytes(target-pc))
+            destination=expr(rec['value'],symbols,pc)
+            if destination<pc: raise Error('@jumpto cannot move backwards')
+            out.extend(bytes(destination-pc))
     return bytes(out)

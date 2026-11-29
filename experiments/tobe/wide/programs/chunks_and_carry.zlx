@@ -1,0 +1,17 @@
+get t0, 250
+get t1, 10
+get t2, 0x1234
+movein w1, t0
+movein w2, t1
+movein w3, t2
+addw.u.sat w3:8hi, w1:8lo, w2:8lo, c1
+movez a0, w3
+cmov a1, c1
+get t0, 255
+get t1, 1
+movein w1, t0
+movein w2, t1
+addw.u w3:8lo, w1:8lo, w2:8lo, c2
+adcw.u w4:8lo, w0:8lo, w0:8lo, c3, c2
+movez a2, w4
+cmov a3, c2
