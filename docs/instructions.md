@@ -7,14 +7,21 @@ and the [provisional calling convention](calling-convention.md) for register and
 
 Zerolox uses short names chosen per operation. A name in the opcode
 inventory can describe a family, while a source spelling can name an
-operand or option encoded within that family. Prefixes and suffixes
-follow each operation's established spelling.
+operand or option encoded within that family. Source syntax can read
+like a short phrase, with parts of an operation before or after the
+mnemonic.
+
+The [C assembler syntax parser](../src/zerolox/commons/syntax/SYTX_syntax.c)
+is the reference for currently implemented source syntax. Source
+spellings and the rules the assembler uses to select instruction forms
+are provisional. The Python assembler uses its own working syntax for
+testing opcode definitions and encodings.
 
 - `bieqc+` is the updating iterator-equals-counter opcode family.
-  `bxeqc+` and `bxeqc-` name the X iterator and its update direction
-  in source. Both compare the old iterator with the counter before
-  updating it. The current assemblers expose the pair and direction as
-  an operand, for example `bieqc+ x-, #target`.
+  `bxeqc+` and `bxeqc-` illustrate source spellings that name the X
+  iterator and its update direction. Both compare the old iterator with
+  the counter before updating it. The C parser currently takes the pair
+  and direction as an operand, for example `bieqc+ x-, #target`.
 - `lda` loads into `ac`. `ald` uses `ac` as the address base and
   loads into an explicit register.
 - `mvw` (move wide), `wmv` (wide move), and `wmvw` (wide move wide)

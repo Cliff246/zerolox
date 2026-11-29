@@ -1,7 +1,11 @@
 # Zerolox W v1 plan
 
 This is the reference for the Python bench's `zlx3-w-exp-v1` encodings
-and its `zerolox-wide-source-v1` assembler syntax. The structured JSON
+and its provisional `zerolox-wide-source-v1` assembler syntax. The
+source spellings shown here are for the bench. The
+[C assembler syntax parser](../../src/zerolox/commons/syntax/SYTX_syntax.c)
+is the reference for currently implemented Zerolox source syntax and
+form selection. The structured JSON
 format is `zerolox-wide-experiment-object-v1`. R instructions in these
 images use the [`zerolox1-emu-v6` encoding](../../docs/wire-forms.md).
 The C emulator remains the reference for the confirmed R ISA. The
