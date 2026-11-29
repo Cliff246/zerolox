@@ -36,6 +36,9 @@ assert cpu.wide.registers[3] == 0x80
 assert cpu.parcels == 5
 ```
 
+See the [v1 ISA and C handoff reference](zlx3-w-exp-v1.md) for the complete
+experimental wire map and assembler contract.
+
 ## Provisional W encodings
 
 The bench uses unused major class `0x09` and the three reserved W-transfer

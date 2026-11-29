@@ -37,6 +37,8 @@ See `INSTRUCTIONS.md` for the current complete enum-form inventory, experimental
 
 ## Experimental ZLX-3 W assembler
 
+See the [v1 ISA reference](../wide/zlx3-w-exp-v1.md) for the full wire map.
+
 Use `zlx3_w_exp_v1.py` to assemble R, W, and C instructions in the
 same image for the [W instruction bench](../wide/README.md).
 
