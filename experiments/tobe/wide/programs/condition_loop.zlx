@@ -1,0 +1,17 @@
+get t0, 4
+get t1, 1
+movein w1, t0
+movein w2, t1
+movein w0, z0
+get a0, 0
+loop:
+subw.u w1:8lo, w1:8lo, w2:8lo
+addi a0, 1
+cmpw.u w1:8lo, w0:8lo, c2
+bc c2, 2, #loop
+bc.not c2, 1, #failed
+cmov a1, c2
+b #done
+failed:
+get a1, -1
+done:

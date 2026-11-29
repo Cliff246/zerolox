@@ -1,0 +1,5 @@
+get t0, 0x80
+movein w1, t0
+addw.s w2:8lo, w1:8lo, w1:8lo, c1
+movez a0, w2
+cmov a1, c1

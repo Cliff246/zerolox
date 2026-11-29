@@ -1,0 +1,19 @@
+get sp, 0x400
+get rp, 0x20
+get t0, 0x80
+get t1, 0x7f
+get t2, 0x0004
+cmov c1, t2
+bcall21 #choose
+cmov a1, c1
+b #done
+choose:
+cpush c1
+movein w1, t0
+movein w2, t1
+cmpw.s w1:8lo, w2:8lo, c1
+selw w3, w1, w2, c1, lt
+movez ac, w3
+cpop c1
+jret a0
+done:

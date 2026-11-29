@@ -36,6 +36,9 @@ assert cpu.wide.registers[3] == 0x80
 assert cpu.parcels == 5
 ```
 
+See the [v1 ISA and C handoff reference](zlx3-w-exp-v1.md) for the complete
+experimental wire map and assembler contract.
+
 ## Provisional W encodings
 
 The bench uses unused major class `0x09` and the three reserved W-transfer
@@ -108,3 +111,30 @@ U register index remain open.
 
 The raw W parcel encoders live beside the experimental Python assembler
 in [`experiments/tobe/assembler/wide.py`](../assembler/wide.py).
+
+## Mixed R/W/C programs
+
+The [versioned assembler](../assembler/README.md#experimental-zlx-3-w-assembler)
+assembles the programs below into flat images and can run them directly.
+
+```sh
+python experiments/tobe/assembler/zlx3_w_exp_v1.py \
+  experiments/tobe/wide/programs/mixed_call.zlx --run --trace
+python -m unittest discover -s experiments/tobe/assembler -p test_wide_v1.py -v
+```
+
+| Program | Coverage |
+|---|---|
+| `transfers.zlx` | Unaligned W loads and stores, full W copy, low extraction, and zero extension from R |
+| `condition_loop.zlx` | Backward C branch, inverted test, and R loop counter |
+| `condition_stack.zlx` | Interleaved R/C stack slots, C moves and clear, and the `c0` sink |
+| `fp_nonfinite.zlx` | FP status, full-mask branch, W select, and sticky U exceptions |
+| `mixed_fp.zlx` | Mixed precision and direct rounding to FP32, plus a raw-bit round trip |
+| `chunks_and_carry.zlx` | Partial writes, unsigned saturation, and carry input/output |
+| `mixed_call.zlx` | R call and return around W compare/select with C save and restore |
+| `joint_flags.zlx` | Simultaneous carry and signed overflow from an 8-bit add |
+
+The joint-flags test records an expected failure. Signed
+`0x80 + 0x80` wraps to zero and should report both events under the
+T4 rule. The current W model reports signed overflow alone in signed
+mode. The other programs assert their results after assembly and execution.

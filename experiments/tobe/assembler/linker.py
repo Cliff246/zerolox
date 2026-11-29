@@ -93,17 +93,30 @@ def select(rec,symbols,pc,target=CURRENT_ISA):
     if not -256<=offset<=255: raise Error(f'non-minor displacement {offset} outside -256..255 bytes')
     return f"n.{'ld' if form in ('ld','n.ld') else 'st'}.{width}",4
 
-def link(obj):
+def r_target(obj, extension):
+    if extension:
+        if (obj.get('format'), obj.get('target'), obj.get('syntax')) != (
+                extension.FORMAT, extension.TARGET, extension.SYNTAX):
+            raise Error(f'expected a {extension.TARGET} object')
+        return extension.R_TARGET
     if obj.get('format') != 'zerolox-experiment-2':
         raise Error('unsupported experimental object format')
     if obj.get('target') not in (CURRENT_ISA, V5_ISA, V4_ISA, V3_ISA, LEGACY_ISA, 'zerolox1'):
         raise Error(f"unsupported ISA target {obj.get('target')!r}")
+    return obj['target']
+
+
+def link(obj, *, extension=None):
+    target = r_target(obj, extension)
     records = obj['records']
     sizes = []
     for record in records:
         if record['kind'] != 'instruction':
             sizes.append(0)
-        elif (obj['target'] in (CURRENT_ISA, V5_ISA, V4_ISA) and record['operation'] in extra.COMPACT_IMMEDIATE
+        elif record.get('bank') == 'wide':
+            if extension is None: raise Error('wide instructions require an explicit W target')
+            sizes.append(extension.instruction_size(record))
+        elif (target in (CURRENT_ISA, V5_ISA, V4_ISA) and record['operation'] in extra.COMPACT_IMMEDIATE
               and len(record['args']) == 2):
             sizes.append(2)
         elif mnemonic(record) in ('calli', 'm.calli', 'bcall10', 'm.bcall10', 'blink10', 'm.blink10', 'get5', 'm.get5'):
@@ -130,9 +143,9 @@ def link(obj):
                     if n<=0: raise Error('alignment must be positive')
                     pc+=(-pc)%n
                 elif kind=='jumpto':
-                    target=expr(r['value'],symbols,pc)
-                    if target<pc: raise Error('@jumpto cannot move backwards in this prototype')
-                    pc=target
+                    destination=expr(r['value'],symbols,pc)
+                    if destination<pc: raise Error('@jumpto cannot move backwards in this prototype')
+                    pc=destination
             except Error as e: raise Error(f"{r['file']}:{r['line']}: {e}") from None
         new=sizes.copy(); listing=[]; errors=[]
         for i,r in enumerate(records):
@@ -142,7 +155,12 @@ def link(obj):
             if r['kind']!='instruction': continue
             try:
                 if positions[i]%2: raise Error(f'instruction at odd byte index {positions[i]}')
-                chosen,new[i]=select(r,symbols,positions[i],obj['target']); listing.append((positions[i],new[i],chosen,r['line']))
+                if r.get('bank') == 'wide':
+                    chosen = r['operation']
+                    new[i] = len(extension.encode(r, symbols, positions[i]))
+                else:
+                    chosen,new[i]=select(r,symbols,positions[i],target)
+                listing.append((positions[i],new[i],chosen,r['line']))
             except Error as e: errors.append(f"{r['file']}:{r['line']}: {e}")
         if new==sizes:
             if errors: raise Error('\n'.join(errors))
