@@ -1,0 +1,413 @@
+# Zerolox W v1 plan
+
+This is the reference for the Python bench's `zlx3-w-exp-v1` encodings
+and its provisional `zerolox-wide-source-v1` assembler syntax. The
+source spellings shown here are for the bench. The
+[C assembler syntax parser](../../src/zerolox/commons/syntax/SYTX_syntax.c)
+is the reference for currently implemented Zerolox source syntax and
+form selection. The structured JSON
+format is `zerolox-wide-experiment-object-v1`. R instructions in these
+images use the [`zerolox1-emu-v6` encoding](../../docs/wire-forms.md).
+The C emulator remains the reference for the confirmed R ISA. The
+[R instruction inventory](../../docs/instructions.md) and
+[R wire forms](../../docs/wire-forms.md) cover the base instructions
+that can share an image with these experimental W, C, and U instructions.
+
+## Assemble and run
+
+From the repository root:
+
+```sh
+python experiments/tobe/assembler/zlx3_w_exp_v1.py --version
+python experiments/tobe/assembler/zlx3_w_exp_v1.py \
+  experiments/tobe/wide/programs/mixed_call.zlx \
+  --object /tmp/mixed-call.json -o /tmp/mixed-call.bin --run --trace
+python -m experiments.tobe.wide.zerolox_bench \
+  /tmp/mixed-call.bin --generation zlx3 --trace
+```
+
+The original [Python assembler](../../experiments/tobe/assembler/README.md) selects its own
+R-only target and object format. The two entry points check their object
+tags. Flat images carry only bytes, so select the profile explicitly
+when using one with the bench. The W profile executes the same R parcels
+alongside W and C forms. The ZLX-1 profile faults at the first W
+instruction it reaches.
+
+R and W share labels, constants and data directives. An immediate
+`#label` means the byte displacement from the first parcel of the
+instruction. `&label` is the absolute byte address and `$NAME` reads
+a constant. `!db`, `!dw`, `%align` and `@jumpto` use the R assembler's
+layout. `!dw` writes 32-bit words, so a raw binary64 literal uses its
+low word first. Assembly reports invalid operands and out-of-range
+branches with the source name and line.
+
+## Architectural state in the bench
+
+| Bank | v1 behavior |
+|---|---|
+| R | 32 bits per register. R supplies addresses, the stack pointer, and the regular branches and calls. |
+| W | `w0–w31`, 64 bits each. All 32 names are writable. FP results fill low W bits and clear unused high bits. Sized integer writes preserve bits outside the destination chunk. |
+| C | `c0–c7`, 16 bits each. `c0` reads as zero and discards writes. Compare and arithmetic overwrite the selected writable C value. Moves and stack operations copy the raw bitfield. |
+| U | Each machine instance models one thread with sticky FP exceptions. FP arithmetic accrues its exception bits even when it has no C destination or targets `c0`. `rdexc` reads the accumulator into R. The architectural U register index and clearing interface are open. |
+
+The runner starts with zeroed registers and memory, loads the flat
+image at the selected base, and stops at the end of the image. A bad
+fetch or out-of-bounds data access faults. The trace shows retired
+instructions and their parcels. These are functional counts.
+
+## Parcel formats
+
+All parcels are 16 bits and little-endian in the image. P1 is the
+first parcel. A major's P1 is `[opcode10][F5][0]`. The experimental
+major classes are `0x09` and `0x0A`. The class and subclass together
+select the operation and parcel count. These values are local to v1.
+
+Fields in the tables run from bit 15 on the left to bit 0 on the right.
+A numeric suffix gives the field width. A subscript range such as
+`mode[5:1]` is inclusive. `0` and `00` are required zero bits.
+The major header `[opcode10]` is `[class5][subclass5]`.
+
+| Instructions | P1 | P2 | P3 |
+|---|---|---|---|
+| FP arithmetic | `[opcode10][left W5][0]` | `[mode[5:1]][dest W5][right W5][mode[0]]` | |
+| FP conversions | `[opcode10][source5][0]` | `[mode[5:1]][dest5][00000][mode[0]]` | |
+| `fcmp` | `[opcode10][left W5][0]` | `[option4][dest C3][right W5][right format2][left format2]` | |
+| `fcmpm` | `[opcode10][left W5][0]` | `[0000][dest C3][right W5][right format2][left format2]` | `[C mask16]` |
+| Sized integers | `[opcode10][left W5][0]` | `[00][dest C3][dest W5][right W5][mode[16]]` | `[mode[15:0]]` |
+| `bc` | `[opcode10][00][C3][0]` | `[bit index4][invert1][displacement11]` | |
+| `bcm` | `[opcode10][C3][invert1][0][0]` | `[C mask16]` | `[displacement16]` |
+| `selw` | `[opcode10][true W5][0]` | `[mode[5:1]][dest W5][false W5][mode[0]]` | |
+| `ldw`, `stw` | `[opcode10][base R5][0]` | `[offset[8:4]][width2][offset[3:1]][W register5][offset[0]]` | |
+| `cclr`, `cpush`, `cpop` | `[opcode10][00][C3][0]` | | |
+| `cmov` | `[opcode10][source5][0]` | `[00000000][direction2][dest5][0]` | |
+| `rdexc` | `[opcode10][dest R5][0]` | | |
+| `movew`, `movez`, `movein` | `[opcode5][dest5][source5][1]` | | |
+
+## Instruction inventory
+
+Parcels | Instruction | Opcode | Options and behavior
+
+majors:
+
+    2 | fadd                 | 0x120 | Full mixed. Left, right and result formats are independent. Nearest-even.
+    2 | fadd                 | 0x121 | Uniform FP32. C destination and rounding.
+    2 | fadd                 | 0x122 | Uniform FP64. C destination and rounding.
+    2 | fsub                 | 0x123 | Full mixed. Left, right and result formats are independent. Nearest-even.
+    2 | fsub                 | 0x124 | Uniform FP32. C destination and rounding.
+    2 | fsub                 | 0x125 | Uniform FP64. C destination and rounding.
+    2 | fmul                 | 0x126 | Full mixed. Left, right and result formats are independent. Nearest-even.
+    2 | fmul                 | 0x127 | Uniform FP32. C destination and rounding.
+    2 | fmul                 | 0x128 | Uniform FP64. C destination and rounding.
+    3 | addw                 | 0x129 | Add. Three chunk descriptors, signedness, optional saturation and C destination.
+    3 | subw                 | 0x12A | Subtract. Three chunk descriptors, signedness, optional saturation and C destination.
+    3 | negw                 | 0x12B | Negate. Source and destination chunks, signedness, optional saturation and C destination.
+    3 | absw                 | 0x12C | Absolute value. Source and destination chunks, signedness, optional saturation and C destination.
+    3 | cmpw                 | 0x12D | Compare. Two source chunks, signedness and C destination.
+    3 | adcw                 | 0x12E | Add with carry. Options as addw, plus a C source for carry-in.
+    3 | sbbw                 | 0x12F | Subtract with borrow. Options as subw, plus a C source for borrow-in.
+    2 | bc, bc.not           | 0x130 | Test one of 16 C bits. Optional inversion. Signed 11-bit parcel displacement.
+    2 | selw                 | 0x131 | Select a complete W value from two W sources. C source and 3-bit test.
+    2 | ldw                  | 0x132 | Raw load, zero-extended. R base, signed 9-bit byte offset, 8/16/32/64-bit width.
+    2 | stw                  | 0x133 | Store low W bits. R base, signed 9-bit byte offset, 8/16/32/64-bit width.
+    3 | bcm, bcm.not         | 0x134 | Test any bit selected by a 16-bit C mask. Optional inversion. Signed 16-bit parcel displacement.
+    1 | cclr                 | 0x135 | Clear one C register.
+    1 | cpush                | 0x136 | Push one C register into a two-byte stack slot.
+    1 | cpop                 | 0x137 | Pop one C register from a two-byte stack slot.
+    2 | cmov                 | 0x138 | Direction 0 C to C, 1 C to R with zero extension, 2 low 16 bits of R to C. Direction 3 reserved.
+    1 | rdexc                | 0x139 | Read sticky U floating-point exceptions into R.
+    2 | fadd.mix             | 0x13A | Compact mixed add. Independent FP32/FP64 formats for both sources and destination, plus rounding.
+    2 | fsub.mix             | 0x13B | Compact mixed subtract. Independent FP32/FP64 formats for both sources and destination, plus rounding.
+    2 | fmul.mix             | 0x13C | Compact mixed multiply. Independent FP32/FP64 formats for both sources and destination, plus rounding.
+    2 | itof                 | 0x13D | Signed or unsigned R32 to FP32/FP64 in W. Rounding defaults to nearest-even.
+    2 | ftoi                 | 0x13E | FP32/FP64 in W to signed or unsigned R32. Rounding defaults to toward zero. Invalid inputs clamp, with NaN returning the integer maximum.
+    2 | fcvt                 | 0x13F | W float to W float. Independent FP32/FP64 source and destination, in-place form and rounding. Format suffixes name destination then source.
+    2 | fcmp                 | 0x140 | Two independent FP format fields and a C destination. A 4-bit option retains selected relation bits.
+    3 | fcmpm                | 0x141 | Two independent FP format fields and a C destination. P3 masks the full 16-bit C result.
+
+minors:
+
+    1 | movew                | 0x16 | Copy all 64 bits from W to W.
+    1 | movez                | 0x17 | Copy the low 32 bits from W to R.
+    1 | movein               | 0x18 | Zero-extend R32 into W.
+
+## Opcode assignments and behavior
+
+The bench assigns 34 major opcodes (`0x120–0x141`) and three minor
+opcodes (`0x16–0x18`). The tables below give the mnemonic and meaning
+of each assignment.
+
+### Floating point
+
+| Operation | Mixed with full format selectors | Uniform FP32 + C | Uniform FP64 + C | Compact mixed W64 |
+|---|---:|---:|---:|---:|
+| `fadd` | `0x120` | `0x121` | `0x122` | `0x13A` |
+| `fsub` | `0x123` | `0x124` | `0x125` | `0x13B` |
+| `fmul` | `0x126` | `0x127` | `0x128` | `0x13C` |
+
+All forms take two parcels. P1.F is the left W source. P2 is
+`[mode[5:1]][W destination5][right W source5][mode[0]]`.
+The full-selector form holds two-bit selectors at [1:0] for left,
+[3:2] for right and [5:4] for destination.
+
+| Selector | Format | First planned generation |
+|---|---|---|
+| `00` | IEEE binary32 | 1989 W64 |
+| `01` | IEEE binary64 | 1989 W64 |
+| `10` | IEEE binary16 | W128, reserved in W64 |
+| `11` | IEEE binary128 | W128, reserved in W64 |
+
+The 1989 W64 forms support binary32 and binary64. A reserved selector
+in any operand position faults in v1. The later W128 generation adds
+binary16 and binary128 together using the reserved selectors and its own
+uniform FP opcodes for those formats.
+
+The compact mixed form uses mode bits 0, 1, and 2 for left, right,
+and destination precision respectively (0 is FP32, 1 is FP64).
+Uniform FP uses mode [2:0] to select C. Both forms use mode [4:3]
+for rounding, and mode bit 5 must be zero. The rounding codes are
+`0 rne` (nearest-even), `1 rtz` (toward zero), `2 rdn` (toward
+−∞), and `3 rup` (toward +∞).
+
+The assembler selects compact mixed for `.mix` and uniform for
+arithmetic with an explicit C operand. An unsuffixed or uniform-precision
+instruction with neither C nor a rounding suffix uses the original mixed
+opcode, which always rounds to nearest-even. The default precision is
+FP32. The mixed forms accrue exceptions in U.
+
+```asm
+fmul.f64 w3, w1, w2, c1
+fadd.mix.rup w4:f32, w3:f64, w5:f32
+```
+
+Mixed arithmetic evaluates the two operands in their declared formats
+and rounds the result once to the destination format. Tininess is
+detected after rounding.
+An exact subnormal is classified as subnormal without underflow.
+Inexact tiny results set underflow and inexact. Overflow sets overflow
+and inexact. The bench canonicalizes NaNs. Signaling NaNs, zero times
+infinity, and invalid infinity addition or subtraction set invalid.
+Quiet NaNs propagate as a canonical quiet NaN. A negative zero retains
+its sign bit and classifies as equal to zero. Exact cancellation produces
+negative zero under `rdn`. Overflow returns infinity or the largest
+finite magnitude according to the rounding direction and sign.
+
+### Numeric conversions
+
+| Major | Source and destination | Default rounding |
+|---|---|---|
+| `0x13D` | `itof.f32.s wD, rS`, convert signed or unsigned R32 to W float | `rne` |
+| `0x13E` | `ftoi.f64.u rD, wS`, convert W float to signed or unsigned R32 | `rtz` |
+| `0x13F` | `fcvt.f32.f64 wD, wS`, convert W float precision, destination format first | `rne` |
+
+All three take two parcels and accept an explicit rounding suffix.
+For `fcvt`, omitting the source register converts the destination in
+place, for example `fcvt.f64.f32 w1`. P1.F is the source register and
+P2 has the destination and mode in the same slots as arithmetic.
+P2's right-source slot is zero. Mode bit 0 selects FP32/FP64 (the
+source format for `fcvt`). Mode bit 1 selects unsigned/signed for
+`itof` and `ftoi`, or FP32/FP64 destination for `fcvt`.
+Mode [3:2] selects rounding and [5:4] must be zero.
+
+Conversions accrue exceptions in U. `ftoi` rounds before checking
+the integer range. An out-of-range result is clamped and reports
+invalid, and NaN returns the destination integer maximum with invalid.
+An in-range conversion reports inexact if it discards a nonzero
+fraction. Float results clear unused upper W bits.
+
+### Floating-point compares
+
+| Major | Parcels | Assembly |
+|---|---:|---|
+| `0x140` | 2 | `fcmp w1:f32, w2:f64, c3, 0x7` |
+| `0x141` | 3 | `fcmpm w1:f32, w2:f64, c3, 0x0208` |
+
+P1.F is the left W source. P2 is
+`[option4][C destination3][right W source5][right format2][left format2]`.
+The format codes are 0 for FP32 and 1 for FP64. Codes 2 and 3 are reserved
+for FP16 and FP128 and fault in W64. Assembly defaults unspecified operand
+formats to FP32, or to the instruction's `.f32` or `.f64` suffix.
+
+Compare produces one of less, equal, greater, or unordered, plus the
+combined NaN, infinity, zero, negative, and subnormal classifications of
+the operands. Signed zeros compare equal. A NaN makes the comparison
+unordered. A signaling NaN also raises invalid.
+
+For `fcmp`, option bits 0–3 retain the corresponding relation bits
+(less, equal, greater, unordered). The default is `0xF`.
+Classification and exception bits pass through. For `fcmpm`, option4
+must be zero and P3 supplies a 16-bit mask over the whole C result.
+Both forms replace the selected C register. U accrues invalid from a
+signaling NaN independently of either mask or a `c0` destination.
+
+### Sized integers
+
+| Major | Operation | Before writing the destination |
+|---|---|---|
+| `0x129` | `addw` | Left + right |
+| `0x12A` | `subw` | Left − right |
+| `0x12B` | `negw` | −left |
+| `0x12C` | `absw` | Absolute value of left |
+| `0x12D` | `cmpw` | Compare left and right, write the relation to C |
+| `0x12E` | `adcw` | Left + right + carry-in |
+| `0x12F` | `sbbw` | Left − right − borrow-in |
+
+P1.F is the left W source. P2 is
+`[00][C destination3][W destination5][right W source5][mode[16]]`.
+P3 holds mode [15:0]. The mode fields are:
+
+| Bits | Meaning |
+|---|---|
+| 3:0, 7:4, 11:8 | Left, right, and destination chunk descriptors |
+| 12 | Signed arithmetic or comparison |
+| 13 | Saturate the result |
+| 16:14 | Input C register for `adcw` or `sbbw` |
+
+A chunk descriptor's low three bits encode 8, 16, 32, or 64 with
+values 0–3. Bit 3 chooses the adjacent high chunk at an offset
+equal to its width. For example, `8hi` is bits 15:8. `64hi`
+faults on W64. Unspecified source syntax chunks use `64lo`.
+Unary ops require zero in the right-source and right-descriptor
+fields. `cmpw` requires zero in the destination and destination
+descriptor fields and has no saturation mode. Operations other
+than `adcw` or `sbbw` require zero in the input C field.
+
+Operands are interpreted according to signedness and source width.
+Evaluate the arithmetic, then wrap or clamp to the destination
+width and merge that chunk into W. Arithmetic sets relation-to-zero
+and zero/negative based on the written chunk. Compare writes only
+the relation between its operands. Carry-in adds one and borrow-in
+subtracts one when the input C carry bit is set.
+
+```asm
+addw.u.sat w3:8hi, w1:8lo, w2:8lo, c1
+cmpw.s w1:8lo, w2:8lo, c2
+adcw.u w4, w5, w6, c3, c1
+```
+
+Arithmetic computes carry/borrow and signed overflow independently
+before wrapping or saturation. For carry/borrow, read each source
+chunk as unsigned and check the exact result against the unsigned
+destination range. For signed overflow, interpret each source at its
+own width as signed and check against the signed destination range.
+Both calculations use the same carry or borrow input. The signed mode
+selects the arithmetic interpretation used for the written result and
+its relation to zero. An 8-bit `0x80 + 0x80` wraps to zero with both
+carry and signed overflow set.
+
+### Branch, select, memory, and status
+
+| Major | Parcels | Operation |
+|---|---:|---|
+| `0x130` | 2 | `bc` or `bc.not` tests one C bit |
+| `0x131` | 2 | `selw` selects one complete W value |
+| `0x132` | 2 | `ldw` zero-extends memory into W |
+| `0x133` | 2 | `stw` stores low W bits |
+| `0x134` | 3 | `bcm` or `bcm.not` tests a C mask |
+| `0x135` | 1 | `cclr` zeros one C register |
+| `0x136` | 1 | `cpush` saves one C register |
+| `0x137` | 1 | `cpop` restores one C register |
+| `0x138` | 2 | `cmov` copies among C and R |
+| `0x139` | 1 | `rdexc` reads accrued FP exceptions into R |
+
+Common source forms are `bc c1, 9, #target`, `bcm c1, 0x0208, #target`,
+`selw w5, w1, w2, c1, lt`, `ldw.32 w0, [a0, 4]`,
+`stw.32 w0, [a0, 4]`, `cmov a0, c1`, and `rdexc a1`.
+Branch displacements are signed and relative to P1.
+
+- **`bc`:** P1.F holds a C ID in its low three bits. P2 is
+  `[bit index4][invert1][parcel displacement11]`. Branch on the
+  selected bit, or on it being clear with `.not`. Byte displacement
+  is −2,048 through +2,046.
+- **`bcm`:** P1 is `[opcode10][C3][invert1][0][0]`.
+  P2 is the 16-bit mask and P3 is the signed 16-bit parcel
+  displacement. The test is `(C & mask) != 0`. Invert tests for
+  zero. Byte displacement is −65,536 through +65,534.
+- **`selw`:** P1.F is the true W source. P2 uses the FP-style
+  W destination and right-source slots, with the false W source
+  in the right-source slot. Mode [2:0] holds C and [5:3] holds
+  the test. Test codes 0 through 7 are `eq`, `ne`, `lt`, `gt`,
+  `unordered`, `carry`, `signed_overflow`, and `overflow`. The
+  `ne` test is an inversion of the equal bit.
+- **`ldw`/`stw`:** P1.F is the R base. P2 is
+  `[offset[8:4]][width2][offset[3:1]][W register5][offset[0]]`.
+  Offset is in bytes, −256 through +255. The width codes 0–3
+  select 8/16/32/64. The default width is 64. Effective addresses
+  wrap at 32 bits, and unaligned data accesses use little-endian
+  byte order.
+- **`cclr`/`cpush`/`cpop`:** P1.F holds a low three-bit C ID.
+  Push predecrements SP by two and stores a little-endian C value.
+  Pop loads it and postincrements SP by two. A pop into `c0`
+  consumes the slot. A memory fault preserves SP and C.
+- **`cmov`:** P1.F holds the source register ID. P2 [5:1] is
+  the destination ID and [7:6] is the direction. Direction 0
+  is C to C, 1 is C to R with zero extension, and 2 is the low
+  16 bits of R to C. C operands must fit in three bits. All
+  other P2 bits must be zero.
+- **`rdexc`:** P1.F holds an R destination. It reads the accrued
+  U bits using the same bit positions as the C FP exception bits.
+
+#### Wide transfer names
+
+The C ISA names these reserved minors `mvw` (move wide), `wmv`
+(wide move), and `wmvw` (wide move wide). The bench currently gives
+the transfers the source spellings and slot assignments below.
+Use this table when comparing bench bytes with the C enum.
+
+| Minor | C ISA reservation | Bench assembly | Bench transfer |
+|---|---|---|
+| `0x16` | `mvw` | `movew wD, wS` | Copy all 64 W bits |
+| `0x17` | `wmv` | `movez rD, wS` | Copy low 32 W bits to R |
+| `0x18` | `wmvw` | `movein wD, rS` | Zero-extend R into W |
+
+A transfer minor is `[opcode5][destination5][source5][1]`. R
+writes to the zero register are discarded.
+
+## C bit assignments
+
+| Bit | Mask | Meaning |
+|---:|---:|---|
+| 0 | `0x0001` | Less |
+| 1 | `0x0002` | Equal |
+| 2 | `0x0004` | Greater |
+| 3 | `0x0008` | Unordered |
+| 4 | `0x0010` | NaN |
+| 5 | `0x0020` | Infinity |
+| 6 | `0x0040` | Zero |
+| 7 | `0x0080` | Negative |
+| 8 | `0x0100` | Subnormal |
+| 9 | `0x0200` | Invalid operation |
+| 10 | `0x0400` | FP divide by zero |
+| 11 | `0x0800` | FP overflow |
+| 12 | `0x1000` | FP underflow |
+| 13 | `0x2000` | Inexact |
+| 14 | `0x4000` | Carry/borrow |
+| 15 | `0x8000` | Signed overflow |
+
+U accrues bits 9–13. FP divide by zero is reserved in this map for
+a future FP divide opcode. C clears, moves, and stack operations
+act on C independently of U accrual.
+
+## Example and handoff checks
+
+[`mixed_call.zlx`](../../experiments/tobe/wide/programs/mixed_call.zlx) is a 48-byte image. R
+calls a routine that saves `c1`, compares signed low bytes in W,
+selects the lesser value, restores `c1`, and returns through R.
+The final state is `a0=0x80`, `a1=4`, `sp=0x400`, `rp=0x20`.
+Here are selected instructions from its trace:
+
+| Byte PC | Parcels in fetch order | Source |
+|---|---|---|
+| `0x10` | `0D40 0005` | `bcall21 #choose` |
+| `0x1A` | `4D82` | `cpush c1` |
+| `0x20` | `4B42 0804 1000` | `cmpw.s w1:8lo, w2:8lo, c1` |
+| `0x26` | `4C42 40C5` | `selw w3, w1, w2, c1, lt` |
+| `0x2C` | `4DC2` | `cpop c1` |
+| `0x2E` | `05B0` | `jret a0` |
+
+The [program suite](../../experiments/tobe/wide/README.md#mixed-rwc-programs) checks R↔W↔C
+transfers, unaligned memory, branches in both directions, mixed
+rounding, C stack sharing with R, and C/U independence. The C
+handoff can compare both these byte vectors and the final machine
+state. Further candidates include FP divide, standalone classify,
+and FMA, full-W fill from two R sources, high-half
+extraction, expanded load formats, and W128.

@@ -17,7 +17,10 @@ from model import Error
 from values import expr, reg
 
 from experiments.tobe.assembler import wide
-from experiments.tobe.wide.encoding import C_STATE_OPS, FP_OPS, INTEGER_OPS, TRANSFERS, WIDE_OPS
+from experiments.tobe.wide.encoding import (
+    C_STATE_OPS, FP_COMPARES, FP_CONVERSIONS, FP_OPS, INTEGER_OPS, ROUNDING,
+    TRANSFERS, WIDE_OPS,
+)
 from experiments.tobe.wide.zerolox_bench import print_run
 from experiments.tobe.wide.zerolox_reference import Fault, Machine, ZLX3_EXPERIMENTAL
 
@@ -69,6 +72,7 @@ def count_args(op, args, *counts):
 
 
 def floating(op, modes, args):
+    rounding = ROUNDING.index(modes.pop()) if modes and modes[-1] in ROUNDING else None
     if modes == ['mix']:
         count_args(op, args, 3)
         regs, formats = [], []
@@ -79,14 +83,52 @@ def floating(op, modes, args):
             regs.append(register(name, 'w'))
             formats.append(FP_FORMATS[suffix])
         dest_format, left_format, right_format = formats
-        return wide.encode_fp(op, *regs, formats=(left_format, right_format, dest_format))
+        return wide.encode_fp(op, *regs, formats=(left_format, right_format, dest_format),
+                              rounding=rounding or 0)
     if len(modes) > 1 or (modes and modes[0] not in FP_FORMATS):
         raise Error('FP form must be .f32, .f64 or .mix')
     count_args(op, args, 3, 4)
     width = FP_FORMATS[modes[0]] if modes else 32
     condition = register(args[3], 'c') if len(args) == 4 else None
     return wide.encode_fp(op, *(register(a, 'w') for a in args[:3]),
-                          formats=(width,)*3, condition=condition)
+                          formats=(width,)*3, condition=condition, rounding=rounding)
+
+
+def conversion(op, modes, args):
+    default = 1 if op == 'ftoi' else 0
+    rounding = ROUNDING.index(modes.pop()) if modes and modes[-1] in ROUNDING else default
+    if op == 'fcvt':
+        if len(modes) != 2 or any(fmt not in FP_FORMATS for fmt in modes):
+            raise Error('fcvt requires .destination_format.source_format')
+        count_args(op, args, 1, 2)
+        dest = register(args[0], 'w')
+        source = register(args[-1], 'w')
+        dest_format, source_format = (FP_FORMATS[fmt] for fmt in modes)
+        return wide.encode_conversion(op, dest, source, width=source_format,
+                                      option=int(dest_format == 64), rounding=rounding)
+    if len(modes) != 2 or modes[0] not in FP_FORMATS or modes[1] not in ('s', 'u'):
+        raise Error(f'{op} requires .f32 or .f64 followed by .s or .u')
+    count_args(op, args, 2)
+    dest_bank, source_bank = ('w', 'r') if op == 'itof' else ('r', 'w')
+    return wide.encode_conversion(op, register(args[0], dest_bank),
+                                  register(args[1], source_bank),
+                                  width=FP_FORMATS[modes[0]], option=int(modes[1] == 's'),
+                                  rounding=rounding)
+
+
+def floating_compare(op, modes, args, symbols, pc):
+    count_args(op, args, *((4,) if op == 'fcmpm' else (3, 4)))
+    if modes and (len(modes) != 1 or modes[0] not in FP_FORMATS):
+        raise Error('FP compare takes an optional .f32 or .f64 default format')
+    default = modes[0] if modes else 'f32'
+    operands = [operand.lower().split(':', 1) for operand in args[:2]]
+    formats = [operand[1] if len(operand) == 2 else default for operand in operands]
+    if any(fmt not in FP_FORMATS for fmt in formats):
+        raise Error('FP compare operand format must be :f32 or :f64')
+    left, right = (register(operand[0], 'w') for operand in operands)
+    option = expr(args[3], symbols, pc) if len(args) == 4 else 0xf
+    return wide.encode_fp_compare(op, left, right, register(args[2], 'c'),
+                                  formats=tuple(FP_FORMATS[fmt] for fmt in formats), option=option)
 
 
 def sized_register(operand):
@@ -152,6 +194,10 @@ def encode(record, symbols, pc):
     try:
         if op in FP_OPS:
             return floating(op, modes, args)
+        if op in FP_CONVERSIONS:
+            return conversion(op, modes, args)
+        if op in FP_COMPARES:
+            return floating_compare(op, modes, args, symbols, pc)
         if op in INTEGER_OPS:
             return integer(op, modes, args)
         if op in ('ldw', 'stw'):

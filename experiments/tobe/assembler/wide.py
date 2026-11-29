@@ -1,7 +1,8 @@
 """Raw parcel encoders for the experimental Zerolox W bench."""
 from experiments.cpus.frontends.zerolox import minor, raw
 from experiments.tobe.wide.encoding import (
-    C_MOVE_BANKS, C_STATE_OPS, FP_FORMS, INTEGER_OPS, TRANSFERS, WIDTHS, field,
+    C_MOVE_BANKS, C_STATE_OPS, FP_COMPARES, FP_CONVERSIONS, FP_FORMS, INTEGER_OPS,
+    ROUNDED_MIX, TRANSFERS, WIDTHS, field,
 )
 
 
@@ -13,19 +14,38 @@ def operands(right, dest):
     return (field(dest, 5) << 6) | (field(right, 5) << 1)
 
 
-def encode_fp(op, dest, left, right, *, formats=(32, 32, 32), condition=None):
+def encode_fp(op, dest, left, right, *, formats=(32, 32, 32), condition=None, rounding=None):
     """Independent source1/source2/result formats. Explicit C selects uniform form."""
     codes = tuple((32, 64).index(width) for width in formats)
     left_format, right_format, dest_format = codes
-    if condition is None:
+    if condition is None and rounding is None:
         opcode = 0x120 + FP_FORMS.index((op, 'mixed'))
         mode = left_format | (right_format << 2) | (dest_format << 4)
+    elif condition is None:
+        opcode = ROUNDED_MIX[op]
+        mode = left_format | (right_format << 1) | (dest_format << 2) | (field(rounding, 2) << 3)
     else:
         if left_format != right_format or left_format != dest_format:
             raise ValueError('C output requires uniform FP formats')
         opcode = 0x120 + FP_FORMS.index((op, left_format))
-        mode = field(condition, 3)
+        mode = field(condition, 3) | (field(rounding or 0, 2) << 3)
     return raw(head(opcode, left), operands(right, dest) | ((mode >> 1) << 11) | (mode & 1))
+
+
+def encode_conversion(op, dest, source, *, width, option, rounding=0):
+    mode = (32, 64).index(width) | (field(option, 1) << 1) | (field(rounding, 2) << 2)
+    second = operands(0, dest) | ((mode >> 1) << 11) | (mode & 1)
+    return raw(head(FP_CONVERSIONS[op], source), second)
+
+
+def encode_fp_compare(op, left, right, condition, *, formats, option):
+    left_fmt, right_fmt = ((32, 64).index(width) for width in formats)
+    opcode, length = FP_COMPARES[op]
+    second = ((field(condition, 3) << 9) | (field(right, 5) << 4) |
+              (right_fmt << 2) | left_fmt)
+    if length == 3:
+        return raw(head(opcode, left), second, field(option, 16))
+    return raw(head(opcode, left), second | (field(option, 4) << 12))
 
 
 def chunk(width, high=False):

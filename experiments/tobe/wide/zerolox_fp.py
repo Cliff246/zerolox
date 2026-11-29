@@ -2,6 +2,16 @@
 from dataclasses import dataclass
 from enum import IntFlag
 from fractions import Fraction
+from math import inf
+
+
+def round_up(quotient, remainder, divisor, sign, mode):
+    if not remainder:
+        return False
+    if mode == 0:
+        twice = 2 * remainder
+        return twice > divisor or (twice == divisor and bool(quotient & 1))
+    return (mode == 2 and sign) or (mode == 3 and not sign)
 
 
 class Status(IntFlag):
@@ -21,6 +31,9 @@ class Status(IntFlag):
     INEXACT = 1 << 13
     CARRY = 1 << 14
     SIGNED_OVERFLOW = 1 << 15
+
+
+FP_RELATION = Status.LESS | Status.EQUAL | Status.GREATER | Status.UNORDERED
 
 
 def relation(left, right):
@@ -59,7 +72,7 @@ class BinaryFormat:
         power = max(1, exponent) - self.bias - self.fraction_bits
         return sign, 'normal' if exponent else 'subnormal', scale(significand, power)
 
-    def round_finite(self, sign, value):
+    def round_finite(self, sign, value, rounding=0):
         if not value:
             return self.pack(sign), Status(0)
         exponent = value.numerator.bit_length() - value.denominator.bit_length()
@@ -68,8 +81,7 @@ class BinaryFormat:
         quantum = max(1 - self.bias, exponent) - self.fraction_bits
         scaled = value / scale(1, quantum)
         significand, remainder = divmod(scaled.numerator, scaled.denominator)
-        twice = 2 * remainder
-        if twice > scaled.denominator or twice == scaled.denominator and significand & 1:
+        if round_up(significand, remainder, scaled.denominator, sign, rounding):
             significand += 1
         flags = Status.INEXACT if remainder else Status(0)
         implicit = 1 << self.fraction_bits
@@ -82,7 +94,10 @@ class BinaryFormat:
             significand >>= 1
             exponent += 1
         if exponent > self.bias:
-            return self.pack(sign, self.exponent_mask), Status.OVERFLOW | Status.INEXACT
+            to_inf = rounding == 0 or (rounding == 2 and sign) or (rounding == 3 and not sign)
+            bits = (self.pack(sign, self.exponent_mask) if to_inf else
+                    self.pack(sign, self.exponent_mask - 1, implicit - 1))
+            return bits, Status.OVERFLOW | Status.INEXACT
         return self.pack(sign, exponent + self.bias, significand - implicit), flags
 
 
@@ -97,6 +112,10 @@ FORMATS = (BinaryFormat(32, 8, 23), BinaryFormat(64, 11, 52))
 
 def classify(fmt, bits):
     sign, kind, _ = fmt.unpack(bits)
+    return classification(sign, kind)
+
+
+def classification(sign, kind):
     if kind in ('qnan', 'snan'):
         return Status.NAN | Status.UNORDERED
     if kind == 'zero':
@@ -110,7 +129,54 @@ def classify(fmt, bits):
     return flags | (Status.NEGATIVE if sign else Status(0))
 
 
-def arithmetic(op, left, right, formats):
+def compare_float(left, right, left_format, right_format):
+    left_sign, left_kind, a = FORMATS[left_format].unpack(left)
+    right_sign, right_kind, b = FORMATS[right_format].unpack(right)
+    flags = classification(left_sign, left_kind) | classification(right_sign, right_kind)
+    flags &= ~FP_RELATION
+
+    if flags & Status.NAN:
+        if 'snan' in (left_kind, right_kind):
+            flags |= Status.INVALID
+        return flags | Status.UNORDERED
+
+    if left_kind == 'inf':
+        a = inf
+    if right_kind == 'inf':
+        b = inf
+    return flags | relation(-a if left_sign else a, -b if right_sign else b)
+
+
+def canonical_nan(fmt):
+    return fmt.pack(False, fmt.exponent_mask, 1 << (fmt.fraction_bits - 1))
+
+
+def convert_float(bits, source, dest, rounding):
+    sign, kind, value = FORMATS[source].unpack(bits)
+    fmt = FORMATS[dest]
+    if kind in ('qnan', 'snan'):
+        return canonical_nan(fmt), Status.INVALID if kind == 'snan' else Status(0)
+    if kind == 'inf':
+        return fmt.pack(sign, fmt.exponent_mask), Status(0)
+    return fmt.round_finite(sign, value, rounding)
+
+
+def float_to_integer(bits, source, signed, rounding):
+    sign, kind, value = FORMATS[source].unpack(bits)
+    low, high = (-(1 << 31), (1 << 31) - 1) if signed else (0, (1 << 32) - 1)
+    if kind in ('qnan', 'snan'):
+        return high, Status.INVALID
+    if kind == 'inf':
+        return (low if sign else high), Status.INVALID
+    magnitude, remainder = divmod(value.numerator, value.denominator)
+    magnitude += round_up(magnitude, remainder, value.denominator, sign, rounding)
+    result = -magnitude if sign else magnitude
+    if not low <= result <= high:
+        return min(high, max(low, result)), Status.INVALID
+    return result, Status.INEXACT if remainder else Status(0)
+
+
+def arithmetic(op, left, right, formats, rounding=0):
     left_format, right_format, dest_format = (FORMATS[index] for index in formats)
     left_sign, left_kind, left_value = left_format.unpack(left)
     right_sign, right_kind, right_value = right_format.unpack(right)
@@ -124,8 +190,7 @@ def arithmetic(op, left, right, formats):
                 and left_sign != right_sign))
     flags = Status.INVALID if invalid else Status(0)
     if invalid or 'qnan' in kinds:
-        bits = dest_format.pack(False, dest_format.exponent_mask,
-                                1 << (dest_format.fraction_bits - 1))
+        bits = canonical_nan(dest_format)
     elif 'inf' in kinds:
         if multiply:
             sign = left_sign != right_sign
@@ -139,6 +204,7 @@ def arithmetic(op, left, right, formats):
         else:
             value = (-left_value if left_sign else left_value)
             value += -right_value if right_sign else right_value
-            sign = value < 0 or (not value and left_sign and right_sign)
-        bits, flags = dest_format.round_finite(sign, abs(value))
+            zero_sign = left_sign if left_sign == right_sign else rounding == 2
+            sign = value < 0 or (not value and zero_sign)
+        bits, flags = dest_format.round_finite(sign, abs(value), rounding)
     return bits, classify(dest_format, bits) | flags

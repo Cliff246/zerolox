@@ -36,13 +36,13 @@ assert cpu.wide.registers[3] == 0x80
 assert cpu.parcels == 5
 ```
 
-See the [v1 ISA and C handoff reference](zlx3-w-exp-v1.md) for the complete
+See the [v1 instruction reference](../../../documents/plans/zerolox-w-v1.md) for the complete
 experimental wire map and assembler contract.
 
 ## Provisional W encodings
 
-The bench uses unused major class `0x09` and the three reserved W-transfer
-minors. These assignments are for the bench.
+The bench uses experimental major classes `0x09` and `0x0a` and the three
+reserved W-transfer minors.
 
 | Encoding | Parcels | Operations |
 |---|---:|---|
@@ -53,20 +53,25 @@ minors. These assignments are for the bench.
 | Majors `0x135–0x137` | 1 | `cclr`, `cpush`, `cpop` |
 | Major `0x138` | 2 | `cmov`, transfers among C and R |
 | Major `0x139` | 1 | `rdexc`, read accrued FP exceptions from U |
+| Majors `0x13a–0x13c` | 2 | Compact mixed FP32/FP64 add, subtract, and multiply with explicit rounding |
+| Majors `0x13d–0x13f` | 2 | `itof`, `ftoi`, and `fcvt` numeric conversions |
+| Major `0x140` | 2 | `fcmp`, FP compare with a 4-bit relation option |
+| Major `0x141` | 3 | `fcmpm`, FP compare with a full 16-bit C mask |
 | Minors `0x16–0x18` | 1 | W copy, low W bits to R, zero-extended R to W |
 
-Mixed FP consumes three independent two-bit selectors. The experimental map
-uses 0 for FP32 and 1 for FP64. FP rounds once to the selected result format,
-nearest with ties to even, and zeroes the unused upper W bits. The model
+Mixed FP chooses the two source formats and result format independently.
+The compact W64 form uses one bit per format and two bits for rounding.
+The original mixed form uses two bits per format and rounds to nearest-even.
+FP rounds once to the selected result format and zeroes the unused upper W bits. The model
 canonicalizes NaNs and detects tininess after rounding. Arithmetic writes fresh
 C status when the encoding has a C destination. Reads of `c0` are always zero,
 and writes to `c0` are discarded.
 
 Sized integer arithmetic extracts both source chunks, computes the exact
 integer result, then wraps or saturates to the selected destination chunk.
-Bits outside that chunk are preserved. The status for unsigned arithmetic
-reports range carry/borrow before correction, and signed arithmetic reports
-signed range overflow. The other status bits describe the value actually
+Bits outside that chunk are preserved. Carry/borrow and signed overflow
+independently report whether the unsigned and signed exact results fit
+the destination chunk. The other status bits describe the value actually
 written. `cmpw` writes an operand relation. Carry-in uses the selected C
 register's carry/borrow bit.
 
@@ -134,7 +139,6 @@ python -m unittest discover -s experiments/tobe/assembler -p test_wide_v1.py -v
 | `mixed_call.zlx` | R call and return around W compare/select with C save and restore |
 | `joint_flags.zlx` | Simultaneous carry and signed overflow from an 8-bit add |
 
-The joint-flags test records an expected failure. Signed
-`0x80 + 0x80` wraps to zero and should report both events under the
-T4 rule. The current W model reports signed overflow alone in signed
-mode. The other programs assert their results after assembly and execution.
+The programs assert their results after assembly and execution.
+The joint-flags program checks that signed 8-bit `0x80 + 0x80`
+wraps to zero and sets both carry and signed overflow.

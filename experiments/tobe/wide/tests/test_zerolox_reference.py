@@ -88,7 +88,28 @@ class ReferenceTest(unittest.TestCase):
                               condition=1, saturating=True)
         cpu = self.wide_machine(code, {1: 256, 2: 1, 3: 0x1234}).run()
         self.assertEqual(cpu.wide.registers[3], 0xff34)
-        self.assertEqual(cpu.wide.read_c(1), Status.GREATER | Status.CARRY)
+        self.assertEqual(cpu.wide.read_c(1), Status.GREATER | Status.CARRY | Status.SIGNED_OVERFLOW)
+
+    def test_integer_range_flags_are_independent_of_signed_mode(self):
+        range_flags = Status.CARRY | Status.SIGNED_OVERFLOW
+        cases = (
+            ('addw', 0x01, 0x01, False, 0),
+            ('addw', 0xff, 0x01, False, Status.CARRY),
+            ('addw', 0x7f, 0x01, False, Status.SIGNED_OVERFLOW),
+            ('addw', 0x80, 0x80, False, range_flags),
+            ('adcw', 0x7f, 0x7f, True, Status.SIGNED_OVERFLOW),
+            ('subw', 0x7f, 0x80, False, range_flags),
+            ('sbbw', 0x80, 0x00, True, Status.SIGNED_OVERFLOW),
+        )
+        for op, left, right, carry_in, expected in cases:
+            for signed in (False, True):
+                with self.subTest(op=op, left=left, right=right, signed=signed):
+                    code = encode_integer(op, 3, 1, 2, sizes=(0, 0, 0), signed=signed,
+                                          condition=1, carry_in=2 if carry_in else 0)
+                    cpu = self.wide_machine(code, {1: left, 2: right})
+                    cpu.wide.write_c(2, Status.CARRY)
+                    cpu.run()
+                    self.assertEqual(cpu.wide.read_c(1) & range_flags, expected)
 
     def test_integer_compare_and_select(self):
         for signed, result, flags in ((True, 0xa, Status.LESS), (False, 0xb, Status.GREATER)):
