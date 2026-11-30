@@ -34,7 +34,7 @@ int main(int argc, char *argv[])
     }
 
     ZLX_EMU__CPU_t *cpu = context->p__machine->p__cpu;
-    printf("pc=%" PRIu32 "\n", ZLX_EMU_get_pc__CPU(cpu));
+    printf("pc=%" PRIu64 "\n", ZLX_EMU_get_pc__CPU(cpu));
 
     for(unsigned i = 0; i < 32; ++i)
     {

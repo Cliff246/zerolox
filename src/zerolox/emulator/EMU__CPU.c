@@ -22,87 +22,36 @@ typedef ZLX_EMU__CPU_output_t (*ZLX_EMU__CPU_operation_t)(ZLX_EMU_Machine_t *mac
 
 
 
-enum {return_pointer_slot_bytes = 4};
+enum {return_pointer_slot_bytes = 8};
 
 static uint32_t imm2_size_to_bytes(uint8_t imm2)
 {
-	imm2 &= 0x3;
-
-	uint32_t size = 0;
-	switch(imm2)
-	{
-		// size = 8
-		case 0:
-			size = 1;
-			break;
-		// size = 16
-		case 1:	
-			size = 2;
-			break;
-		// size = 32
-		case 2: 
-			size = 4;
-			break;
-		default:
-			MY_TODO;
-			break;
-	}	
-	return size;
-
-}	
-
-
-//this will be capped to the max size of the type
-static uint64_t load_variable_size_data(ZLX_EMU_Memory_t *memory, uint32_t address, uint8_t size)
-{
-	uint64_t data = 0;	
-	if(size == 0 || size > 4)
-		MY_FAULT("size must be x >= 1 && x <= 4");
-	switch(size)
-	{
-		case 1:
-			data = ZLX_EMU_read_8_Memory(memory, address);
-			break;
-		case 2: 
-			data = ZLX_EMU_read_16_Memory(memory, address);
-			break;
-		case 4:
-			data = ZLX_EMU_read_32_Memory(memory, address);
-			break;
-
-		default:
-			MY_FAULT("invalid set of  size");
-			break;
-	}
-	uint64_t cap = MY_cap_to_bytes(data, size);
-	return cap;
+	return 1u << (imm2 & 3);
 }
 
-//this will be capped to the max size of the type
-static void store_variable_size_data(ZLX_EMU_Memory_t *memory, uint32_t address, uint64_t data, uint8_t size)
+static uint64_t load_variable_size_data(ZLX_EMU_Memory_t *memory, uint64_t address, uint8_t size)
 {
-	if(size == 0 || size > 4)
-		MY_FAULT("size must be x >= 1 && x <= 4");
-	switch(size)
+	switch (size)
 	{
-		case 1:
-			ZLX_EMU_write_8_Memory(memory, address, data);
-			break;
-		case 2: 
-			ZLX_EMU_write_16_Memory(memory, address, data);
-			break;
-		case 4:
-			ZLX_EMU_write_32_Memory(memory, address, data);
-			break;
-
-		default:
-			MY_FAULT("invalid set of  size");
-			break;
+		case 1: return ZLX_EMU_read_8_Memory(memory, address);
+		case 2: return ZLX_EMU_read_16_Memory(memory, address);
+		case 4: return ZLX_EMU_read_32_Memory(memory, address);
+		case 8: return ZLX_EMU_read_64_Memory(memory, address);
+		default: MY_FAULT("invalid memory operand size"); return 0;
 	}
 }
 
-
-
+static void store_variable_size_data(ZLX_EMU_Memory_t *memory, uint64_t address, uint64_t data, uint8_t size)
+{
+	switch (size)
+	{
+		case 1: ZLX_EMU_write_8_Memory(memory, address, (uint8_t)data); break;
+		case 2: ZLX_EMU_write_16_Memory(memory, address, (uint16_t)data); break;
+		case 4: ZLX_EMU_write_32_Memory(memory, address, (uint32_t)data); break;
+		case 8: ZLX_EMU_write_64_Memory(memory, address, data); break;
+		default: MY_FAULT("invalid memory operand size"); break;
+	}
+}
 
 
 //this takes the 2 bit size form 
@@ -110,7 +59,7 @@ static void store_variable_size_data(ZLX_EMU_Memory_t *memory, uint32_t address,
 //0 = 8
 //1 = 16
 //2 = 32
-//3 is reserved
+//3 = 64 in the native R64 experiment
 //
 static int32_t imm3_size_solution(uint8_t immediate, uint8_t size)
 {
@@ -193,7 +142,7 @@ OPERATION(minor_load_accumulator)
 	
 	OPERATION_SETUP;
 
-	uint32_t data_1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
+	uint64_t data_1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
 	
 	uint32_t size = paramaters.imm2;
 
@@ -206,7 +155,7 @@ OPERATION(minor_load_accumulator)
 	
 
 	
-	uint32_t address = data_1 + temp;
+	uint64_t address = data_1 + temp;
 
 	output.memory_operation = true;
 	output.memory_load = true;
@@ -231,8 +180,8 @@ OPERATION(minor_store_accumulator)
 {
 	OPERATION_SETUP;
 
-	uint32_t data_1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
-	uint32_t data_2 = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_accumulator);
+	uint64_t data_1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
+	uint64_t data_2 = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_accumulator);
 	
 	uint32_t size = paramaters.imm2;
 
@@ -245,7 +194,7 @@ OPERATION(minor_store_accumulator)
 	
 
 	
-	uint32_t address = data_1 + temp;
+	uint64_t address = data_1 + temp;
 
 	output.memory_operation = true;
 	output.memory_store = true;
@@ -269,7 +218,7 @@ OPERATION(minor_accumulator_load)
 	
 	OPERATION_SETUP;
 
-	uint32_t data_1 = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_accumulator);
+	uint64_t data_1 = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_accumulator);
 	
 	uint32_t size = paramaters.imm2;
 
@@ -282,7 +231,7 @@ OPERATION(minor_accumulator_load)
 	
 
 	
-	uint32_t address = data_1 + temp;
+	uint64_t address = data_1 + temp;
 
 	output.memory_operation = true;
 	output.memory_load = true;
@@ -308,8 +257,8 @@ OPERATION(minor_accumulator_store)
 {
 	OPERATION_SETUP;
 
-	uint32_t data_1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
-	uint32_t data_2 = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_accumulator);
+	uint64_t data_1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
+	uint64_t data_2 = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_accumulator);
 	
 	uint32_t size = paramaters.imm2;
 
@@ -320,7 +269,7 @@ OPERATION(minor_accumulator_store)
 
 	uint32_t temp = imm3_size_solution(offset, size);	
 	
-	uint32_t address = data_2 + temp;
+	uint64_t address = data_2 + temp;
 
 	output.memory_operation = true;
 	output.memory_store = true;
@@ -339,14 +288,14 @@ OPERATION(minor_load_stack_accumulator)
 {	
 	OPERATION_SETUP;
 
-	uint32_t data_1 = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_stack_pointer);
+	uint64_t data_1 = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_stack_pointer);
 	
 	uint32_t size = paramaters.imm2;
 	uint8_t size_in_bytes = imm2_size_to_bytes(size);
 
 	uint8_t offset = paramaters.imm8;	
 	
-	uint32_t address = data_1 + offset;
+	uint64_t address = data_1 + offset;
 
 	output.memory_operation = true;
 	output.memory_load = true;
@@ -373,8 +322,8 @@ OPERATION(minor_store_stack_accumulator)
 {
 	OPERATION_SETUP;
 
-	uint32_t data_1 = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_stack_pointer);
-	uint32_t data_2 = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_accumulator);
+	uint64_t data_1 = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_stack_pointer);
+	uint64_t data_2 = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_accumulator);
 	
 	uint32_t size = paramaters.imm2;
 
@@ -384,7 +333,7 @@ OPERATION(minor_store_stack_accumulator)
 	uint32_t offset = paramaters.imm8; 
 
 	
-	uint32_t address = data_1 + offset;
+	uint64_t address = data_1 + offset;
 
 	output.memory_operation = true;
 	output.memory_store = true;
@@ -417,7 +366,7 @@ OPERATION(minor_branch)
 {
 	OPERATION_SETUP;
 
-	int32_t pc = MY_sign_extend32(paramaters.imm10 << 1, 11); 
+	int32_t pc = MY_sign_extend32(paramaters.imm10 << 1, 11);
 	//set it to add 
 	output.pc_set_or_add = true;	
 	output.pc_changed = true;
@@ -501,7 +450,7 @@ OPERATION(minor_load_plus)
 {
 	OPERATION_SETUP; 
 
-	uint32_t data_1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
+	uint64_t data_1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
 	
 	uint32_t size = paramaters.imm2;
 
@@ -516,7 +465,7 @@ OPERATION(minor_load_plus)
 	output.memory_load = true;
 	output.memory_address = data_1;
 	
-	uint32_t load = load_variable_size_data(memory, data_1, size_in_bytes);
+	uint64_t load = load_variable_size_data(memory, data_1, size_in_bytes);
 
 
 	output.memory_value = load;
@@ -525,7 +474,7 @@ OPERATION(minor_load_plus)
 	output.use_destination_1 = true;
 	output.use_destination_2 = true;
 
-	uint32_t iterator_change = data_1 +  offset * size_in_bytes; 
+	uint64_t iterator_change = data_1 + (int64_t)offset * size_in_bytes;
 
 	output.destination_1 = paramaters.source_1; 
 	output.destination_1_data = iterator_change;
@@ -541,9 +490,9 @@ OPERATION(minor_store_plus)
 {
 	OPERATION_SETUP; 
 
-	uint32_t data_1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
+	uint64_t data_1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
 
-	uint32_t data_2 = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_accumulator);
+	uint64_t data_2 = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_accumulator);
 	
 	uint32_t size = paramaters.imm2;
 
@@ -568,7 +517,7 @@ OPERATION(minor_store_plus)
 	output.use_destination = true;
 	output.use_destination_1 = true;
 
-	uint32_t iterator_change = data_1 +  offset * size_in_bytes; 
+	uint64_t iterator_change = data_1 + (int64_t)offset * size_in_bytes;
 
 	output.destination_1 = paramaters.source_1; 
 	output.destination_1_data = iterator_change;
@@ -633,7 +582,7 @@ OPERATION(minor_branch_temporary_equal_accumulator)
 	int register_id = paramaters.imm2 + 8;
 	uint64_t tmp = ZLX_EMU_get_register__CPU(cpu, register_id);
 
-	uint32_t pc = MY_sign_extend32(paramaters.imm8 << 1, 9);;
+	int32_t pc = MY_sign_extend32(paramaters.imm8 << 1, 9);
 	
 	if(tmp == acc)
 	{
@@ -654,7 +603,7 @@ OPERATION(minor_branch_temporary_not_equal_accumulator)
 	int register_id = paramaters.imm2 + 8;
 	uint64_t tmp = ZLX_EMU_get_register__CPU(cpu, register_id);
 
-	uint32_t pc = MY_sign_extend32(paramaters.imm8 << 1, 9);;
+	int32_t pc = MY_sign_extend32(paramaters.imm8 << 1, 9);
 	
 	if(tmp != acc)
 	{
@@ -717,8 +666,8 @@ OPERATION(minor_blink10)
 OPERATION(minor_bcall10)
 {
     OPERATION_SETUP;
-    uint32_t sp = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_stack_pointer) - return_pointer_slot_bytes;
-    uint32_t old_rp = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_return_pointer);
+    uint64_t sp = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_stack_pointer) - return_pointer_slot_bytes;
+    uint64_t old_rp = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_return_pointer);
     store_variable_size_data(memory, sp, old_rp, return_pointer_slot_bytes);
     output.memory_operation = true;
     output.memory_store = true;
@@ -775,7 +724,7 @@ OPERATION(major_load)
 	//rs is in s1 and rd is s2	
 	//[opcode][s1][0] [i9{0:4}][size][i9{5:7}][source2][i9{8}]
 
-	uint32_t data_1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
+	uint64_t data_1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
 	
 	uint32_t size = paramaters.imm2;
 
@@ -783,7 +732,7 @@ OPERATION(major_load)
 
 	int32_t offset = MY_sign_extend32(paramaters.imm9, 9); 
 	
-	uint32_t address = data_1 + offset; 
+	uint64_t address = data_1 + offset;
 
 	output.memory_operation = true;
 	output.memory_load = true;
@@ -811,8 +760,8 @@ OPERATION(major_store)
 	//rs1 is in s1 and rs2 is s2	
 	//[opcode][s1][0] [i9{0:4}][size][i9{5:7}][source2][i9{8}]
 
-	uint32_t data_1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
-	uint32_t data_2 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_2);
+	uint64_t data_1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
+	uint64_t data_2 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_2);
 	
 	uint32_t size = paramaters.imm2;
 
@@ -820,7 +769,7 @@ OPERATION(major_store)
 
 	int32_t offset = MY_sign_extend32(paramaters.imm9, 9); 
 	
-	uint32_t address = data_1 + offset; 
+	uint64_t address = data_1 + offset;
 
 	output.memory_operation = true;
 	output.memory_store = true;
@@ -839,10 +788,10 @@ OPERATION(major_push8)
 {
 	OPERATION_SETUP; 
 
-	uint32_t data_1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
-	uint32_t data_2 = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_stack_pointer);
+	uint64_t data_1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
+	uint64_t data_2 = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_stack_pointer);
 	
-	uint32_t stack_change = data_2 - 1;
+	uint64_t stack_change = data_2 - 1;
 
 	output.memory_operation = true;
 	output.memory_store = true;
@@ -862,10 +811,10 @@ OPERATION(major_push16)
 {
 	OPERATION_SETUP; 
 
-	uint32_t data_1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
-	uint32_t data_2 = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_stack_pointer);
+	uint64_t data_1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
+	uint64_t data_2 = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_stack_pointer);
 	
-	uint32_t stack_change = data_2 - 2;
+	uint64_t stack_change = data_2 - 2;
 
 	output.memory_operation = true;
 	output.memory_store = true;
@@ -887,10 +836,10 @@ OPERATION(major_push32)
 {
 	OPERATION_SETUP; 
 
-	uint32_t data_1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
-	uint32_t data_2 = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_stack_pointer);
+	uint64_t data_1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
+	uint64_t data_2 = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_stack_pointer);
 	
-	uint32_t stack_change = data_2 - 4;
+	uint64_t stack_change = data_2 - 4;
 
 	output.memory_operation = true;
 	output.memory_store = true;
@@ -912,14 +861,14 @@ OPERATION(major_pop8)
 {
 	OPERATION_SETUP; 
 
-	uint32_t data_1 = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_stack_pointer);
+	uint64_t data_1 = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_stack_pointer);
 	
 
 	output.memory_operation = true;
 	output.memory_load = true;
 	output.memory_address = data_1;
 	
-	uint32_t load = load_variable_size_data(memory, data_1, 1);
+	uint64_t load = load_variable_size_data(memory, data_1, 1);
 
 	output.memory_value = load;
 
@@ -941,14 +890,14 @@ OPERATION(major_pop16)
 {
 	OPERATION_SETUP; 
 
-	uint32_t data_1 = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_stack_pointer);
+	uint64_t data_1 = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_stack_pointer);
 	
 
 	output.memory_operation = true;
 	output.memory_load = true;
 	output.memory_address = data_1;
 	
-	uint32_t load = load_variable_size_data(memory, data_1, 2);
+	uint64_t load = load_variable_size_data(memory, data_1, 2);
 
 	output.memory_value = load;
 
@@ -972,14 +921,14 @@ OPERATION(major_pop32)
 {
 	OPERATION_SETUP; 
 
-	uint32_t data_1 = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_stack_pointer);
+	uint64_t data_1 = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_stack_pointer);
 	
 
 	output.memory_operation = true;
 	output.memory_load = true;
 	output.memory_address = data_1;
 	
-	uint32_t load = load_variable_size_data(memory, data_1, 4);
+	uint64_t load = load_variable_size_data(memory, data_1, 4);
 
 	output.memory_value = load;
 
@@ -1336,7 +1285,7 @@ OPERATION(major_branch_equals)
 	uint64_t rs1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
 	uint64_t rs2 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_2);
 
-	uint32_t pc = MY_sign_extend32(paramaters.imm11 << 1, 12); 	
+	int32_t pc = MY_sign_extend32(paramaters.imm11 << 1, 12);
 
 
 	if(rs1 == rs2)
@@ -1356,7 +1305,7 @@ OPERATION(major_branch_not_equals)
 	uint64_t rs1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
 	uint64_t rs2 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_2);
 
-	uint32_t pc = MY_sign_extend32(paramaters.imm11 << 1, 12); 	
+	int32_t pc = MY_sign_extend32(paramaters.imm11 << 1, 12);
 
 
 	if(rs1 != rs2)
@@ -1376,7 +1325,7 @@ OPERATION(major_branch_less_than)
 	uint64_t rs1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
 	uint64_t rs2 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_2);
 
-	uint32_t pc = MY_sign_extend32(paramaters.imm11 << 1, 12); 	
+	int32_t pc = MY_sign_extend32(paramaters.imm11 << 1, 12);
 
 
 	if(less_signed64(rs1, rs2))
@@ -1396,7 +1345,7 @@ OPERATION(major_branch_greater_than_equals)
 	uint64_t rs1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
 	uint64_t rs2 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_2);
 
-	uint32_t pc = MY_sign_extend32(paramaters.imm11 << 1, 12); 	
+	int32_t pc = MY_sign_extend32(paramaters.imm11 << 1, 12);
 
 
 	if(!less_signed64(rs1, rs2))
@@ -1417,7 +1366,7 @@ OPERATION(major_branch_less_than_unsigned)
 	uint64_t rs1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
 	uint64_t rs2 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_2);
 
-	uint32_t pc = MY_sign_extend32(paramaters.imm11 << 1, 12); 	
+	int32_t pc = MY_sign_extend32(paramaters.imm11 << 1, 12);
 
 
 	if(rs1 < rs2)
@@ -1437,7 +1386,7 @@ OPERATION(major_branch_greater_than_equals_unsigned)
 	uint64_t rs1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
 	uint64_t rs2 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_2);
 
-	uint32_t pc = MY_sign_extend32(paramaters.imm11 << 1, 12); 	
+	int32_t pc = MY_sign_extend32(paramaters.imm11 << 1, 12);
 
 
 	if(rs1 >= rs2)
@@ -1454,7 +1403,7 @@ OPERATION(major_branch_greater_than_equals_unsigned)
 OPERATION(major_jump)
 {
 	OPERATION_SETUP;
-	uint32_t target = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
+	uint64_t target = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
 	if (target & 1)
 		MY_FAULT("jump target must be parcel aligned");
 	output.pc_set_or_add = false;
@@ -1468,9 +1417,9 @@ OPERATION(major_call)
 	
 	OPERATION_SETUP;
 
-	uint32_t dest = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
+	uint64_t dest = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
 	if (dest & 1) MY_FAULT("jump target must be parcel aligned");
-	uint32_t pc = ZLX_EMU_get_pc__CPU(cpu);	
+	uint64_t pc = ZLX_EMU_get_pc__CPU(cpu);
 
 	
 	output.pc_set_or_add = false;	
@@ -1517,8 +1466,8 @@ OPERATION(major_blink21)
 OPERATION(major_bcall21)
 {
     OPERATION_SETUP;
-    uint32_t sp = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_stack_pointer) - return_pointer_slot_bytes;
-    uint32_t old_rp = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_return_pointer);
+    uint64_t sp = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_stack_pointer) - return_pointer_slot_bytes;
+    uint64_t old_rp = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_return_pointer);
     store_variable_size_data(memory, sp, old_rp, return_pointer_slot_bytes);
     output.memory_operation = true;
     output.memory_store = true;
@@ -1539,12 +1488,12 @@ OPERATION(major_callp)
 	
 	OPERATION_SETUP;
 
-	uint32_t dest = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
+	uint64_t dest = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
 	if (dest & 1) MY_FAULT("jump target must be parcel aligned");
-	uint32_t data_2 = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_stack_pointer);
-	uint32_t data_1 = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_return_pointer);
+	uint64_t data_2 = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_stack_pointer);
+	uint64_t data_1 = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_return_pointer);
 	
-	uint32_t pc = ZLX_EMU_get_pc__CPU(cpu);	
+	uint64_t pc = ZLX_EMU_get_pc__CPU(cpu);
 
 
 	output.pc_set_or_add = false;	
@@ -1557,7 +1506,7 @@ OPERATION(major_callp)
 	output.destination_2_data = pc +  paramaters.instruction_size * 2;
 
 	
-	uint32_t stack_change = data_2 - return_pointer_slot_bytes;
+	uint64_t stack_change = data_2 - return_pointer_slot_bytes;
 
 	output.memory_operation = true;
 	output.memory_store = true;
@@ -1581,20 +1530,20 @@ OPERATION(major_returnp)
 {
 	OPERATION_SETUP;
 
-	uint32_t rp = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_return_pointer);	
+	uint64_t rp = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_return_pointer);
 	if (rp & 1) MY_FAULT("return target must be parcel aligned");
 	
 	output.pc_set_or_add = false;	
 	output.pc_changed = true;
 	output.pc_value = rp;
 
-	uint32_t data_1 = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_stack_pointer);
+	uint64_t data_1 = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_stack_pointer);
 	
 	output.memory_operation = true;
 	output.memory_load = true;
 	output.memory_address = data_1;
 	
-	uint32_t load = load_variable_size_data(memory, data_1, return_pointer_slot_bytes);
+	uint64_t load = load_variable_size_data(memory, data_1, return_pointer_slot_bytes);
 
 	output.memory_value = load;
 
@@ -1637,11 +1586,12 @@ OPERATION(ZLX_ISA_execute_push3)
 	ZLX_ISA_get_stack_triplet_sizes(paramaters.imm6, sizes);
 	const uint8_t registers[] = {paramaters.source_1, paramaters.source_2, paramaters.source_3};
 	const uint8_t total = sizes[0] + sizes[1] + sizes[2];
-	uint32_t sp = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_stack_pointer);
-	if (sp < total || sp > memory->size)
+	uint64_t sp = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_stack_pointer);
+	if (sp < total)
 		MY_FAULT("push3 stack range is outside memory");
+	ZLX_EMU_check_range_Memory(memory, sp - total, total);
 
-	uint32_t value = 0;
+	uint64_t value = 0;
 	for (unsigned i = 0; i < 3; ++i)
 	{
 		value = ZLX_EMU_get_register__CPU(cpu, registers[i]);
@@ -1652,7 +1602,7 @@ OPERATION(ZLX_ISA_execute_push3)
 	output.memory_operation = true;
 	output.memory_store = true;
 	output.memory_address = sp;
-	output.memory_value = MY_cap_to_bytes(value, sizes[2]);
+	output.memory_value = value & (UINT64_MAX >> (64 - sizes[2] * 8));
 	return output;
 }
 
@@ -1661,14 +1611,14 @@ OPERATION(ZLX_ISA_execute_pop3)
 	OPERATION_SETUP;
 	uint8_t sizes[3];
 	ZLX_ISA_get_stack_triplet_sizes(paramaters.imm6, sizes);
-	uint32_t sp = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_stack_pointer);
-	const uint64_t next_sp = (uint64_t)sp + sizes[0] + sizes[1] + sizes[2];
-	if (next_sp > memory->size || next_sp > UINT32_MAX)
-		MY_FAULT("pop3 stack range is outside memory");
+	uint64_t sp = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_stack_pointer);
+	const uint8_t total = sizes[0] + sizes[1] + sizes[2];
+	ZLX_EMU_check_range_Memory(memory, sp, total);
+	const uint64_t next_sp = sp + total;
 
-	uint32_t value_3 = load_variable_size_data(memory, sp, sizes[2]);
-	uint32_t value_2 = load_variable_size_data(memory, sp + sizes[2], sizes[1]);
-	uint32_t value_1 = load_variable_size_data(memory, sp + sizes[2] + sizes[1], sizes[0]);
+	uint64_t value_3 = load_variable_size_data(memory, sp, sizes[2]);
+	uint64_t value_2 = load_variable_size_data(memory, sp + sizes[2], sizes[1]);
+	uint64_t value_1 = load_variable_size_data(memory, sp + sizes[2] + sizes[1], sizes[0]);
 
 	stage_register(&output, ZLX_ISA_register_identifier_stack_pointer, next_sp);
 	output.use_destination_2 = true;
@@ -1958,7 +1908,7 @@ ZLX_ISA_Instruction_t ZLX_EMU_decode_instruction(ZLX_EMU_Machine_t *machine)
 	uint16_t first_parcel = ZLX_EMU_read_16_Memory(machine->p__memory, cpu->program_counter); 
 	parcels[0].parcel = first_parcel;	
 	int count = 0;
-	uint32_t temporary_pc = cpu->program_counter + 2;
+	uint64_t temporary_pc = cpu->program_counter + 2;
 
 	if (ZLX_ISA_decode_instruction(&instruction, parcels, &count, 0))
 		return instruction;
@@ -1994,7 +1944,7 @@ void ZLX_EMU_free__CPU(ZLX_EMU__CPU_t *cpu)
 }
 
 
-uint32_t ZLX_EMU_get_pc__CPU(ZLX_EMU__CPU_t *cpu)
+uint64_t ZLX_EMU_get_pc__CPU(ZLX_EMU__CPU_t *cpu)
 {
 	return cpu->program_counter;
 }

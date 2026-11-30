@@ -19,6 +19,7 @@ ZLX_EMU_Memory_t *ZLX_EMU_init_Memory(uint64_t _size)
 
 	memory->ap__memory = bytes;
 	memory->size = _size;
+	memory->base = 0;
 	return memory;
 }
 
@@ -45,96 +46,68 @@ void ZLX_EMU_free_Memory(ZLX_EMU_Memory_t *_memory)
 }
 
 
-uint8_t ZLX_EMU_read_8_Memory(ZLX_EMU_Memory_t *_memory, uint32_t _address)
+void ZLX_EMU_check_range_Memory(ZLX_EMU_Memory_t *memory, uint64_t address, uint64_t length)
 {
-
-	uint32_t size = _memory->size;
-	if(_address >= size  || size - _address < 1)
-	{
-		MY_FAULT("cannoy read memory unallocated")
-	}
-
-	uint8_t data = _memory->ap__memory[_address];
-   	return data;
+	if (address < memory->base || length > memory->size ||
+	    address - memory->base > memory->size - length ||
+	    (length && length - 1 > UINT64_MAX - address))
+		MY_FAULT("memory access outside mapped window");
 }
 
-uint16_t ZLX_EMU_read_16_Memory(ZLX_EMU_Memory_t *_memory, uint32_t _address)
+static uint64_t read_bytes(ZLX_EMU_Memory_t *memory, uint64_t address, unsigned width)
 {
-	uint32_t size = _memory->size;
-	if(_address >= size || size - _address < 2)
-	{
-		MY_FAULT("cannoy read memory unallocated")
-	}
-	uint8_t byte1 = _memory->ap__memory[_address];
-	uint8_t byte2 = _memory->ap__memory[_address + 1];
-	uint16_t data = (((uint16_t) byte2) << 8) + byte1;
-	return data;
-}
-uint32_t ZLX_EMU_read_32_Memory(ZLX_EMU_Memory_t *_memory, uint32_t _address)
-{
-
-	uint32_t size = _memory->size;
-	if(_address >= size || size - _address < 4)
-
-	{
-		MY_FAULT("cannot read memory unallocated");
-	}
-	uint8_t byte1 = _memory->ap__memory[_address];
-	uint8_t byte2 = _memory->ap__memory[_address + 1];
-	uint16_t short1 = (((uint16_t) byte2) << 8) + byte1;
-
-	uint8_t byte3 = _memory->ap__memory[_address + 2];
-	uint8_t byte4 = _memory->ap__memory[_address + 3];
-	uint16_t short2 = (((uint16_t) byte4) << 8) + byte3;
-
-	uint32_t data = ((uint32_t) short2 << 16) + short1;
-
-	return data;
+	ZLX_EMU_check_range_Memory(memory, address, width);
+	uint64_t offset = address - memory->base;
+	uint64_t value = 0;
+	for (unsigned i = 0; i < width; ++i)
+		value |= (uint64_t)memory->ap__memory[offset + i] << (8 * i);
+	return value;
 }
 
-void ZLX_EMU_write_8_Memory(ZLX_EMU_Memory_t *_memory, uint32_t _address, uint8_t _value)
+static void write_bytes(ZLX_EMU_Memory_t *memory, uint64_t address, uint64_t value, unsigned width)
 {
-
-	uint32_t size = _memory->size;
-	if(_address >= size || size - _address < 1 )
-	{
-
-		MY_FAULT("cannot write memory unallocated");
-	}
-
-	_memory->ap__memory[_address ] = _value;
-
+	ZLX_EMU_check_range_Memory(memory, address, width);
+	uint64_t offset = address - memory->base;
+	for (unsigned i = 0; i < width; ++i)
+		memory->ap__memory[offset + i] = (uint8_t)(value >> (8 * i));
 }
 
-
-
-void ZLX_EMU_write_16_Memory(ZLX_EMU_Memory_t *_memory, uint32_t _address, uint16_t _value)
+uint8_t ZLX_EMU_read_8_Memory(ZLX_EMU_Memory_t *memory, uint64_t address)
 {
-	uint32_t size = _memory->size;
-
-	if(_address >= size || size - _address < 2 )
-	{
-
-		MY_FAULT("cannot write memory unallocated");
-	}
-
-	_memory->ap__memory[_address ] = (uint8_t)(_value & 0xff);
-	_memory->ap__memory[_address + 1] = (uint8_t)(_value >> 8);
+	return (uint8_t)read_bytes(memory, address, 1);
 }
 
-
-void ZLX_EMU_write_32_Memory(ZLX_EMU_Memory_t *_memory, uint32_t _address, uint32_t _value)
+uint16_t ZLX_EMU_read_16_Memory(ZLX_EMU_Memory_t *memory, uint64_t address)
 {
+	return (uint16_t)read_bytes(memory, address, 2);
+}
 
-	uint32_t size = _memory->size;
-	if(_address >= size || size - _address < 4 )
-	{
+uint32_t ZLX_EMU_read_32_Memory(ZLX_EMU_Memory_t *memory, uint64_t address)
+{
+	return (uint32_t)read_bytes(memory, address, 4);
+}
 
-		MY_FAULT("cannot write memory unallocated");
-	}
+uint64_t ZLX_EMU_read_64_Memory(ZLX_EMU_Memory_t *memory, uint64_t address)
+{
+	return read_bytes(memory, address, 8);
+}
 
-	_memory->ap__memory[_address ] = (uint8_t)(_value & 0xff);
-	_memory->ap__memory[_address + 1] = (uint8_t)(_value >> 8);
-	_memory->ap__memory[_address + 2] = (uint8_t)((_value >> 16) & 0xff);
-	_memory->ap__memory[_address + 3] = (uint8_t)((_value >> 24) & 0xff);
+void ZLX_EMU_write_8_Memory(ZLX_EMU_Memory_t *memory, uint64_t address, uint8_t value)
+{
+	write_bytes(memory, address, value, 1);
+}
+
+void ZLX_EMU_write_16_Memory(ZLX_EMU_Memory_t *memory, uint64_t address, uint16_t value)
+{
+	write_bytes(memory, address, value, 2);
+}
+
+void ZLX_EMU_write_32_Memory(ZLX_EMU_Memory_t *memory, uint64_t address, uint32_t value)
+{
+	write_bytes(memory, address, value, 4);
+}
+
+void ZLX_EMU_write_64_Memory(ZLX_EMU_Memory_t *memory, uint64_t address, uint64_t value)
+{
+	write_bytes(memory, address, value, 8);
 }

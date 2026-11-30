@@ -9,7 +9,7 @@ from experiments.tobe.wide.tests.differential_zerolox import CMachine, CMemory, 
 
 
 class Emulator:
-    def __init__(self, path, bits):
+    def __init__(self, path, bits, *, native_addresses=False):
         library = ct.CDLL(path)
         machine_ptr = ct.POINTER(CMachine)
         register = ct.c_uint64 if bits == 64 else ct.c_uint32
@@ -18,16 +18,22 @@ class Emulator:
         self.step = bind(library, 'ZLX_EMU_step_Machine', None, machine_ptr)
         self.set_r = bind(library, 'ZLX_EMU_set_regiser__CPU', None, ct.c_void_p, ct.c_uint8, register)
         self.get_r = bind(library, 'ZLX_EMU_get_register__CPU', register, ct.c_void_p, ct.c_uint8)
-        self.get_pc = bind(library, 'ZLX_EMU_get_pc__CPU', ct.c_uint32, ct.c_void_p)
+        address_type = ct.c_uint64 if native_addresses else ct.c_uint32
+        self.get_pc = bind(library, 'ZLX_EMU_get_pc__CPU', address_type, ct.c_void_p)
+        self.native_addresses = native_addresses
 
-    def run(self, code, registers, memory_image=b'', steps=1):
+    def run(self, code, registers, memory_image=b'', steps=1, *, base=0, entry=0):
         machine = self.new()
         try:
             cpu = machine.contents.cpu
             memory = ct.cast(machine.contents.memory, ct.POINTER(CMemory)).contents.data
+            if self.native_addresses:
+                # Rebase the test window and place the initial PC inside it.
+                ct.cast(machine.contents.memory, ct.POINTER(Window)).contents.base = base
+                ct.cast(cpu, ct.POINTER(NativeCPU)).contents.pc = base + entry
             if memory_image:
                 ct.memmove(memory, bytes(memory_image), len(memory_image))
-            ct.memmove(memory, code, len(code))
+            ct.memmove(ct.addressof(memory.contents) + entry, code, len(code))
             for reg, value in registers.items():
                 self.set_r(cpu, reg, value)
             for _ in range(steps):
@@ -36,6 +42,14 @@ class Emulator:
                     bytes(memory[:len(memory_image)]))
         finally:
             self.free(machine)
+
+
+class Window(ct.Structure):
+    _fields_ = CMemory._fields_ + [('base', ct.c_uint64)]
+
+
+class NativeCPU(ct.Structure):
+    _fields_ = [('registers', ct.c_uint64 * 32), ('pc', ct.c_uint64)]
 
 
 def imm(op, left, right, value):
@@ -79,16 +93,51 @@ def directed(candidate, storage_only=None):
     image = bytearray(512)
     image[256:260] = b'\xff' * 4
     ld = raw(major('ld', 8), (2 << 9) | (9 << 1))
-    assert candidate.run(ld, {8: hi + 256}, image)[1][9] == hi - 1
+    assert candidate.run(ld, {8: 256}, image)[1][9] == hi - 1
     push_pop = raw(major('push32', 8), major('pop32', 9))
     _, regs, memory = candidate.run(push_pop, {2: 448, 8: hi + 5}, image, steps=2)
     assert regs[2] == 448 and regs[9] == 5 and memory[444:448] == b'\x05\0\0\0'
 
-    # A call links in the low address space and preserves only 32 bits of old rp.
+    # A native call uses an eight-byte slot even in the low address space.
     call_return = raw(major('bcall21', 0), 2, major('jret', 9))
     pc, regs, _ = candidate.run(call_return, {1: hi + 7, 2: 448, 3: hi + 8}, image, steps=2)
-    assert pc == 4 and regs[2] == 448 and regs[3] == 8 and regs[9] == hi + 7
+    assert pc == 4 and regs[2] == 448 and regs[3] == hi + 8 and regs[9] == hi + 7
     print(f'{len(cases) + 7} directed R64 cases passed')
+
+
+def high_addresses(candidate):
+    value = 0x89abcdef01234567
+    for base in (1 << 32, 0xfffffffffffff000):
+        image = bytes(4096)
+        st_ld = raw(major('st', 8), (3 << 9) | (9 << 1),
+                    major('ld', 8), (3 << 9) | (10 << 1))
+        pc, regs, memory = candidate.run(st_ld, {8: base + 4088, 9: value}, image,
+                                         steps=2, base=base)
+        assert pc == base + 8 and regs[10] == value
+        assert memory[-8:] == value.to_bytes(8, 'little')
+
+        # Stack triplets can preserve a full R64 alongside narrower values.
+        widths = 3 | (1 << 4)
+        stack_args = ((widths >> 1) << 11) | (10 << 6) | (9 << 1) | (widths & 1)
+        stack = raw(major('push3', 8), stack_args, major('pop3', 8), stack_args)
+        pc, regs, _ = candidate.run(stack, {2: base + 512, 8: value, 9: 0x1234, 10: 0x123456},
+                                     image, steps=2, base=base)
+        assert pc == base + 8 and regs[2] == base + 512
+        assert regs[8:11] == (value, 0x34, 0x3456)
+
+        # The backward displacement must sign-extend into the full PC.
+        back = raw(major('b21', 31), 65535)
+        assert candidate.run(back, {}, image, base=base, entry=32)[0] == base + 30
+
+        jump = raw(major('j', 8))
+        assert candidate.run(jump, {8: base + 128}, image, base=base)[0] == base + 128
+        # Call at +0, return at +8, then resume at +4 with the original rp.
+        call_return = raw(major('bcall21', 0), 4, 0, 0, major('jret', 9))
+        pc, regs, memory = candidate.run(call_return, {1: value, 2: base + 512, 3: base + 64},
+                                         image, steps=2, base=base)
+        assert pc == base + 4 and regs[2:4] == (base + 512, base + 64) and regs[9] == value
+        assert memory[504:512] == (base + 64).to_bytes(8, 'little')
+    print('Native fetch, branch, jump, load/store, spills and call/return passed at both high bases')
 
 
 def compare_legacy(stock, candidate):
@@ -118,8 +167,9 @@ def main():
     parser.add_argument('candidate')
     parser.add_argument('--storage-only')
     args = parser.parse_args()
-    candidate = Emulator(args.candidate, 64)
+    candidate = Emulator(args.candidate, 64, native_addresses=True)
     directed(candidate, Emulator(args.storage_only, 64) if args.storage_only else None)
+    high_addresses(candidate)
     compare_legacy(Emulator(args.stock, 32), candidate)
 
 
