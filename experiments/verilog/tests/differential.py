@@ -158,6 +158,7 @@ def cases():
     yield "truncated-get32", image(*wide_get(8, 0xffffe), major(50, 8)).ljust(0xffffe, b"\0") + image(major(11, 9))
     yield "long-negative-branch", image(major(10, 8), 8, major(50, 8), STOP,
                                         major(55, 31), 0xffff)  # displacement -1 parcel
+    yield "relative-target-underflow", image(minor(6, -2))
     yield "top-of-stack", image(*wide_get(2, 0x100000), major(4, 2), major(8, 9), STOP)
     yield "last-byte", image(*wide_get(8, 0xfffff), major(1, 8), mem_word(0, 8, 0),
                              major(0, 8), mem_word(0, 9, 0), STOP)
@@ -184,7 +185,6 @@ def cases():
         "jret-conflict": [major(22, 3)],
         "jcall-odd": [compact(7, 8, 1), major(21, 8)],
         "absolute-jump-odd": [compact(7, 8, 1), major(50, 8)],
-        "relative-target-overflow": [minor(6, -1)],
         "high-address": [*wide_get(8, 0x100000), major(0, 8), mem_word(0, 9, 0)],
         "store-crosses-limit": [*wide_get(8, 0xffffe), major(1, 8), mem_word(0, 8, 2)],
     }
@@ -217,13 +217,21 @@ def main():
         compare("first-parcel lengths", run(reference, "lengths", "0", capture_output=True).stdout,
                 run(*vvp, simulation, f"+image={program}", "+steps=0", "+wait_seed=0",
                     "+lengths", capture_output=True).stdout)
+        run(*vvp, simulation, f"+image={program}", "+steps=0", "+wait_seed=0", "+pc_limits")
         programs = list(cases())
         retired = 0
         for name, binary in programs:
             Path(program).write_bytes(binary)
-            steps = "3000" if name == "instruction-mix" else "32"
+            if name == "relative-target-underflow":
+                steps = "4"
+            else:
+                steps = "3000" if name == "instruction-mix" else "32"
             expected = run(reference, program, steps, capture_output=True).stdout
-            if not expected.splitlines()[-1].startswith("F "):
+            if name == "relative-target-underflow":
+                traces = expected.splitlines()
+                if len(traces) != int(steps) or any(not line.startswith("R 00000000 00000000 ") for line in traces):
+                    sys.exit("Backward branch at zero did not stay at zero")
+            elif not expected.splitlines()[-1].startswith("F "):
                 sys.exit(f"{name} did not reach its expected fault marker")
             retired += sum(line.startswith("R ") for line in expected.splitlines())
             for seed in (0, 97, 385):

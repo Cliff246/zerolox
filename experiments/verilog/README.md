@@ -24,6 +24,9 @@ Reset is synchronous and active high. After reset deasserts, the core spends
 30 clocks clearing the general register file through its write port. It then
 fetches from byte address zero. Instruction addresses must be even. An odd
 indirect jump or return target faults before the instruction changes state.
+Relative branches, sequential PC advances, and generated link addresses
+clamp to the architectural range `0x00000000–0xfffffffe`. Fetches outside
+the mapped bus window still fault.
 
 A bus transfer occurs on a rising edge with both `bus_valid` and `bus_ready`
 high. The core holds the request stable while it waits. `bus_addr[19:0]` is the
@@ -57,6 +60,7 @@ The suite compares every possible first-parcel length, then matches each
 retirement, all 32 registers, each written byte, and terminal fault states
 against the C emulator. It runs with immediate memory responses and two
 repeatable wait-state patterns. It also checks request stability while stalled.
+The PC limit test exercises the upper architectural bound directly.
 
 ## Transistor budget
 
