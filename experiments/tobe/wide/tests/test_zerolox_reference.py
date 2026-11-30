@@ -11,6 +11,16 @@ from experiments.tobe.assembler.wide import (
 
 
 class ReferenceTest(unittest.TestCase):
+    def test_condition_slot_bit_positions(self):
+        by_slot = (
+            (Status.LESS, Status.EQUAL, Status.GREATER, Status.UNORDERED),
+            (Status.ZERO, Status.NEGATIVE, Status.CARRY, Status.SIGNED_OVERFLOW),
+            (Status.NAN, Status.INF, Status.SUBNORMAL, Status.INEXACT),
+            (Status.INVALID, Status.DIVZERO, Status.OVERFLOW, Status.UNDERFLOW),
+        )
+        self.assertEqual(tuple(flag.value for slot in by_slot for flag in slot),
+                         tuple(1 << bit for bit in range(16)))
+
     def wide_machine(self, code, values=None, **kwargs):
         cpu = Machine(code, ZLX3_EXPERIMENTAL, memory_size=256, **kwargs)
         for reg, bits in (values or {}).items():

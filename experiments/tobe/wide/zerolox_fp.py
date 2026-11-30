@@ -19,18 +19,18 @@ class Status(IntFlag):
     EQUAL = 1 << 1
     GREATER = 1 << 2
     UNORDERED = 1 << 3
-    NAN = 1 << 4
-    INF = 1 << 5
-    ZERO = 1 << 6
-    NEGATIVE = 1 << 7
-    SUBNORMAL = 1 << 8
-    INVALID = 1 << 9
-    DIVZERO = 1 << 10
-    OVERFLOW = 1 << 11
-    UNDERFLOW = 1 << 12
-    INEXACT = 1 << 13
-    CARRY = 1 << 14
-    SIGNED_OVERFLOW = 1 << 15
+    ZERO = 1 << 4
+    NEGATIVE = 1 << 5
+    CARRY = 1 << 6
+    SIGNED_OVERFLOW = 1 << 7
+    NAN = 1 << 8
+    INF = 1 << 9
+    SUBNORMAL = 1 << 10
+    INEXACT = 1 << 11
+    INVALID = 1 << 12
+    DIVZERO = 1 << 13
+    OVERFLOW = 1 << 14
+    UNDERFLOW = 1 << 15
 
 
 FP_RELATION = Status.LESS | Status.EQUAL | Status.GREATER | Status.UNORDERED

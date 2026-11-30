@@ -71,17 +71,17 @@ class WideFrontend(unittest.TestCase):
         source = (
             'fcmp w31:f32, w30:f64, c1\n'
             'fcmp w31:f32, w30:f64, c2, 0x2\n'
-            'fcmpm.f64 w29, w28, c3, 0x208\n'
+            'fcmpm.f64 w29, w28, c3, 0x1008\n'
             'fcmpm.f64 w29, w28, c4, 0x8\n'
-            'fcmpm.f64 w27, w28, c5, 0x208\n'
-            'bc c3, 9, #invalid\n'
+            'fcmpm.f64 w27, w28, c5, 0x1008\n'
+            'bc c3, 12, #invalid\n'
             'get a0, 1\n'
             'invalid:\n'
             'rdexc a1\n'
         )
         code = wide_assembler.build_image(wide_assembler.assemble(source))
         self.assertEqual(code[:4], bytes.fromhex('3e50e4f3'))
-        self.assertEqual(code[8:14], bytes.fromhex('7a50c5070802'))
+        self.assertEqual(code[8:14], bytes.fromhex('7a50c5070810'))
         cpu = Machine(code, ZLX3_EXPERIMENTAL)
         cpu.wide.registers[27:32] = [0x7ff8000000000000, 0x7ff0000000000000,
                                      0x7ff0000000000001, 0, 0xbf800000]
@@ -91,7 +91,7 @@ class WideFrontend(unittest.TestCase):
         self.assertEqual(cpu.wide.read_c(3), Status.UNORDERED | Status.INVALID)
         self.assertEqual(cpu.wide.read_c(4), Status.UNORDERED)
         self.assertEqual(cpu.wide.read_c(5), Status.UNORDERED)
-        self.assertEqual((cpu.read_r(24), cpu.read_r(25)), (0, Status.INVALID))
+        self.assertEqual((cpu.read_r(24), cpu.read_r(25)), (0, 0x1000))
         masked_only = Machine(code[14:20], ZLX3_EXPERIMENTAL)
         masked_only.wide.registers[28:30] = cpu.wide.registers[28:30]
         masked_only.run()

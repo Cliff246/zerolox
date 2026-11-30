@@ -61,7 +61,7 @@ Python tests can also call the raw parcel encoders in
 | Mixed FP with destination format first | `fadd.mix w0:f32, w1:f64, w2:f64` |
 | Sized integer wrap or saturation | `addw.u.sat w0:8hi, w1:8lo, w2:8lo, c1` |
 | Compare and carry chains | `cmpw.s w1:16lo, w2:16lo, c1`, `adcw.u w0, w1, w2, c2, c1` |
-| Condition branch | `bc c1, 11, #fallback`, `bcm.not c1, 0x0030, #finite` |
+| Condition branch | `bc c1, 14, #fallback`, `bcm.not c1, 0x0300, #finite` |
 | Select by a named C test | `selw w0, w1, w2, c1, overflow` |
 | W memory and transfers | `ldw.64 w0, [t0, 8]`, `stw.32 w0, [t0]`, `movein w0, a0`, `movez a0, w0`, `movew w1, w0` |
 | C and U access | `cmov t0, c1`, `cmov c2, t0`, `cmov c3, c2`, `cpush c1`, `cpop c1`, `cclr c1`, `rdexc t1` |

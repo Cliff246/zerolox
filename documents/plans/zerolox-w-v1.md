@@ -219,7 +219,7 @@ fraction. Float results clear unused upper W bits.
 | Major | Parcels | Assembly |
 |---|---:|---|
 | `0x140` | 2 | `fcmp w1:f32, w2:f64, c3, 0x7` |
-| `0x141` | 3 | `fcmpm w1:f32, w2:f64, c3, 0x0208` |
+| `0x141` | 3 | `fcmpm w1:f32, w2:f64, c3, 0x1008` |
 
 P1.F is the left W source. P2 is
 `[option4][C destination3][right W source5][right format2][left format2]`.
@@ -309,7 +309,7 @@ carry and signed overflow set.
 | `0x138` | 2 | `cmov` copies among C and R |
 | `0x139` | 1 | `rdexc` reads accrued FP exceptions into R |
 
-Common source forms are `bc c1, 9, #target`, `bcm c1, 0x0208, #target`,
+Common source forms are `bc c1, 12, #target`, `bcm c1, 0x1008, #target`,
 `selw w5, w1, w2, c1, lt`, `ldw.32 w0, [a0, 4]`,
 `stw.32 w0, [a0, 4]`, `cmov a0, c1`, and `rdexc a1`.
 Branch displacements are signed and relative to P1.
@@ -364,28 +364,36 @@ writes to the zero register are discarded.
 
 ## C bit assignments
 
-| Bit | Mask | Meaning |
-|---:|---:|---|
-| 0 | `0x0001` | Less |
-| 1 | `0x0002` | Equal |
-| 2 | `0x0004` | Greater |
-| 3 | `0x0008` | Unordered |
-| 4 | `0x0010` | NaN |
-| 5 | `0x0020` | Infinity |
-| 6 | `0x0040` | Zero |
-| 7 | `0x0080` | Negative |
-| 8 | `0x0100` | Subnormal |
-| 9 | `0x0200` | Invalid operation |
-| 10 | `0x0400` | FP divide by zero |
-| 11 | `0x0800` | FP overflow |
-| 12 | `0x1000` | FP underflow |
-| 13 | `0x2000` | Inexact |
-| 14 | `0x4000` | Carry/borrow |
-| 15 | `0x8000` | Signed overflow |
+| Slot | Bit | Mask | Meaning |
+|---|---:|---:|---|
+| 0 · Compare | 0 | `0x0001` | Less |
+| | 1 | `0x0002` | Equal |
+| | 2 | `0x0004` | Greater |
+| | 3 | `0x0008` | Unordered |
+| 1 · Integer status | 4 | `0x0010` | Zero |
+| | 5 | `0x0020` | Negative |
+| | 6 | `0x0040` | Carry/borrow |
+| | 7 | `0x0080` | Signed overflow |
+| 2 · FP result and precision | 8 | `0x0100` | NaN |
+| | 9 | `0x0200` | Infinity |
+| | 10 | `0x0400` | Subnormal |
+| | 11 | `0x0800` | Inexact |
+| 3 · FP exceptions | 12 | `0x1000` | Invalid operation |
+| | 13 | `0x2000` | FP divide by zero |
+| | 14 | `0x4000` | FP overflow |
+| | 15 | `0x8000` | FP underflow |
 
-U accrues bits 9–13. FP divide by zero is reserved in this map for
+FP operations can also produce zero and negative in slot 1. The four
+slots let a future V instruction capture the same four-bit field from
+each lane using a two-bit selector.
+
+U accrues bits 11–15 at the same positions returned by `rdexc`.
+FP divide by zero is reserved in this map for
 a future FP divide opcode. C clears, moves, and stack operations
 act on C independently of U accrual.
+
+Earlier W bench images used a different order. Update raw flags,
+condition bit indices, and masks before reassembling those programs.
 
 ## Example and handoff checks
 

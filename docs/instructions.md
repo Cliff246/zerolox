@@ -222,7 +222,16 @@ Instruction options:
 - The four `fcmp` option bits retain less, equal, greater, and unordered respectively. The default is 15. Classification and exception bits pass through. `fcmpm` uses the full mask over all 16 C bits. A signaling NaN sets U invalid even if C masks it off.
 - `selw` test codes 0–7 select `eq`, `ne`, `lt`, `gt`, `unordered`, `carry`, `signed_overflow`, and `overflow`. Both C branches use even byte displacements from P1 in source. Their `.not` variants branch when the test is clear.
 - W memory transfers default to 64 bits. Width codes 0–3 select 8/16/32/64 bits. The byte offset ranges from −256 through +255. Addresses wrap at 32 bits and accesses may be unaligned.
-- C has eight 16-bit registers. C0 reads as zero and discards writes. C bits 0–15 are less, equal, greater, unordered, NaN, infinity, zero, negative, subnormal, invalid, FP divide by zero, FP overflow, underflow, inexact, carry/borrow, and signed overflow. U accrues bits 9–13.
+- C has eight 16-bit registers. C0 reads as zero and discards writes. U accrues inexact and the four FP exception bits at C positions 11–15.
+
+| C slot | Bits | Flags from low to high |
+|---:|---|---|
+| 0 | 3:0 | Less, equal, greater, unordered |
+| 1 | 7:4 | Zero, negative, carry/borrow, signed overflow |
+| 2 | 11:8 | NaN, infinity, subnormal, inexact |
+| 3 | 15:12 | Invalid, FP divide by zero, FP overflow, FP underflow |
+
+Update raw C masks and bit indices from earlier W bench revisions before reassembling.
 
 ## Possible R additions
 
