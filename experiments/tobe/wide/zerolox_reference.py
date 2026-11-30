@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from operator import add, and_, eq, ge, lt, ne, or_, sub, xor
 
 from experiments.cpus.base import MASK, O, T, sx
-from experiments.cpus.frontends.zerolox import ZeroloxFrontend
+from experiments.cpus.frontends.zerolox import ZeroloxFrontend, clamp_pc
 from .encoding import TRANSFERS, WIDE_OPS
 from .zerolox_wide import WideState
 
@@ -104,7 +104,7 @@ class Machine:
                 target = self._execute_r(packet)
         except (ValueError, NotImplementedError) as error:
             raise Fault(pc, str(error)) from error
-        self.pc = (pc + 2 * count if target is None else target) & MASK
+        self.pc = clamp_pc(pc + 2 * count if target is None else target)
         self.retired += 1
         self.parcels += count
         if self.trace is not None:

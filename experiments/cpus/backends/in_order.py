@@ -23,6 +23,7 @@ class InOrderBackend:
         self.settings = settings
         issue_width, buffer_size, memory_size, forward = (settings.issue_width, settings.buffer_size, settings.memory_size, settings.forward)
         self.frontend=frontend; self.pc=frontend.base; self.arch_pc=self.pc
+        self.clamp_pc = getattr(frontend, "clamp_pc", lambda address: address)
         self.immediates=[0]*32; self.registers=[0]*32; self.latches=[0]*32
         self.memory=bytearray(memory_size); self.free_i=set(range(32)); self.free_l=set(range(32))
         self.queue=deque(); self.publisher=deque(); self.pending={}; self.groups=[]
@@ -53,7 +54,7 @@ class InOrderBackend:
                     t,i=x
                     return (t,ii[i] if t==T.IMMEDIATE else ll[i] if t==T.LATCH else i)
                 for n,u in enumerate(p.ops): self.publisher.append(Work(uop(u.op,remap(u.dst),remap(u.src1),remap(u.src2),u.extra),g,n==len(p.ops)-1))
-                self.pc=p.next_pc; self.block=p.branch
+                self.pc=self.clamp_pc(p.next_pc); self.block=p.branch
             else:break # immediate/latch allocation backpressure
         while self.publisher and len(self.queue)<self.capacity:self.queue.append(self.publisher.popleft())
     def execute(self,w):
@@ -90,7 +91,7 @@ class InOrderBackend:
             for p,producer in list(self.pending.items()):
                 if producer.group is g:del self.pending[p]
             self.free_i.update(g.immed);self.free_l.update(g.latches);self.groups.remove(g)
-            self.arch_pc=g.packet.next_pc if w.target is None else w.target
+            self.arch_pc=self.clamp_pc(g.packet.next_pc) if w.target is None else w.target
             if g.packet.branch:self.pc=self.arch_pc;self.block=False
             self.retired+=1
     @property

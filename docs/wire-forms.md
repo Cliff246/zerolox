@@ -100,7 +100,11 @@ so a full parcel is written as `g`.
   `4, 1, 2, 3, −4, 8, −2, −1` access units. Access the old address, then
   add the scaled delta to the base. ld+a cannot target ac twice.
 - Relative branch and call displacements are based on the instruction's start
-  PC. Link forms save the next instruction's PC. Call forms save the old
+  PC. Relative targets, sequential PC updates, and return addresses from
+  link forms saturate at zero or the highest aligned address
+  (`0xfffffffe` on R32 and `0xfffffffffffffffe` on R64). A multi-parcel
+  instruction that extends past this limit faults during fetch.
+  Link forms save the saturated next PC. Call forms save the old
   return pointer in a four-byte stack slot. jret restores that slot and
   advances sp by four bytes. An odd indirect target faults before the
   instruction changes the stack or registers.

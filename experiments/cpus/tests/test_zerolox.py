@@ -45,6 +45,23 @@ class Test(unittest.TestCase):
     def test_branch(self):
         code=raw((6<<11)|(2<<1)|1,family(7,9,8),family(7,3,9))
         c=self.cpu(code,2);self.assertEqual(c.registers[8:10],[0,3]);self.assertEqual(c.retired,2)
+    def test_pc_saturates_at_both_ends(self):
+        top = 0xfffffffe
+        cases = (
+            (0, raw(minor(6, 31, 30)), 0),
+            (top - 2, raw(major('b21', 0), 5), top),
+            (top, raw(family(7, 1, 8)), top),
+        )
+        for base, code, expected in cases:
+            with self.subTest(base=base, code=code.hex()):
+                cpu = CPU(ZeroloxFrontend(code, base=base))
+                for _ in range(5):
+                    cpu.step()
+                self.assertEqual(cpu.retired, 1)
+                self.assertEqual(cpu.arch_pc, expected)
+        with self.assertRaisesRegex(ValueError, 'bad fetch'):
+            ZeroloxFrontend(raw(major('b21', 0)), base=top).packet(top)
+
     def test_iterator(self):
         code=raw((21<<11)|(255<<1)|1) # branch -1 parcel when unequal, not taken with ix=cx
         c=self.cpu(code);self.assertEqual(c.registers[4],1);self.assertEqual(c.retired,1)

@@ -120,7 +120,7 @@ class WideState:
                 raise ValueError('reserved C mask branch bit')
             matches = bool(self.read_c(left >> 2) & second)
             if matches != bool(left & 2):
-                return (machine.pc + 2 * sx(parcels[2], 16)) & MASK
+                return machine.pc + 2 * sx(parcels[2], 16)
             return None
         if op == 'cmov':
             self.condition_move(machine, left, second)
@@ -187,7 +187,7 @@ class WideState:
                 raise ValueError('reserved C branch bits')
             condition = bool(self.read_c(left) & (1 << (second >> 12)))
             if condition != bool(second & 0x800):
-                return (machine.pc + 2 * sx(second, 11)) & MASK
+                return machine.pc + 2 * sx(second, 11)
         elif op == 'selw':
             test, invert = SELECT_TESTS[mode >> 3]
             condition = bool(self.read_c(mode & 7) & test) != invert

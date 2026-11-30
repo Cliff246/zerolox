@@ -105,6 +105,23 @@ def directed(candidate, storage_only=None):
     print(f'{len(cases) + 7} directed R64 cases passed')
 
 
+def pc_saturation(candidate):
+    backward = raw(minor(6, 31, 30))
+    assert candidate.run(backward, {})[0] == 0
+
+    base = 0xfffffffffffff000
+    top_pc = 0xfffffffffffffffe
+    image = bytes(4096)
+    forward = raw(major('b21', 0), 4)
+    assert candidate.run(forward, {}, image, base=base, entry=4092)[0] == top_pc
+    move = raw(minor(0, 9, 8))
+    assert candidate.run(move, {}, image, base=base, entry=4094)[0] == top_pc
+    link_back = raw(minor(25, 31, 31))
+    pc, registers, _ = candidate.run(link_back, {}, image, base=base, entry=4094)
+    assert pc == top_pc - 2 and registers[3] == top_pc
+    print('Native PC underflow, overflow, fallthrough and link saturation passed')
+
+
 def high_addresses(candidate):
     value = 0x89abcdef01234567
     for base in (1 << 32, 0xfffffffffffff000):
@@ -169,6 +186,7 @@ def main():
     args = parser.parse_args()
     candidate = Emulator(args.candidate, 64, native_addresses=True)
     directed(candidate, Emulator(args.storage_only, 64) if args.storage_only else None)
+    pc_saturation(candidate)
     high_addresses(candidate)
     compare_legacy(Emulator(args.stock, 32), candidate)
 
