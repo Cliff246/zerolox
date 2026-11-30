@@ -50,6 +50,8 @@ module zlx1
     reg [15:0] fetch_first, fetch_second, fetch_third;
     reg [1:0] fetch_index, fetch_length;
     reg fetch_full, fetch_bad, fetch_wait;
+    wire [31:0] fetch_words_sum = {1'b0, fetch_pc_words} + {30'b0, fetch_length};
+    wire [30:0] fetch_advance_words = fetch_words_sum[30:0] | {31{fetch_words_sum[31]}};
     wire [19:0] fetch_word = {1'b0, fetch_pc_words[18:0]} +
                              {18'b0, fetch_index};
     wire fetch_in_range = fetch_pc_words[30:19] == 0 && !fetch_word[19];
@@ -183,7 +185,9 @@ module zlx1
     wire right_from_move = x_move_to != Z0 && x_right == x_move_to;
     wire [31:0] left_value = x_pc_left ? x_pc : left_from_move ? extra_value :
                             x_left == Z0 ? 32'b0 : x_left == AC ? accumulator : left_latch;
-    wire [31:0] fallthrough = x_pc + {29'b0, x_length, 1'b0};
+    wire [31:0] fallthrough_words_sum = {1'b0, x_pc[31:1]} + {30'b0, x_length};
+    wire [31:0] fallthrough = {fallthrough_words_sum[30:0] |
+                               {31{fallthrough_words_sum[31]}}, 1'b0};
     wire post_access = x_op == OP_POST_LOAD || x_op == OP_POST_STORE;
     wire stack_access = x_op == OP_PUSH || x_op == OP_POP || stack_triplet ||
                         stack_link || x_op == OP_RET;
@@ -198,6 +202,11 @@ module zlx1
     wire [33:0] augmented_sum = {1'b0, alu_left, subtract} +
                                 {1'b0, (alu_right ^ {32{subtract}}), subtract};
     wire [32:0] sum = augmented_sum[33:1];
+    // TARGET adds an even signed byte displacement to an unsigned PC.
+    wire target_underflow = x_imm[31] && !sum[32];
+    wire target_overflow = !x_imm[31] && sum[32];
+    wire [31:0] relative_target = {(sum[31:1] & {31{!target_underflow}}) |
+                                    {31{target_overflow}}, 1'b0};
     wire signed_less = alu_left[31] != alu_right[31] ? alu_left[31] : sum[31];
 
     function [31:0] reverse_bits;
@@ -384,8 +393,7 @@ module zlx1
         end
         else if (discard_fetch || issue)
         begin
-            fetch_pc_words <= discard_fetch ? retire_next_pc[31:1] :
-                              fetch_pc_words + {29'b0, fetch_length};
+            fetch_pc_words <= discard_fetch ? retire_next_pc[31:1] : fetch_advance_words;
             fetch_full <= 0;
             fetch_bad <= 0;
             fetch_index <= 0;
@@ -539,7 +547,7 @@ module zlx1
                 TARGET:
                 begin
                     redirect <= 1;
-                    immediate_or_target <= alu_result;
+                    immediate_or_target <= relative_target;
                     case (x_op)
                         OP_CALL: state <= STACK_SETUP;
                         OP_LINK: state <= WRITE_LINK;

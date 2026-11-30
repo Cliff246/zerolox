@@ -58,6 +58,32 @@ module zlx1_tb;
             $display("");
             $finish;
         end
+        else if ($test$plusargs("pc_limits"))
+        begin
+            // Exercise the architectural upper bound beyond the mapped bus window.
+            force dut.state = dut.TARGET;
+            force dut.x_pc = 32'hfffffffc;
+            force dut.immediate_or_target = 32'd8;
+            force dut.x_length = 2'd2;
+            force dut.fetch_pc_words = 31'h7ffffffe;
+            force dut.fetch_length = 2'd2;
+            #1;
+            if (dut.relative_target !== 32'hfffffffe ||
+                dut.fallthrough !== 32'hfffffffe ||
+                dut.fetch_advance_words !== 31'h7fffffff)
+                $fatal(1, "PC overflow must saturate at the architectural limit");
+
+            force dut.x_pc = 32'hfffffffe;
+            force dut.immediate_or_target = 32'hfffffffc;
+            #1;
+            if (dut.relative_target !== 32'hfffffffa)
+                $fatal(1, "In-range backward branch changed near the limit");
+            force dut.x_pc = 0;
+            #1;
+            if (dut.relative_target !== 0)
+                $fatal(1, "PC underflow must saturate at zero");
+            $finish;
+        end
         else
         begin
             for (i = 0; i < 1048576; i = i + 1) memory[i] = 0;
