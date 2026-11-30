@@ -131,7 +131,7 @@ OPERATION(minor_move)
 {
 	OPERATION_SETUP;
 	
-	uint32_t data_1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_2);
+	uint64_t data_1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_2);
 	
 		
 	output.use_destination = true;
@@ -150,9 +150,9 @@ OPERATION(minor_add)
 	OPERATION_SETUP;
 
 
-	uint32_t data_1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
+	uint64_t data_1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
 
-	uint32_t data_2 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_2);
+	uint64_t data_2 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_2);
 
 	output.use_destination = true;
 	output.use_destination_1 = true;
@@ -171,9 +171,9 @@ OPERATION(minor_adda)
 {
 	OPERATION_SETUP;
 
-	uint32_t data_1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_2);
+	uint64_t data_1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_2);
 
-	uint32_t data_2 = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_accumulator);
+	uint64_t data_2 = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_accumulator);
 
 	output.use_destination = true;
 	output.use_destination_1 = true;
@@ -430,7 +430,7 @@ OPERATION(minor_branch_accumulator_equals_zero)
 {
 	OPERATION_SETUP;
 
-	uint32_t data_1 = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_accumulator);
+	uint64_t data_1 = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_accumulator);
 
 	int32_t pc = MY_sign_extend32(paramaters.imm10 << 1, 11);
 	if(data_1 == 0)
@@ -447,7 +447,7 @@ OPERATION(minor_branch_accumulator_not_equals_zero)
 {
 	OPERATION_SETUP;
 
-	uint32_t data_1 = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_accumulator);
+	uint64_t data_1 = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_accumulator);
 
 	int32_t pc = MY_sign_extend32(paramaters.imm10 << 1, 11);
 	if(data_1 != 0)
@@ -485,8 +485,8 @@ OPERATION(minor_sub)
 {
 	OPERATION_SETUP;
 
-	uint32_t data_1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1); 
-	uint32_t data_2 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_2); 
+	uint64_t data_1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
+	uint64_t data_2 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_2);
 
 	output.use_destination = true;
 	output.use_destination_1 = true;
@@ -584,8 +584,8 @@ OPERATION(minor_branch_compare_iterator)
 
 	bool operation_type = paramaters.imm2 & 0x1;
 	bool pull_type = paramaters.imm2 & 0x2;
-	uint32_t iterator;
-	uint32_t counter;	
+	uint64_t iterator;
+	uint64_t counter;
 	if(pull_type == false)
 	{	
 		iterator = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_iterator_x);
@@ -627,11 +627,11 @@ OPERATION(minor_branch_temporary_equal_accumulator)
 {
 
 	OPERATION_SETUP;
-	uint32_t acc = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_accumulator);
+	uint64_t acc = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_accumulator);
 	if(paramaters.imm2 > 3)
 		MY_FAULT("fails");
 	int register_id = paramaters.imm2 + 8;
-	uint32_t tmp = ZLX_EMU_get_register__CPU(cpu, register_id);
+	uint64_t tmp = ZLX_EMU_get_register__CPU(cpu, register_id);
 
 	uint32_t pc = MY_sign_extend32(paramaters.imm8 << 1, 9);;
 	
@@ -648,11 +648,11 @@ OPERATION(minor_branch_temporary_equal_accumulator)
 OPERATION(minor_branch_temporary_not_equal_accumulator)
 {
 	OPERATION_SETUP;
-	uint32_t acc = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_accumulator);
+	uint64_t acc = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_accumulator);
 	if(paramaters.imm2 > 3)
 		MY_FAULT("fails");
 	int register_id = paramaters.imm2 + 8;
-	uint32_t tmp = ZLX_EMU_get_register__CPU(cpu, register_id);
+	uint64_t tmp = ZLX_EMU_get_register__CPU(cpu, register_id);
 
 	uint32_t pc = MY_sign_extend32(paramaters.imm8 << 1, 9);;
 	
@@ -667,7 +667,7 @@ OPERATION(minor_branch_temporary_not_equal_accumulator)
 	return output;
 }
 // Stage writes here. The common writeback checks destination conflicts.
-static void stage_register(ZLX_EMU__CPU_output_t *output, uint8_t reg, uint32_t value)
+static void stage_register(ZLX_EMU__CPU_output_t *output, uint8_t reg, uint64_t value)
 {
 	output->use_destination = true;
 	output->use_destination_1 = true;
@@ -681,7 +681,7 @@ static void stage_iterator_branch(ZLX_EMU__CPU_t *cpu, ZLX_EMU__CPU_parameters_t
 	bool y = p.imm2 & 2;
 	uint8_t iter = y ? ZLX_ISA_register_identifier_iterator_y : ZLX_ISA_register_identifier_iterator_x;
 	uint8_t counter = y ? ZLX_ISA_register_identifier_counter_y : ZLX_ISA_register_identifier_counter_x;
-	uint32_t old = ZLX_EMU_get_register__CPU(cpu, iter);
+	uint64_t old = ZLX_EMU_get_register__CPU(cpu, iter);
 	bool equal = old == ZLX_EMU_get_register__CPU(cpu, counter);
 
 	stage_register(output, iter, (p.imm2 & 1) ? old - 1 : old + 1);
@@ -1006,8 +1006,8 @@ OPERATION(major_add_immediate)
 	//[opcode][rs1][0] [i11{0:4}][i11{5:9}][rd][i11{10}]
 	OPERATION_SETUP; 
 	
-	uint32_t data_1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
-	uint32_t change = MY_sign_extend32(paramaters.imm11, 11);
+	uint64_t data_1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
+	int32_t change = MY_sign_extend32(paramaters.imm11, 11);
 
 
 	output.use_destination = true;
@@ -1047,8 +1047,8 @@ OPERATION(major_get32)
 
 
 typedef struct {
-	uint32_t left;
-	uint32_t right;
+	uint64_t left;
+	uint64_t right;
 } ultra_operands_t;
 
 static ultra_operands_t stage_ultra_move(ZLX_EMU__CPU_t *cpu,
@@ -1057,7 +1057,7 @@ static ultra_operands_t stage_ultra_move(ZLX_EMU__CPU_t *cpu,
 	const uint8_t ac = ZLX_ISA_register_identifier_accumulator;
 	uint8_t src = p.imm1_x ? p.source_4 : ac;
 	uint8_t dst = p.imm1_x ? ac : p.source_4;
-	uint32_t moved = ZLX_EMU_get_register__CPU(cpu, src);
+	uint64_t moved = ZLX_EMU_get_register__CPU(cpu, src);
 	stage_register(output, dst, moved);
 	output->use_destination_2 = true;
 	output->destination_2 = p.source_3;
@@ -1067,6 +1067,18 @@ static ultra_operands_t stage_ultra_move(ZLX_EMU__CPU_t *cpu,
 		.left = dst && dst == p.source_1 ? moved : ZLX_EMU_get_register__CPU(cpu, p.source_1),
 		.right = dst && dst == p.source_2 ? moved : ZLX_EMU_get_register__CPU(cpu, p.source_2),
 	};
+}
+
+static bool less_signed64(uint64_t left, uint64_t right)
+{
+	const uint64_t sign = UINT64_C(1) << 63;
+	return (left ^ sign) < (right ^ sign);
+}
+
+static uint64_t shift_arithmetic64(uint64_t value, unsigned count)
+{
+	const uint64_t fill = (value >> 63) ? UINT64_MAX : 0;
+	return ((value ^ fill) >> count) ^ fill;
 }
 
 OPERATION(major_add)
@@ -1089,7 +1101,7 @@ OPERATION(major_sll)
 {
 	OPERATION_SETUP;
 	ultra_operands_t v = stage_ultra_move(cpu, paramaters, &output);
-	output.destination_2_data = v.left << (v.right & 31);
+	output.destination_2_data = v.left << (v.right & 63);
 	return output;
 }
 
@@ -1097,7 +1109,7 @@ OPERATION(major_srl)
 {
 	OPERATION_SETUP;
 	ultra_operands_t v = stage_ultra_move(cpu, paramaters, &output);
-	output.destination_2_data = v.left >> (v.right & 31);
+	output.destination_2_data = v.left >> (v.right & 63);
 	return output;
 }
 
@@ -1105,7 +1117,7 @@ OPERATION(major_sra)
 {
 	OPERATION_SETUP;
 	ultra_operands_t v = stage_ultra_move(cpu, paramaters, &output);
-	output.destination_2_data = (int32_t)v.left >> (v.right & 31);
+	output.destination_2_data = shift_arithmetic64(v.left, v.right & 63);
 	return output;
 }
 
@@ -1145,7 +1157,7 @@ OPERATION(major_clt)
 {
 	OPERATION_SETUP;
 	ultra_operands_t v = stage_ultra_move(cpu, paramaters, &output);
-	output.destination_2_data = (int32_t)v.left < (int32_t)v.right;
+	output.destination_2_data = less_signed64(v.left, v.right);
 	return output;
 }
 
@@ -1153,7 +1165,7 @@ OPERATION(major_cge)
 {
 	OPERATION_SETUP;
 	ultra_operands_t v = stage_ultra_move(cpu, paramaters, &output);
-	output.destination_2_data = (int32_t)v.left >= (int32_t)v.right;
+	output.destination_2_data = !less_signed64(v.left, v.right);
 	return output;
 }
 
@@ -1192,31 +1204,31 @@ OPERATION(major_cneq)
 OPERATION(major_slli)
 {
 	OPERATION_SETUP;
-	uint32_t value = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
-	stage_register(&output, paramaters.source_2, value << (paramaters.imm11 & 31));
+	uint64_t value = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
+	stage_register(&output, paramaters.source_2, value << (paramaters.imm11 & 63));
 	return output;
 }
 
 OPERATION(major_srli)
 {
 	OPERATION_SETUP;
-	uint32_t value = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
-	stage_register(&output, paramaters.source_2, value >> (paramaters.imm11 & 31));
+	uint64_t value = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
+	stage_register(&output, paramaters.source_2, value >> (paramaters.imm11 & 63));
 	return output;
 }
 
 OPERATION(major_srai)
 {
 	OPERATION_SETUP;
-	uint32_t value = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
-	stage_register(&output, paramaters.source_2, (int32_t)value >> (paramaters.imm11 & 31));
+	uint64_t value = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
+	stage_register(&output, paramaters.source_2, shift_arithmetic64(value, paramaters.imm11 & 63));
 	return output;
 }
 
 OPERATION(major_andi)
 {
 	OPERATION_SETUP;
-	uint32_t value = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
+	uint64_t value = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
 	stage_register(&output, paramaters.source_2, value & MY_sign_extend32(paramaters.imm11, 11));
 	return output;
 }
@@ -1224,7 +1236,7 @@ OPERATION(major_andi)
 OPERATION(major_ori)
 {
 	OPERATION_SETUP;
-	uint32_t value = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
+	uint64_t value = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
 	stage_register(&output, paramaters.source_2, value | MY_sign_extend32(paramaters.imm11, 11));
 	return output;
 }
@@ -1232,7 +1244,7 @@ OPERATION(major_ori)
 OPERATION(major_xori)
 {
 	OPERATION_SETUP;
-	uint32_t value = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
+	uint64_t value = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
 	stage_register(&output, paramaters.source_2, value ^ MY_sign_extend32(paramaters.imm11, 11));
 	return output;
 }
@@ -1241,8 +1253,8 @@ OPERATION(major_extb)
 {
 	OPERATION_SETUP;
 	unsigned index = paramaters.imm11;
-	if (index >= 32) MY_FAULT("extb index outside 0..31");
-	uint32_t value = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
+	if (index >= 64) MY_FAULT("extb index outside 0..63");
+	uint64_t value = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
 	stage_register(&output, paramaters.source_2, (value >> index) & 1u);
 	return output;
 }
@@ -1251,10 +1263,13 @@ OPERATION(major_sext)
 {
 	OPERATION_SETUP;
 	unsigned width = paramaters.imm11;
-	if (width == 0 || width > 32) MY_FAULT("sext width outside 1..32");
-	uint32_t value = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
-	if (width < 32)
-		value = MY_sign_extend32(value & ((UINT32_C(1) << width) - 1), width);
+	if (width == 0 || width > 64) MY_FAULT("sext width outside 1..64");
+	uint64_t value = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
+	if (width < 64)
+	{
+		uint64_t sign = UINT64_C(1) << (width - 1);
+		value = ((value & ((sign << 1) - 1)) ^ sign) - sign;
+	}
 	stage_register(&output, paramaters.source_2, value);
 	return output;
 }
@@ -1262,8 +1277,8 @@ OPERATION(major_sext)
 OPERATION(major_anda)
 {
 	OPERATION_SETUP;
-	uint32_t value = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
-	uint32_t ac = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_accumulator);
+	uint64_t value = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
+	uint64_t ac = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_accumulator);
 	stage_register(&output, ZLX_ISA_register_identifier_accumulator, value & ac);
 	return output;
 }
@@ -1271,8 +1286,8 @@ OPERATION(major_anda)
 OPERATION(major_aand)
 {
 	OPERATION_SETUP;
-	uint32_t value = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
-	uint32_t ac = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_accumulator);
+	uint64_t value = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
+	uint64_t ac = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_accumulator);
 	stage_register(&output, paramaters.source_1, value & ac);
 	return output;
 }
@@ -1280,8 +1295,8 @@ OPERATION(major_aand)
 OPERATION(major_ora)
 {
 	OPERATION_SETUP;
-	uint32_t value = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
-	uint32_t ac = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_accumulator);
+	uint64_t value = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
+	uint64_t ac = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_accumulator);
 	stage_register(&output, ZLX_ISA_register_identifier_accumulator, value | ac);
 	return output;
 }
@@ -1289,8 +1304,8 @@ OPERATION(major_ora)
 OPERATION(major_aor)
 {
 	OPERATION_SETUP;
-	uint32_t value = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
-	uint32_t ac = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_accumulator);
+	uint64_t value = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
+	uint64_t ac = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_accumulator);
 	stage_register(&output, paramaters.source_1, value | ac);
 	return output;
 }
@@ -1298,8 +1313,8 @@ OPERATION(major_aor)
 OPERATION(major_xora)
 {
 	OPERATION_SETUP;
-	uint32_t value = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
-	uint32_t ac = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_accumulator);
+	uint64_t value = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
+	uint64_t ac = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_accumulator);
 	stage_register(&output, ZLX_ISA_register_identifier_accumulator, value ^ ac);
 	return output;
 }
@@ -1307,8 +1322,8 @@ OPERATION(major_xora)
 OPERATION(major_axor)
 {
 	OPERATION_SETUP;
-	uint32_t value = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
-	uint32_t ac = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_accumulator);
+	uint64_t value = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
+	uint64_t ac = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_accumulator);
 	stage_register(&output, paramaters.source_1, value ^ ac);
 	return output;
 }
@@ -1318,8 +1333,8 @@ OPERATION(major_branch_equals)
 	OPERATION_SETUP;
 
 
-	uint32_t rs1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);	
-	uint32_t rs2 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_2);	
+	uint64_t rs1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
+	uint64_t rs2 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_2);
 
 	uint32_t pc = MY_sign_extend32(paramaters.imm11 << 1, 12); 	
 
@@ -1338,8 +1353,8 @@ OPERATION(major_branch_equals)
 OPERATION(major_branch_not_equals)
 {
 	OPERATION_SETUP;
-	uint32_t rs1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);	
-	uint32_t rs2 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_2);	
+	uint64_t rs1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
+	uint64_t rs2 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_2);
 
 	uint32_t pc = MY_sign_extend32(paramaters.imm11 << 1, 12); 	
 
@@ -1358,13 +1373,13 @@ OPERATION(major_branch_not_equals)
 OPERATION(major_branch_less_than)
 {
 	OPERATION_SETUP;
-	int32_t rs1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);	
-	int32_t rs2 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_2);	
+	uint64_t rs1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
+	uint64_t rs2 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_2);
 
 	uint32_t pc = MY_sign_extend32(paramaters.imm11 << 1, 12); 	
 
 
-	if(rs1 < rs2)
+	if(less_signed64(rs1, rs2))
 	{
 		output.pc_set_or_add = true;	
 		output.pc_changed = true;
@@ -1378,13 +1393,13 @@ OPERATION(major_branch_less_than)
 OPERATION(major_branch_greater_than_equals)
 {
 	OPERATION_SETUP;
-	int32_t rs1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);	
-	int32_t rs2 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_2);	
+	uint64_t rs1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
+	uint64_t rs2 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_2);
 
 	uint32_t pc = MY_sign_extend32(paramaters.imm11 << 1, 12); 	
 
 
-	if(rs1 >= rs2)
+	if(!less_signed64(rs1, rs2))
 	{
 		output.pc_set_or_add = true;	
 		output.pc_changed = true;
@@ -1399,8 +1414,8 @@ OPERATION(major_branch_greater_than_equals)
 OPERATION(major_branch_less_than_unsigned)
 {
 	OPERATION_SETUP;
-	uint32_t rs1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);	
-	uint32_t rs2 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_2);	
+	uint64_t rs1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
+	uint64_t rs2 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_2);
 
 	uint32_t pc = MY_sign_extend32(paramaters.imm11 << 1, 12); 	
 
@@ -1419,8 +1434,8 @@ OPERATION(major_branch_less_than_unsigned)
 OPERATION(major_branch_greater_than_equals_unsigned)
 {
 	OPERATION_SETUP;
-	uint32_t rs1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);	
-	uint32_t rs2 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_2);	
+	uint64_t rs1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);
+	uint64_t rs2 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_2);
 
 	uint32_t pc = MY_sign_extend32(paramaters.imm11 << 1, 12); 	
 
@@ -1484,7 +1499,7 @@ OPERATION(major_b21)
 OPERATION(major_addpc)
 {
     OPERATION_SETUP;
-    uint32_t ac = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_accumulator);
+    uint64_t ac = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_accumulator);
     stage_register(&output, paramaters.source_1, ZLX_EMU_get_pc__CPU(cpu) + ac);
     return output;
 }
@@ -1591,7 +1606,7 @@ OPERATION(major_returnp)
 	output.destination_1_data = data_1 + return_pointer_slot_bytes;
 	
 
-	uint32_t data = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_accumulator);
+	uint64_t data = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_accumulator);
 	output.use_destination_3 = true;
 	output.destination_3 = paramaters.source_1;
 	output.destination_3_data = data;
@@ -1985,7 +2000,7 @@ uint32_t ZLX_EMU_get_pc__CPU(ZLX_EMU__CPU_t *cpu)
 }
 
 
-uint32_t ZLX_EMU_get_register__CPU(ZLX_EMU__CPU_t *cpu, uint8_t id)
+uint64_t ZLX_EMU_get_register__CPU(ZLX_EMU__CPU_t *cpu, uint8_t id)
 {
 	if(id >= 32)
 	{
@@ -1997,14 +2012,14 @@ uint32_t ZLX_EMU_get_register__CPU(ZLX_EMU__CPU_t *cpu, uint8_t id)
 	}
 	else
 	{
-		uint32_t value = cpu->a__registers[id];
+		uint64_t value = cpu->a__registers[id];
 		return value;
 	}
 }
 
 
 
-void ZLX_EMU_set_regiser__CPU(ZLX_EMU__CPU_t *cpu, uint8_t id, uint32_t value)
+void ZLX_EMU_set_regiser__CPU(ZLX_EMU__CPU_t *cpu, uint8_t id, uint64_t value)
 {
 	if(id >= 32)
 	{

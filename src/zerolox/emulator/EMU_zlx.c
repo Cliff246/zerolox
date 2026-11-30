@@ -38,7 +38,7 @@ int main(int argc, char *argv[])
 
     for(unsigned i = 0; i < 32; ++i)
     {
-        printf("r%u=%" PRIu32 "\n", i, ZLX_EMU_get_register__CPU(cpu, i));
+        printf("r%u=%" PRIu64 "\n", i, ZLX_EMU_get_register__CPU(cpu, i));
     }
 
     ZLX_EMU_free_Context(context);

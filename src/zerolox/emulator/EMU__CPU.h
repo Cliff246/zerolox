@@ -62,10 +62,10 @@ typedef struct ZLX_EMU__CPU_output
 	uint8_t destination_3;
 	uint8_t destination_4;
 
-	uint32_t destination_1_data;	
-	uint32_t destination_2_data;	
-	uint32_t destination_3_data;
-	uint32_t destination_4_data;
+	uint64_t destination_1_data;
+	uint64_t destination_2_data;
+	uint64_t destination_3_data;
+	uint64_t destination_4_data;
 
 	
 	bool pc_changed;
@@ -91,7 +91,7 @@ typedef ZLX_EMU__CPU_output_t (*ZLX_EMU__CPU_operation_t)(ZLX_EMU_Machine_t *mac
 
 typedef struct ZLX_EMU__CPU
 {
-	uint32_t a__registers[32];
+	uint64_t a__registers[32];
 	uint32_t program_counter;
 }ZLX_EMU__CPU_t;
 
@@ -116,7 +116,7 @@ void ZLX_EMU_free__CPU(ZLX_EMU__CPU_t *cpu);
 
 
 uint32_t ZLX_EMU_get_pc__CPU(ZLX_EMU__CPU_t *cpu);
-uint32_t ZLX_EMU_get_register__CPU(ZLX_EMU__CPU_t *cpu, uint8_t id);
-void ZLX_EMU_set_regiser__CPU(ZLX_EMU__CPU_t *cpu, uint8_t id, uint32_t value);
+uint64_t ZLX_EMU_get_register__CPU(ZLX_EMU__CPU_t *cpu, uint8_t id);
+void ZLX_EMU_set_regiser__CPU(ZLX_EMU__CPU_t *cpu, uint8_t id, uint64_t value);
 
 #endif
