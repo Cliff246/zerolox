@@ -21,17 +21,23 @@ space without allocating the whole address space on the host.
 | W interaction | The W probe is still an R32/W64 experiment. R64/W64 can exchange a full raw value in one transfer. The existing low-chunk moves and integer/FP conversions need explicitly chosen widths for the native profile. |
 | Tooling | The C register and PC accessors use a 64-bit host ABI. The probe binds R32 and R64 separately. It emits raw parcels for the native-width cases. |
 
-The stock C build matches the Python R32 reference on 2,784 generated
-one-instruction cases across 87 forms. The earlier data-path-only R64
-build changed 139 outcomes only in the upper register halves and 111
-low-half or control-flow outcomes. The native build changes 139
-upper-half-only outcomes and 370 low-half, control-flow, or memory
-outcomes. The comparison includes PC rollover and the call stack.
-These counts describe the corpus and the experiment's width rules.
+## Differential results
 
-The probe passed 19 directed R64 cases and high-address checks in
-two windows under the undefined-behavior sanitizer. CMake was
-unavailable in the test environment.
+The Python R32 reference matched the C emulator on all 2,784 generated
+one-instruction cases across 87 opcode forms at `db82a45`.
+
+| Comparison against R32 | Upper-register-half changes only | Low-register-half, PC, or memory differences |
+|---|---:|---:|
+| Early R64 data-path-only build | 139 | 111 |
+| Native R64 against the original wrapping R32 baseline | 139 | 370 |
+| Native R64 `c4660e4` against saturating R32 `db82a45` | 139 | 239 |
+
+The 131 differences removed by matching the PC limit rules were branch
+cases that previously wrapped. The remaining differences include signed
+comparisons, shifts, and the eight-byte native call stack.
+
+The native probe passed 19 directed cases, both PC limits, and checks in
+two high-address windows with the undefined-behavior sanitizer enabled.
 
 ## Reproduce
 
