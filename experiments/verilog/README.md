@@ -62,6 +62,18 @@ against the C emulator. It runs with immediate memory responses and two
 repeatable wait-state patterns. It also checks request stability while stalled.
 The PC limit test exercises the upper architectural bound directly.
 
+### PC saturation verification
+
+The published revisions `db82a45` (`master`) and `c4660e4`
+(`experiments/r64-local`) matched the R32 C reference on all 65,536
+first-parcel length checks and all 34 programs. Each run matched 1,077
+instruction retirements per bus timing profile across three profiles.
+The checks include a backward branch from zero and a direct RTL test
+at the top of the PC range.
+
+At `db82a45`, the Python R32 model also matched the C emulator on
+2,784 single-instruction cases across 87 opcode forms.
+
 ## Transistor budget
 
 Yosys 0.52 and ABC map the core outside the register file to 5,230 combinational
