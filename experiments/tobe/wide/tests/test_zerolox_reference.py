@@ -1,6 +1,6 @@
 import unittest
 
-from experiments.cpus.frontends.zerolox import family, major, raw
+from experiments.cpus.frontends.zerolox import family, major, minor, raw
 from ..zerolox_fp import Status
 from ..zerolox_reference import Fault, Machine, ZLX1, ZLX3_EXPERIMENTAL
 from experiments.tobe.assembler.wide import (
@@ -27,6 +27,16 @@ class ReferenceTest(unittest.TestCase):
             cpu.wide.registers[reg] = bits
         return cpu
 
+    def test_pc_underflow_saturates_for_r_and_w_branches(self):
+        short = raw(minor(6, 31, 30))
+        long = raw(major('b21', 31), 0xfffe)
+        for code in (short, long, encode_branch(1, 0, -4), encode_mask_branch(1, 1, -4)):
+            with self.subTest(code=code.hex()):
+                cpu = self.wide_machine(code)
+                cpu.wide.write_c(1, Status.LESS)
+                cpu.step()
+                self.assertEqual(cpu.pc, 0)
+
     def test_generation_boundaries(self):
         r = raw(family(7, 9, 8))
         w = encode_transfer('movein', 1, 8)
@@ -45,7 +55,7 @@ class ReferenceTest(unittest.TestCase):
         # max finite FP32 * 2 overflows and takes the branch, skipping getpos.
         kernel = (encode_fp('fmul', 3, 1, 2, condition=0) +
                   encode_fp('fmul', 4, 1, 2, condition=7) +
-                  encode_branch(7, 11, 6) + raw(family(7, 1, 8)) +
+                  encode_branch(7, 14, 6) + raw(family(7, 1, 8)) +
                   encode_transfer('movez', 9, 4))
         cpu = self.wide_machine(kernel, {1: 0x7f7fffff, 2: 0x40000000}, trace=True).run()
         self.assertEqual(cpu.wide.registers[3:5], [0x7f800000] * 2)
@@ -144,7 +154,7 @@ class ReferenceTest(unittest.TestCase):
         for displacement in (-65536, 65534):
             cpu = self.wide_machine(encode_mask_branch(0, 0xffff, displacement, invert=True))
             cpu.step()
-            self.assertEqual(cpu.pc, displacement & 0xffffffff)
+            self.assertEqual(cpu.pc, max(0, displacement))
         for displacement in (-65538, 1, 65536):
             with self.assertRaises(ValueError):
                 encode_mask_branch(1, mask, displacement)

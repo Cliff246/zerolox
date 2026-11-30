@@ -71,7 +71,8 @@ typedef struct ZLX_EMU__CPU_output
 	bool pc_changed;
 	bool pc_set_or_add;
 
-	int32_t pc_value;
+	uint32_t pc_target;
+	int32_t pc_displacement;
 
 	
 	

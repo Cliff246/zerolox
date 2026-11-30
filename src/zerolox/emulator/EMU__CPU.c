@@ -22,6 +22,21 @@ typedef ZLX_EMU__CPU_output_t (*ZLX_EMU__CPU_operation_t)(ZLX_EMU_Machine_t *mac
 
 
 
+
+#define ZLX_PC_MAX (UINT32_MAX - 1)
+
+static uint32_t add_pc_saturated(uint32_t pc, int32_t displacement)
+{
+	if (displacement < 0)
+	{
+		uint32_t magnitude = (uint32_t)(-(int64_t)displacement);
+		return magnitude > pc ? 0 : pc - magnitude;
+	}
+
+	return (uint32_t)displacement > ZLX_PC_MAX - pc
+		? ZLX_PC_MAX : pc + (uint32_t)displacement;
+}
+
 enum {return_pointer_slot_bytes = 4};
 
 static uint32_t imm2_size_to_bytes(uint8_t imm2)
@@ -421,7 +436,7 @@ OPERATION(minor_branch)
 	//set it to add 
 	output.pc_set_or_add = true;	
 	output.pc_changed = true;
-	output.pc_value = pc;
+	output.pc_displacement = pc;
 	return output;
 }
 
@@ -437,7 +452,7 @@ OPERATION(minor_branch_accumulator_equals_zero)
 	{
 		output.pc_set_or_add = true;	
 		output.pc_changed = true;
-		output.pc_value = pc;
+		output.pc_displacement = pc;
 	
 	}
 	return output;
@@ -454,7 +469,7 @@ OPERATION(minor_branch_accumulator_not_equals_zero)
 	{
 		output.pc_set_or_add = true;	
 		output.pc_changed = true;
-		output.pc_value = pc;
+		output.pc_displacement = pc;
 	
 	}
 	return output;
@@ -606,7 +621,7 @@ OPERATION(minor_branch_compare_iterator)
 		{
 			output.pc_set_or_add = true;	
 			output.pc_changed = true;
-			output.pc_value = pc;
+			output.pc_displacement = pc;
 		
 		}
 	}
@@ -616,7 +631,7 @@ OPERATION(minor_branch_compare_iterator)
 		{
 			output.pc_set_or_add = true;	
 			output.pc_changed = true;
-			output.pc_value = pc;
+			output.pc_displacement = pc;
 		}
 	}
 	return output;
@@ -633,13 +648,13 @@ OPERATION(minor_branch_temporary_equal_accumulator)
 	int register_id = paramaters.imm2 + 8;
 	uint32_t tmp = ZLX_EMU_get_register__CPU(cpu, register_id);
 
-	uint32_t pc = MY_sign_extend32(paramaters.imm8 << 1, 9);;
+	int32_t pc = MY_sign_extend32(paramaters.imm8 << 1, 9);
 	
 	if(tmp == acc)
 	{
 		output.pc_set_or_add = true;	
 		output.pc_changed = true;
-		output.pc_value = pc;
+		output.pc_displacement = pc;
 	
 	}
 
@@ -654,13 +669,13 @@ OPERATION(minor_branch_temporary_not_equal_accumulator)
 	int register_id = paramaters.imm2 + 8;
 	uint32_t tmp = ZLX_EMU_get_register__CPU(cpu, register_id);
 
-	uint32_t pc = MY_sign_extend32(paramaters.imm8 << 1, 9);;
+	int32_t pc = MY_sign_extend32(paramaters.imm8 << 1, 9);
 	
 	if(tmp != acc)
 	{
 		output.pc_set_or_add = true;	
 		output.pc_changed = true;
-		output.pc_value = pc;
+		output.pc_displacement = pc;
 	
 	}
 
@@ -687,7 +702,7 @@ static void stage_iterator_branch(ZLX_EMU__CPU_t *cpu, ZLX_EMU__CPU_parameters_t
 	stage_register(output, iter, (p.imm2 & 1) ? old - 1 : old + 1);
 	output->pc_changed = equal == branch_if_equal;
 	output->pc_set_or_add = true;
-	output->pc_value = 2 * MY_sign_extend32(p.imm8, 8);
+	output->pc_displacement = 2 * MY_sign_extend32(p.imm8, 8);
 }
 
 OPERATION(minor_bieqc_update)
@@ -707,10 +722,10 @@ OPERATION(minor_bineqc_update)
 OPERATION(minor_blink10)
 {
 	OPERATION_SETUP;
-	stage_register(&output, ZLX_ISA_register_identifier_return_pointer, ZLX_EMU_get_pc__CPU(cpu) + 2);
+	stage_register(&output, ZLX_ISA_register_identifier_return_pointer, add_pc_saturated(ZLX_EMU_get_pc__CPU(cpu), 2));
 	output.pc_changed = true;
 	output.pc_set_or_add = true;
-	output.pc_value = 2 * MY_sign_extend32(paramaters.imm10, 10);
+	output.pc_displacement = 2 * MY_sign_extend32(paramaters.imm10, 10);
 	return output;
 }
 
@@ -727,10 +742,10 @@ OPERATION(minor_bcall10)
     stage_register(&output, ZLX_ISA_register_identifier_stack_pointer, sp);
     output.use_destination_2 = true;
     output.destination_2 = ZLX_ISA_register_identifier_return_pointer;
-    output.destination_2_data = ZLX_EMU_get_pc__CPU(cpu) + 2;
+    output.destination_2_data = add_pc_saturated(ZLX_EMU_get_pc__CPU(cpu), 2);
     output.pc_changed = true;
     output.pc_set_or_add = true;
-    output.pc_value = 2 * MY_sign_extend32(paramaters.imm10, 10);
+    output.pc_displacement = 2 * MY_sign_extend32(paramaters.imm10, 10);
     return output;
 }
 
@@ -1321,14 +1336,14 @@ OPERATION(major_branch_equals)
 	uint32_t rs1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);	
 	uint32_t rs2 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_2);	
 
-	uint32_t pc = MY_sign_extend32(paramaters.imm11 << 1, 12); 	
+	int32_t pc = MY_sign_extend32(paramaters.imm11 << 1, 12);
 
 
 	if(rs1 == rs2)
 	{
 		output.pc_set_or_add = true;	
 		output.pc_changed = true;
-		output.pc_value = pc;
+		output.pc_displacement = pc;
 
 	}
 	return output;
@@ -1341,14 +1356,14 @@ OPERATION(major_branch_not_equals)
 	uint32_t rs1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);	
 	uint32_t rs2 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_2);	
 
-	uint32_t pc = MY_sign_extend32(paramaters.imm11 << 1, 12); 	
+	int32_t pc = MY_sign_extend32(paramaters.imm11 << 1, 12);
 
 
 	if(rs1 != rs2)
 	{
 		output.pc_set_or_add = true;	
 		output.pc_changed = true;
-		output.pc_value = pc;
+		output.pc_displacement = pc;
 
 	}
 
@@ -1361,14 +1376,14 @@ OPERATION(major_branch_less_than)
 	int32_t rs1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);	
 	int32_t rs2 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_2);	
 
-	uint32_t pc = MY_sign_extend32(paramaters.imm11 << 1, 12); 	
+	int32_t pc = MY_sign_extend32(paramaters.imm11 << 1, 12);
 
 
 	if(rs1 < rs2)
 	{
 		output.pc_set_or_add = true;	
 		output.pc_changed = true;
-		output.pc_value = pc;
+		output.pc_displacement = pc;
 
 	}
 
@@ -1381,14 +1396,14 @@ OPERATION(major_branch_greater_than_equals)
 	int32_t rs1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);	
 	int32_t rs2 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_2);	
 
-	uint32_t pc = MY_sign_extend32(paramaters.imm11 << 1, 12); 	
+	int32_t pc = MY_sign_extend32(paramaters.imm11 << 1, 12);
 
 
 	if(rs1 >= rs2)
 	{
 		output.pc_set_or_add = true;	
 		output.pc_changed = true;
-		output.pc_value = pc;
+		output.pc_displacement = pc;
 
 	}
 
@@ -1402,14 +1417,14 @@ OPERATION(major_branch_less_than_unsigned)
 	uint32_t rs1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);	
 	uint32_t rs2 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_2);	
 
-	uint32_t pc = MY_sign_extend32(paramaters.imm11 << 1, 12); 	
+	int32_t pc = MY_sign_extend32(paramaters.imm11 << 1, 12);
 
 
 	if(rs1 < rs2)
 	{
 		output.pc_set_or_add = true;	
 		output.pc_changed = true;
-		output.pc_value = pc;
+		output.pc_displacement = pc;
 
 	}
 
@@ -1422,14 +1437,14 @@ OPERATION(major_branch_greater_than_equals_unsigned)
 	uint32_t rs1 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_1);	
 	uint32_t rs2 = ZLX_EMU_get_register__CPU(cpu, paramaters.source_2);	
 
-	uint32_t pc = MY_sign_extend32(paramaters.imm11 << 1, 12); 	
+	int32_t pc = MY_sign_extend32(paramaters.imm11 << 1, 12);
 
 
 	if(rs1 >= rs2)
 	{
 		output.pc_set_or_add = true;	
 		output.pc_changed = true;
-		output.pc_value = pc;
+		output.pc_displacement = pc;
 
 	}
 	return output;
@@ -1444,7 +1459,7 @@ OPERATION(major_jump)
 		MY_FAULT("jump target must be parcel aligned");
 	output.pc_set_or_add = false;
 	output.pc_changed = true;
-	output.pc_value = target;
+	output.pc_target = target;
 	return output;
 }
 
@@ -1460,12 +1475,12 @@ OPERATION(major_call)
 	
 	output.pc_set_or_add = false;	
 	output.pc_changed = true;
-	output.pc_value = dest;
+	output.pc_target = dest;
 
 	output.use_destination = true;
 	output.use_destination_1 = true;
 	output.destination_1 = ZLX_ISA_register_identifier_return_pointer ;
-	output.destination_1_data = pc +  paramaters.instruction_size * 2;
+	output.destination_1_data = add_pc_saturated(pc, paramaters.instruction_size * 2);
 
 
 
@@ -1477,7 +1492,7 @@ OPERATION(major_b21)
     OPERATION_SETUP;
     output.pc_changed = true;
     output.pc_set_or_add = true;
-    output.pc_value = 2 * MY_sign_extend32(paramaters.imm32, 21);
+    output.pc_displacement = 2 * MY_sign_extend32(paramaters.imm32, 21);
     return output;
 }
 
@@ -1492,10 +1507,10 @@ OPERATION(major_addpc)
 OPERATION(major_blink21)
 {
     OPERATION_SETUP;
-    stage_register(&output, ZLX_ISA_register_identifier_return_pointer, ZLX_EMU_get_pc__CPU(cpu) + 4);
+    stage_register(&output, ZLX_ISA_register_identifier_return_pointer, add_pc_saturated(ZLX_EMU_get_pc__CPU(cpu), 4));
     output.pc_changed = true;
     output.pc_set_or_add = true;
-    output.pc_value = 2 * MY_sign_extend32(paramaters.imm32, 21);
+    output.pc_displacement = 2 * MY_sign_extend32(paramaters.imm32, 21);
     return output;
 }
 
@@ -1512,10 +1527,10 @@ OPERATION(major_bcall21)
     stage_register(&output, ZLX_ISA_register_identifier_stack_pointer, sp);
     output.use_destination_2 = true;
     output.destination_2 = ZLX_ISA_register_identifier_return_pointer;
-    output.destination_2_data = ZLX_EMU_get_pc__CPU(cpu) + 4;
+    output.destination_2_data = add_pc_saturated(ZLX_EMU_get_pc__CPU(cpu), 4);
     output.pc_changed = true;
     output.pc_set_or_add = true;
-    output.pc_value = 2 * MY_sign_extend32(paramaters.imm32, 21);
+    output.pc_displacement = 2 * MY_sign_extend32(paramaters.imm32, 21);
     return output;
 }
 
@@ -1534,12 +1549,12 @@ OPERATION(major_callp)
 
 	output.pc_set_or_add = false;	
 	output.pc_changed = true;
-	output.pc_value = dest;
+	output.pc_target = dest;
 
 	output.use_destination = true;
 	output.use_destination_2 = true;
 	output.destination_2 = ZLX_ISA_register_identifier_return_pointer ;
-	output.destination_2_data = pc +  paramaters.instruction_size * 2;
+	output.destination_2_data = add_pc_saturated(pc, paramaters.instruction_size * 2);
 
 	
 	uint32_t stack_change = data_2 - return_pointer_slot_bytes;
@@ -1571,7 +1586,7 @@ OPERATION(major_returnp)
 	
 	output.pc_set_or_add = false;	
 	output.pc_changed = true;
-	output.pc_value = rp;
+	output.pc_target = rp;
 
 	uint32_t data_1 = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_stack_pointer);
 	
@@ -1794,16 +1809,16 @@ void ZLX_EMU_solve__CPU(ZLX_EMU__CPU_t *cpu, ZLX_EMU__CPU_output_t output, int i
 	{
 		if(output.pc_set_or_add == false)
 		{
-			cpu->program_counter = output.pc_value; 
+			cpu->program_counter = output.pc_target;
 		}
 		else
 		{
-			cpu->program_counter += output.pc_value;
+			cpu->program_counter = add_pc_saturated(cpu->program_counter, output.pc_displacement);
 		}
 	}
 	else
 	{
-		cpu->program_counter += instruction_size * 2; 
+		cpu->program_counter = add_pc_saturated(cpu->program_counter, instruction_size * 2);
 	}
 
 }
@@ -1943,14 +1958,14 @@ ZLX_ISA_Instruction_t ZLX_EMU_decode_instruction(ZLX_EMU_Machine_t *machine)
 	uint16_t first_parcel = ZLX_EMU_read_16_Memory(machine->p__memory, cpu->program_counter); 
 	parcels[0].parcel = first_parcel;	
 	int count = 0;
-	uint32_t temporary_pc = cpu->program_counter + 2;
 
 	if (ZLX_ISA_decode_instruction(&instruction, parcels, &count, 0))
 		return instruction;
 	for (int i = 1; i < count && i < 8; ++i)
 	{
-		parcels[i].parcel = ZLX_EMU_read_16_Memory(machine->p__memory, temporary_pc);
-		temporary_pc += 2;
+		if (cpu->program_counter > ZLX_PC_MAX - 2u * i)
+			MY_FAULT("instruction crosses the PC limit");
+		parcels[i].parcel = ZLX_EMU_read_16_Memory(machine->p__memory, cpu->program_counter + 2u * i);
 		if (ZLX_ISA_decode_instruction(&instruction, parcels, &count, i))
 			return instruction;
 	}

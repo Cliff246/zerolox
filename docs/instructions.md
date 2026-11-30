@@ -124,6 +124,10 @@ values. A pop destination of `sp` conflicts with the implicit stack update.
 The assembler accepts signed two-operand `addi` and `get5`. Each selects the
 corresponding positive or negative family. Ordinary `get` also accepts zero.
 
+PC-relative targets and sequential advances saturate at zero or the
+highest parcel-aligned address. On ZLX-1 the upper limit is
+`0xfffffffe`. Calls and link instructions save the saturated next PC.
+
 Fetch checks the minor tag first. For a major, the upper five bits select a
 class. Classes 2…8 declare one parcel independently of the immediate. Classes
 0 and 1 defer to the assigned suboperation's format to determine length.

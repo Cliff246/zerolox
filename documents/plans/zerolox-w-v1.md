@@ -312,7 +312,9 @@ carry and signed overflow set.
 Common source forms are `bc c1, 12, #target`, `bcm c1, 0x1008, #target`,
 `selw w5, w1, w2, c1, lt`, `ldw.32 w0, [a0, 4]`,
 `stw.32 w0, [a0, 4]`, `cmov a0, c1`, and `rdexc a1`.
-Branch displacements are signed and relative to P1.
+Branch displacements are signed and relative to P1. The target clamps
+to the active PC range, with zero as the minimum and the highest
+parcel-aligned address as the maximum.
 
 - **`bc`:** P1.F holds a C ID in its low three bits. P2 is
   `[bit index4][invert1][parcel displacement11]`. Branch on the
