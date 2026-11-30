@@ -15,9 +15,10 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[3]
 TEST = ROOT / "experiments/verilog/tests"
 RTL = ROOT / "experiments/verilog/rtl"
-EMU = ROOT / "src/zerolox/emulator"
-ISA = ROOT / "src/zerolox/commons"
-MY = ROOT / "src/mylibrary"
+REFERENCE_ROOT = Path(os.getenv("ZLX_RTL_C_REFERENCE_ROOT", str(ROOT))).resolve()
+EMU = REFERENCE_ROOT / "src/zerolox/emulator"
+ISA = REFERENCE_ROOT / "src/zerolox/commons"
+MY = REFERENCE_ROOT / "src/mylibrary"
 
 
 def run(*args, **kwargs):

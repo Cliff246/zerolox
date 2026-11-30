@@ -56,6 +56,10 @@ with GNU-compatible linker wrapping.
 python3 experiments/verilog/tests/differential.py
 ```
 
+On the native R64 experiment branch, set `ZLX_RTL_C_REFERENCE_ROOT` to a
+checkout of the R32 `master` to test this 32-bit RTL against the matching
+C emulator.
+
 The suite compares every possible first-parcel length, then matches each
 retirement, all 32 registers, each written byte, and terminal fault states
 against the C emulator. It runs with immediate memory responses and two
