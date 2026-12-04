@@ -70,7 +70,7 @@ so a full parcel is written as `g`.
 | `5` | `26` anda, `27` xora, `28` ora | P1 register is the explicit source. The accumulator is the other source and the destination. |
 | `5` | `29` aand, `2A` axor, `2B` aor | P1 register is both an input and the destination. The accumulator is the other source. |
 | `5` | `38` addpc | P1 register receives the instruction PC plus the accumulator. |
-| `55` | classes `02` inc, `03` dec, `04` shift left, `05` shift right, `06` arithmetic shift right, `07` getpos, `08` getneg | Classes 02, 03, 07 and 08 interpret magnitude zero as 32. Classes 04–06 reserve zero and accept 1–31. |
+| `55` | classes `02` inc, `03` dec, `04` shift left, `05` shift right, `06` arithmetic shift right, `07` getpos, `08` getneg | Classes 02, 03, 07 and 08 interpret magnitude zero as 32. Classes 04–06 use the profile-specific shift field below. |
 | `5_5551` | `17` add, `18` sub, `19` sll, `1A` srl, `1B` sra, `1C` xor, `1D` or, `1E` and, `2C` clt, `2D` cge, `2E` cltu, `2F` cgeu, `30` ceq, `31` cneq, `33` andn | P1 F is the left source. P2 F is the right source. P2 S is the move register. P2 T is the destination. X=0 copies ac to the move register. X=1 copies the move register to ac. X=0 with move=z0 discards that write. The move feeds any matching ALU input. Duplicate nonzero destinations fault before either write. |
 | `5_5b` | `0C` addi, `22` xori, `23` andi, `24` ori | P2 F is the destination. Sign-extend the 11-bit immediate. |
 | `5_5b` | `1F` slli, `20` srli, `21` srai | P2 F is the destination. The shift count is the low five bits of the 11-bit field. |
@@ -81,6 +81,17 @@ so a full parcel is written as `g`.
 | `5_g` · literal | `0A` get16 | Zero-extend P2. |
 | `5_g` · relative control transfer | `35` bcall21, `36` blink21, `37` b21 | Concatenate P1 F as `disp[20:16]` and P2 as `disp[15:0]`. Sign-extend, then multiply by two to get bytes. |
 | `5_g_g` · literal | `0B` get32 | Concatenate P2 as high half and P3 as low half. |
+
+### Compact immediate shifts
+
+Both views use `[class5][count5][register5][0]` with counts 1–31. A zero
+count field faults. The register is both source and destination. The
+active view sets the operand and result width. Arithmetic right shift
+uses bit 31 in R32 and bit 63 in R64.
+
+Native counts 32–63 use the two-parcel immediate shift. A shift by 32 in
+R64 moves bits between register halves. To clear the register, move from
+`z0`.
 
 ## Minor forms
 
@@ -117,7 +128,8 @@ so a full parcel is written as `g`.
 | Major `05` pushp and `09` popp | Retired one-parcel slots. Fault. |
 | Major `14` reserved ret | Unassigned format. Fault. |
 | Remaining ordinary majors `3B–3F` | Unassigned. Fault. These numbers are ordinary opcodes, not compact class numbers. |
-| Major classes `09–1F` | Unassigned. Fault. |
+| Major class `09` | Reserved for `getneg64`. Faults until assigned. |
+| Major classes `0A–1F` | Unassigned. Fault. |
 | Minor `16–18` | Reserved W-transfer slots. Fault on ZLX-1. |
 | Minor `1B–1F` | Unassigned. Fault. |
 | Major form `23` and `5_52351` | Reserved extraction forms. No ZLX-1 opcode selects them. |

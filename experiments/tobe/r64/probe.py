@@ -105,6 +105,18 @@ def directed(candidate, storage_only=None):
     print(f'{len(cases) + 7} directed R64 cases passed')
 
 
+def compact_shifts(candidate):
+    value = 0x8000000180000001
+    mask = (1 << 64) - 1
+    signed = value - (1 << 64)
+    for count in range(1, 32):
+        results = (value << count, value >> count, signed >> count)
+        for group, expected in enumerate(results, 4):
+            code = raw((group << 11) | (count << 6) | (8 << 1))
+            pc, registers, _ = candidate.run(code, {8: value})
+            assert pc == 2 and registers[8] == expected & mask, (group, count)
+
+
 def pc_saturation(candidate):
     backward = raw(minor(6, 31, 30))
     assert candidate.run(backward, {})[0] == 0
@@ -186,6 +198,7 @@ def main():
     args = parser.parse_args()
     candidate = Emulator(args.candidate, 64, native_addresses=True)
     directed(candidate, Emulator(args.storage_only, 64) if args.storage_only else None)
+    compact_shifts(candidate)
     pc_saturation(candidate)
     high_addresses(candidate)
     compare_legacy(Emulator(args.stock, 32), candidate)

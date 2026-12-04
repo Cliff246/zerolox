@@ -5,6 +5,10 @@ and return slots. It reuses the existing instruction parcels. Width code
 3 selects an eight-byte memory operand. The explicit push32 and pop32
 operations still transfer four bytes.
 
+The [compact shift wire form](../../../docs/wire-forms.md#compact-immediate-shifts)
+uses the same counts in R32 and R64. The native probe checks the full-width
+effects of those parcels.
+
 The emulator backs a bounded window of guest memory at a configurable
 64-bit base. Tests can put code and data near the top of the address
 space without allocating the whole address space on the host.
@@ -14,7 +18,7 @@ space without allocating the whole address space on the host.
 | Area | Result |
 |---|---|
 | Register storage alone | The upper half still disappears through the move, operand, or staged-write paths. A minor move of 0x100000001 produces 1 on the storage-only build. |
-| Signed ops and shifts | Signed comparisons and arithmetic shifts use bit 63. Register and two-parcel immediate shifts consume six count bits. The compact shift has only five count bits. The extb and sext fields already fit the wider ranges. |
+| Signed ops and shifts | Native register and two-parcel immediate shifts consume six count bits. Compact shifts encode counts from 1 to 31 and operate on full native R64 values. Signed comparisons and arithmetic shifts use bit 63. The extb and sext fields already fit the wider ranges. |
 | Constants and spills | get32 zero-extends. Width code 3 now loads and stores eight bytes in the sized forms. Explicit push32/pop32 still preserve just the low half. |
 | Addresses | Native fetch, backward branches, indirect jumps, and loads/stores ran above 4 GiB and in a window ending at 0xffffffffffffffff. Relative branch displacements retain their encoded width and sign-extend into the PC. |
 | Stack ABI | Calls store full 64-bit return pointers in eight-byte slots. Old binaries expecting four-byte return slots need the R32 execution profile. |

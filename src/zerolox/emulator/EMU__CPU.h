@@ -94,6 +94,8 @@ typedef struct ZLX_EMU__CPU
 {
 	uint64_t a__registers[32];
 	uint64_t program_counter;
+	uint64_t r64_continuation;
+	bool r32_mode;
 }ZLX_EMU__CPU_t;
 
 

@@ -94,7 +94,7 @@ The one-parcel major `55` format uses `[class5][magnitude5][register5][0]`.
 | Class | Instruction | Magnitude |
 | --- | --- | --- |
 | 2, 3 | inc, dec | 1…32. Field zero encodes 32. |
-| 4, 5, 6 | slli, srli, srai in place | 1…31. Field zero is reserved on ZLX-1. |
+| 4, 5, 6 | slli, srli, srai in place | Counts 1…31 in both views. Field zero is reserved. The active view sets the operand width. See [compact shift wire forms](wire-forms.md#compact-immediate-shifts). |
 | 7, 8 | getpos, getneg | 1…32. Write the positive or negative magnitude. |
 
 For a second parcel written as `[T5][S5][F5][X1]`, register operands use F
