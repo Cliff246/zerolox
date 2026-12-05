@@ -4,6 +4,22 @@ from assembler import Error, assemble, link
 from image import build_image
 
 class DesignCases(unittest.TestCase):
+    def test_provisional_paired_moves(self):
+        for opcode, op in enumerate(('mv01', 'mv01r', 'icx', 'icy'), 27):
+            for first, second in (('a1', 'a0'), ('z0', 'a3'), ('t0', 's0')):
+                from model import REGISTERS
+                expected = ((opcode << 11) | (REGISTERS[first] << 6) |
+                            (REGISTERS[second] << 1) | 1).to_bytes(2, 'little')
+                self.assertEqual(build_image(assemble(f'{op} {first}, {second}')), expected)
+                self.assertEqual(build_image(assemble(f'm.{op} {first}, {second}')), expected)
+            with self.assertRaises(Error):
+                build_image(assemble(f'{op} t0', target='zerolox1-emu-v6'))
+            with self.assertRaises(Error):
+                build_image(assemble(f'{op} t0, t1', target='zerolox1-emu-v5'))
+        with self.assertRaises(Error):
+            build_image(assemble('mv01r s0, s0'))
+        build_image(assemble('mv01r z0, z0'))
+
     def test_current_memory_spelling(self):
         pairs = [
             ('ld t1, [t0, 5]', 'ld.8 t1, [t0, 5]'),
@@ -145,6 +161,7 @@ class DesignCases(unittest.TestCase):
         emulator = os.environ.get('ZEROLOX_EMULATOR')
         if not emulator: self.skipTest('set ZEROLOX_EMULATOR to a built C emulator')
         cases = [
+            ('get a0, 11\nget a1, 12\nmv01 a1, a0\nmv01r t0, t1\nicx z0, a1\nicy a0, a1\n', 6, {24:12,25:11,8:12,9:11,4:0,6:11,5:12,7:11}),
             ('get t4, 80\nget ac, 41\nst+a [t4{1}]\naddi t4, -1\nld+a [t4{1}]\nbeq ix, cx, #done\nget ac, 99\ndone:\n', 6, {1:41,12:81}),
             ('m.get8 t0, 7\nm.get8 t1, 3\nadd ac, t0, t1\nadd t2, ac, t1\nadd t3, t0, t1\n', 5, {1:10, 10:13, 11:10}),
             ('m.get8 t0, 64\nm.get8 t1, 123\nst.8 t1, [t0]\nld.8 ac, [t0]\n', 4, {1:123}),
@@ -176,6 +193,7 @@ class DesignCases(unittest.TestCase):
             **{x:'t0, t1, 2' for x in extra.BRANCH},
             **{x:'t0' for x in extra.ONE},
             **{x:'t0.8, t1.16, t2.32' for x in extra.STACK_TRIPLET},
+            **{prefix+x:'t0, t1' for x in extra.PAIR_MOVES for prefix in ('', 'm.')},
             **{x:'t0, 7' for x in ('inc','dec','getpos','getneg')},
             **{x:'x+, 2' for x in extra.ITER},
             **{'m.'+x:'y-, 2' for x in extra.ITER},
@@ -190,3 +208,4 @@ class DesignCases(unittest.TestCase):
                 self.assertGreaterEqual(len(build_image(assemble(op+' '+args))),2)
 
 if __name__ == '__main__': unittest.main()
+

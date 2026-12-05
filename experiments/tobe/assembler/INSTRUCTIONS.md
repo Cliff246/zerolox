@@ -55,3 +55,20 @@ For example, with ac = 7 and t1 = 3, `add ac, t0, t1 ; amv t0` leaves
 t0 = 7 and ac = 10. Replacing t0 with ac as the move destination would fault.
 
 `addpc rd` writes the address of the addpc instruction plus ac to rd, wrapping at 32 bits.
+
+
+
+### Provisional paired transfers (v6)
+
+All four encode as one minor parcel: opcode5, first register5, second
+register5, tag1. Source values are captured before any destination is written.
+
+| Syntax | Operation |
+|---|---|
+| `mv01 rS, rF` | Set a0 and a1 from rS and rF |
+| `mv01r rD, rE` | Set rD and rE from a0 and a1 |
+| `icx rS, rF` | Set ix and cx from rS and rF |
+| `icy rS, rF` | Set iy and cy from rS and rF |
+
+`icx z0, a1` clears ix and copies a1 to cx. Reverse argument moves require
+distinct nonzero destinations; z0 may be used to discard either value.

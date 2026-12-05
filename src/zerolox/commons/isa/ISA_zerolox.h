@@ -82,6 +82,11 @@ typedef enum ZLX_ISA_minor_operation
 	ZLX_ISA_minor_operation_wmvw = 24,
 	ZLX_ISA_minor_operation_blink10 = 25,
 	ZLX_ISA_minor_operation_bcall10 = 26,
+	/* Provisional paired register transfers (parallel reads and writes). */
+	ZLX_ISA_minor_operation_mv01 = 27,
+	ZLX_ISA_minor_operation_mv01r = 28,
+	ZLX_ISA_minor_operation_icx = 29,
+	ZLX_ISA_minor_operation_icy = 30,
 	ZLX_ISA_minor_operation_count, /* Exclusive slot bound, including holes. */
 }ZLX_ISA_minor_operation_t;
 
@@ -450,4 +455,5 @@ extern char *ZLX_ISA_opcodes[];
 
 
 #endif
+
 

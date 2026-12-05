@@ -749,9 +749,57 @@ OPERATION(minor_bcall10)
     return output;
 }
 
+/* Paired moves read both operands before either destination is committed.
+ * The common writeback rejects repeated nonzero destinations. */
+static void stage_pair_move(ZLX_EMU__CPU_t *cpu, ZLX_EMU__CPU_output_t *output,
+                            uint8_t d0, uint8_t d1, uint8_t s0, uint8_t s1)
+{
+    uint32_t v0 = ZLX_EMU_get_register__CPU(cpu, s0);
+    uint32_t v1 = ZLX_EMU_get_register__CPU(cpu, s1);
+    output->use_destination = true;
+    output->use_destination_1 = true;
+    output->use_destination_2 = true;
+    output->destination_1 = d0;
+    output->destination_1_data = v0;
+    output->destination_2 = d1;
+    output->destination_2_data = v1;
+}
+
+OPERATION(minor_mv01)
+{
+    OPERATION_SETUP;
+    stage_pair_move(cpu, &output, ZLX_ISA_register_identifier_argument_0, ZLX_ISA_register_identifier_argument_1, paramaters.source_1, paramaters.source_2);
+    return output;
+}
+
+OPERATION(minor_mv01r)
+{
+    OPERATION_SETUP;
+    stage_pair_move(cpu, &output, paramaters.source_1, paramaters.source_2, ZLX_ISA_register_identifier_argument_0, ZLX_ISA_register_identifier_argument_1);
+    return output;
+}
+
+OPERATION(minor_icx)
+{
+    OPERATION_SETUP;
+    stage_pair_move(cpu, &output, ZLX_ISA_register_identifier_iterator_x, ZLX_ISA_register_identifier_counter_x, paramaters.source_1, paramaters.source_2);
+    return output;
+}
+
+OPERATION(minor_icy)
+{
+    OPERATION_SETUP;
+    stage_pair_move(cpu, &output, ZLX_ISA_register_identifier_iterator_y, ZLX_ISA_register_identifier_counter_y, paramaters.source_1, paramaters.source_2);
+    return output;
+}
+
 static const ZLX_EMU__CPU_operation_t minor_operations[ZLX_ISA_minor_operation_count] =
 {
 	[ZLX_ISA_minor_operation_blink10] = minor_blink10,
+	[ZLX_ISA_minor_operation_mv01] = minor_mv01,
+	[ZLX_ISA_minor_operation_mv01r] = minor_mv01r,
+	[ZLX_ISA_minor_operation_icx] = minor_icx,
+	[ZLX_ISA_minor_operation_icy] = minor_icy,
 	[ZLX_ISA_minor_operation_bcall10] = minor_bcall10,
 	[ZLX_ISA_minor_operation_bieqc_update] = minor_bieqc_update,
 	[ZLX_ISA_minor_operation_bineqc_update] = minor_bineqc_update,
@@ -2035,5 +2083,6 @@ void ZLX_EMU_set_regiser__CPU(ZLX_EMU__CPU_t *cpu, uint8_t id, uint32_t value)
 	}
 	
 }
+
 
 
