@@ -72,3 +72,6 @@ register5, tag1. Source values are captured before any destination is written.
 
 `icx z0, a1` clears ix and copies a1 to cx. Reverse argument moves require
 distinct nonzero destinations; z0 may be used to discard either value.
+
+| `push14`, `pop14` | destination, mask[, width] (8/16/32; default 32). Mask bits s0–s9, ix,cx,iy,cy. |
+| `ldts`, `m.ldts` | t0–t3, signed byte offset from sp; native-width load |

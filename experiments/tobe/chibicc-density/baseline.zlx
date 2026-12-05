@@ -1,0 +1,1675 @@
+Lerror:
+push32 a7
+push32 a6
+push32 a5
+push32 a4
+push32 a3
+push32 a2
+push32 a1
+dec sp, 4
+push32 s0
+dec sp, 8
+mv t0, a0
+get16 s0, &Lstderr
+ld.32 a0, [s0, 0]
+addi ac, sp, 20
+st.32 ac, [sp, 4]
+addi a2, sp, 20
+mv a1, t0
+bcall10 #relay_13
+
+ld.32 a0, [s0, 0]
+get16 a1, &L_L_str
+bcall10 #relay_3
+
+get a0, 1
+bcall10 #relay_7
+
+L_Lfunc_end0:
+Lerror_at:
+push32 a7
+push32 a6
+push32 a5
+push32 a4
+push32 a3
+push32 a2
+dec sp, 8
+addi a2, sp, 8
+st.32 a2, [sp, 4]
+bcall10 #Lverror_at
+L_Lfunc_end1:
+Lverror_at:
+push32 s0
+push32 s1
+push32 s2
+push32 s3
+dec sp, 12
+get16 ac, &Lcurrent_input
+ld.32 a3, [ac, 0]
+get16 s3, &Lstderr
+ld.32 a4, [s3, 0]
+mv s0, a2
+mv s1, a1
+sub s2, a0, a3
+get16 a1, &L_L_str_14
+mv a0, a4
+mv a2, a3
+bcall10 #relay_3
+
+ld.32 a0, [s3, 0]
+get16 a1, &L_L_str_15
+get16 a3, &L_L_str_16
+mv a2, s2
+bcall10 #relay_3
+
+ld.32 a0, [s3, 0]
+get16 a1, &L_L_str_17
+bcall10 #relay_3
+
+ld.32 a0, [s3, 0]
+mv a1, s1
+mv a2, s0
+bcall10 #relay_13
+
+ld.32 a0, [s3, 0]
+get16 a1, &L_L_str
+bcall10 #relay_3
+
+get a0, 1
+bcall10 #relay_7
+
+L_Lfunc_end2:
+Lerror_tok:
+push32 a7
+push32 a6
+push32 a5
+push32 a4
+push32 a3
+push32 a2
+dec sp, 8
+ld.32 a0, [a0, 12]
+addi a2, sp, 8
+st.32 a2, [sp, 4]
+bcall10 #Lverror_at
+L_Lfunc_end3:
+Lequal:
+dec sp, 8
+mv ac, a0
+ald.32 a0, [ac, 12]
+ald.32 a2, [ac, 16]
+add ac, a1, a2
+push32 ac
+bcall21 #Lmemcmp
+pop32 t0
+inc sp, 8
+bneq ac, z0, #Lequal_truth
+ld.8 ac, [t0, 0]
+Lequal_truth:
+ceq ac, ac, z0
+jret ac
+L_Lfunc_end4:
+Lskip:
+push32 s0
+push32 s1
+dec sp, 4
+mv s0, a1
+mv s1, a0
+bcall10 #Lequal
+
+beq ac, z0, #L_LBB5_2
+ld.32 ac, [s1, 4]
+inc sp, 4
+pop32 s1
+pop32 s0
+
+jret ac
+L_LBB5_2:
+get16 a1, &L_L_str_1
+mv a0, s1
+mv a2, s0
+bcall10 #Lerror_tok
+L_Lfunc_end5:
+Ltokenize:
+push32 s0
+push32 s1
+push32 cx
+push32 s3
+push32 s4
+push32 s5
+push32 s6
+push32 s7
+push32 s8
+push32 s9
+push32 ix
+push32 iy
+dec sp, 12
+mv s4, a0
+get16 ac, &Lcurrent_input
+st.32 s4, [ac, 0]
+mv iy, sp
+get s7, 95
+get s8, 10
+get s9, 26
+get ix, 25
+get16 s0, &L_L_str_18
+get16 s1, &L_L_str_19
+get16 cx, &L_L_str_20
+get16 s3, &L_L_str_21
+L_LBB6_1:
+ld.8 ac, [s4, 0]
+mv a0, ac
+beq ac, z0, #L_LBB6_19
+bcall21 #Lisspace
+
+beq ac, z0, #L_LBB6_4
+inc s4, 1
+b #L_LBB6_1
+L_LBB6_4:
+ld.8 a0, [s4, 0]
+bcall21 #Lisdigit
+
+beq ac, z0, #L_LBB6_6
+get a0, 3
+mv a1, s4
+mv a2, s4
+bcall10 #Lnew_token
+
+mv s5, s4
+mv s6, ac
+st.32 ac, [iy, 4]
+addi a1, sp, 8
+get a2, 10
+mv a0, s5
+bcall21 #Lstrtoul
+
+ld.32 s4, [sp, 8]
+st.32 ac, [s6, 8]
+sub ac, s4, s5
+st.32 ac, [s6, 16]
+mv iy, s6
+b #L_LBB6_1
+L_LBB6_6:
+ld.8 a0, [s4, 0]
+beq a0, s7, #L_LBB6_14
+andi a0, a0, 223
+addi a0, a0, -65
+bgeu ix, a0, #L_LBB6_14
+mv a0, s4
+mv a1, s0
+bcall10 #relay_5
+
+
+get s5, 2
+bneq ac, z0, #L_LBB6_13
+mv a0, s4
+mv a1, s1
+bcall10 #relay_5
+
+
+bneq ac, z0, #L_LBB6_13
+mv a0, s4
+mv a1, cx
+bcall10 #relay_5
+
+
+bneq ac, z0, #L_LBB6_13
+mv a0, s4
+mv a1, s3
+bcall10 #relay_5
+
+
+bneq ac, z0, #L_LBB6_13
+ld.8 a0, [s4, 0]
+bcall21 #Lispunct
+
+get s5, 1
+beq ac, z0, #L_LBB6_27
+L_LBB6_13:
+add a2, s4, s5
+mv a1, s4
+get a0, 1
+bcall10 #Lnew_token
+ld.32 t0, [ac, 16]
+st.32 ac, [iy, 4]
+add s4, t0, s4
+mv iy, ac
+b #L_LBB6_1
+L_LBB6_14:
+addi a2, s4, 1
+L_LBB6_15:
+ld+a.8 [a2{1}]
+addi t0, ac, -48
+bltu t0, s8, #L_LBB6_15
+beq ac, s7, #L_LBB6_15
+andi a0, ac, 223
+addi a0, a0, -65
+bltu a0, s9, #L_LBB6_15
+dec a2, 1
+get a0, 0
+mv a1, s4
+mv s4, a2
+bcall10 #Lnew_token
+
+st.32 ac, [iy, 4]
+mv iy, ac
+b #L_LBB6_1
+L_LBB6_19:
+get a0, 4
+get cx, 4
+mv a1, s4
+mv a2, s4
+bcall10 #Lnew_token
+
+st.32 ac, [iy, 4]
+ld.32 s0, [sp, 4]
+get16 s3, &Lis_keyword_kw
+get s4, 2
+mv s1, s0
+L_LBB6_20:
+ld.32 ac, [s1, 0]
+beq ac, cx, #L_LBB6_26
+mv ix, z0
+mv iy, s3
+L_LBB6_22:
+ld+a.32 [iy{1}]
+mv a1, ac
+mv a0, s1
+bcall10 #Lequal
+bneq ac, z0, #Lkeyword_match
+bineqc+ x+, #L_LBB6_22
+b #L_LBB6_25
+Lkeyword_match:
+st.32 s4, [s1, 0]
+L_LBB6_25:
+ld.32 s1, [s1, 4]
+b #L_LBB6_20
+L_LBB6_26:
+mv ac, s0
+inc sp, 12
+pop32 iy
+pop32 ix
+pop32 s9
+pop32 s8
+pop32 s7
+pop32 s6
+pop32 s5
+pop32 s4
+pop32 s3
+pop32 cx
+pop32 s1
+pop32 s0
+
+jret ac
+L_LBB6_27:
+mv a0, s4
+get16 a1, &L_L_str_2
+bcall10 #Lerror_at
+L_Lfunc_end6:
+Lnew_token:
+sub a2, a2, a1
+push32 a2
+push32 a1
+push32 a0
+get a0, 1
+get a1, 20
+bcall10 #relay_6
+pop32 t0
+ast.32 t0, [ac, 0]
+pop32 t0
+ast.32 t0, [ac, 12]
+pop32 t0
+ast.32 t0, [ac, 16]
+jret ac
+L_Lfunc_end7:
+Lparse:
+push32 s0
+push32 s1
+dec sp, 4
+get16 a1, &L_L_str_3
+bcall10 #Lskip
+
+mv s0, ac
+get a0, 1
+get a1, 12
+bcall10 #relay_6
+
+
+mv s1, ac
+mv a0, sp
+mv a1, s0
+bcall10 #Lcompound_stmt
+
+st.32 ac, [s1, 0]
+get16 t0, &Llocals
+lda.32 [t0, 0]
+sta.32 [s1, 4]
+mv ac, s1
+inc sp, 4
+pop32 s1
+pop32 s0
+
+jret ac
+relay_3:
+b21 #Lfprintf
+L_Lfunc_end8:
+Lcompound_stmt:
+push32 s0
+push32 s1
+push32 s2
+push32 s3
+addi sp, sp, -60
+mv s2, a1
+mv s0, a0
+st.32 a1, [sp, 56]
+addi a0, sp, 8
+get a2, 48
+addi s3, sp, 8
+get a1, 0
+bcall10 #relay_12
+
+get16 s1, &L_L_str_27
+L_LBB9_1:
+mv a0, s2
+mv a1, s1
+bcall10 #Lequal
+
+bneq ac, z0, #L_LBB9_3
+ld.32 a1, [sp, 56]
+addi a0, sp, 56
+bcall10 #Lstmt
+
+ld.32 s2, [sp, 56]
+st.32 ac, [s3, 4]
+mv s3, ac
+b #L_LBB9_1
+L_LBB9_3:
+get a0, 13
+bcall10 #Lnew_node
+ld.32 a1, [sp, 56]
+ld.32 a0, [sp, 12]
+ld.32 a1, [a1, 4]
+st.32 a0, [ac, 36]
+st.32 a1, [s0, 0]
+addi sp, sp, 60
+pop32 s3
+pop32 s2
+pop32 s1
+pop32 s0
+jret ac
+relay_13:
+b21 #Lvfprintf
+relay_12:
+b21 #Lmemset
+relay_7:
+b21 #Lexit
+L_Lfunc_end9:
+Lcodegen:
+push32 s0
+dec sp, 8
+mv s0, a0
+addi a1, a0, 4
+get a0, 4294967281
+L_LBB10_1:
+ld.32 ac, [a1, 0]
+mv a1, ac
+beq ac, z0, #L_LBB10_3
+addi a2, a0, 7
+st.32 a2, [a1, 8]
+dec a0, 8
+b #L_LBB10_1
+L_LBB10_3:
+sub a0, z0, a0
+get32 a1, 2147483648
+dec a1, 16
+and ac, a0, a1
+st.32 ac, [s0, 8]
+get16 a0, &L_L_str_4
+bcall10 #relay_1
+
+get16 a0, &L_L_str_5
+bcall10 #relay_1
+
+get16 a0, &L_L_str_6
+bcall10 #relay_1
+
+get16 a0, &L_L_str_7
+bcall10 #relay_1
+
+ld.32 a1, [s0, 8]
+get16 a0, &L_L_str_8
+bcall10 #relay_1
+
+ld.32 a0, [s0, 0]
+bcall10 #Lgen_stmt
+get16 ac, &Ldepth
+ld.32 t0, [ac, 0]
+bneq t0, z0, #L_LBB10_5
+get16 a0, &L_L_str_9
+bcall10 #relay_1
+
+get16 a0, &L_L_str_10
+bcall10 #relay_1
+
+get16 a0, &L_L_str_11
+bcall10 #relay_1
+
+get16 a0, &L_L_str_12
+inc sp, 8
+pop32 s0
+b21 #Lprintf
+L_LBB10_5:
+get a0, 99
+bcall10 #relay_7
+
+L_Lfunc_end10:
+Lgen_stmt:
+push32 s0
+push32 s1
+dec sp, 4
+mv s0, a0
+ld.32 ac, [a0, 0]
+get t0, 10
+beq ac, t0, #L_LBB11_8
+get a1, 14
+beq ac, a1, #L_LBB11_7
+get t0, 12
+beq ac, t0, #L_LBB11_9
+get t0, 13
+beq ac, t0, #L_LBB11_17
+get a1, 11
+bneq ac, a1, #L_LBB11_21
+get16 ac, &Lcount_i
+ld.32 s1, [ac, 0]
+ld.32 a0, [s0, 16]
+addi t0, s1, 1
+st.32 t0, [ac, 0]
+mv a1, ac
+bcall10 #relay_4
+
+get16 a0, &L_L_str_39
+bcall10 #relay_1
+
+get16 a0, &L_L_str_40
+mv a1, s1
+bcall10 #relay_1
+
+ld.32 a0, [s0, 20]
+bcall10 #Lgen_stmt
+get16 a0, &L_L_str_41
+mv a1, s1
+bcall10 #relay_1
+
+get16 a0, &L_L_str_42
+mv a1, s1
+bcall10 #relay_1
+
+ld.32 a0, [s0, 24]
+beq a0, z0, #L_LBB11_16
+bcall10 #Lgen_stmt
+b #L_LBB11_16
+L_LBB11_7:
+ld.32 a0, [s0, 8]
+inc sp, 4
+pop32 s1
+pop32 s0
+b21 #Lgen_expr
+L_LBB11_8:
+ld.32 a0, [s0, 8]
+bcall10 #relay_4
+
+get16 a0, &L_L_str_47
+inc sp, 4
+pop32 s1
+pop32 s0
+b21 #Lprintf
+L_LBB11_9:
+get16 ac, &Lcount_i
+ld.32 s1, [ac, 0]
+ld.32 a0, [s0, 28]
+addi a2, s1, 1
+st.32 a2, [ac, 0]
+mv a1, ac
+beq a0, z0, #L_LBB11_11
+bcall10 #Lgen_stmt
+L_LBB11_11:
+get16 a0, &L_L_str_44
+mv a1, s1
+bcall10 #relay_1
+
+ld.32 ac, [s0, 16]
+mv a0, ac
+beq ac, z0, #L_LBB11_13
+bcall10 #relay_4
+
+get16 a0, &L_L_str_39
+bcall10 #relay_1
+
+get16 a0, &L_L_str_45
+mv a1, s1
+bcall10 #relay_1
+
+L_LBB11_13:
+ld.32 a0, [s0, 20]
+bcall10 #Lgen_stmt
+ld.32 a0, [s0, 32]
+beq a0, z0, #L_LBB11_15
+bcall10 #relay_4
+
+L_LBB11_15:
+get16 a0, &L_L_str_46
+mv a1, s1
+bcall10 #relay_1
+
+L_LBB11_16:
+get16 a0, &L_L_str_43
+mv a1, s1
+inc sp, 4
+pop32 s1
+pop32 s0
+b21 #Lprintf
+L_LBB11_17:
+addi s0, s0, 36
+L_LBB11_18:
+ld.32 s0, [s0, 0]
+beq s0, z0, #L_LBB11_20
+mv a0, s0
+bcall10 #Lgen_stmt
+inc s0, 4
+b #L_LBB11_18
+L_LBB11_20:
+inc sp, 4
+pop32 s1
+pop32 s0
+jret ac
+relay_5:
+b #Lstartswith
+L_LBB11_21:
+get16 a0, &L_L_str_48
+bcall10 #relay_11
+
+L_Lfunc_end11:
+Lmain:
+dec sp, 12
+get a2, 2
+bneq a0, a2, #L_LBB12_2
+ld.32 a0, [a1, 4]
+bcall21 #Ltokenize
+mv a0, ac
+bcall10 #Lparse
+mv a0, ac
+bcall10 #Lcodegen
+get ac, 0
+inc sp, 12
+
+jret ac
+L_LBB12_2:
+ld.32 a1, [a1, 0]
+get16 a0, &L_L_str_13
+bcall10 #relay_11
+
+L_Lfunc_end12:
+Lstartswith:
+push32 s0
+push32 s1
+dec sp, 4
+mv s0, a1
+mv s1, a0
+mv a0, a1
+bcall10 #relay_10
+
+
+mv a2, ac
+mv a0, s1
+mv a1, s0
+bcall10 #relay_9
+
+ceq ac, ac, z0
+inc sp, 4
+pop32 s1
+pop32 s0
+jret ac
+L_Lfunc_end13:
+Lstmt:
+push32 s0
+push32 s1
+push32 s2
+dec sp, 16
+mv s1, a1
+mv s0, a0
+st.32 a1, [sp, 12]
+get16 a1, &L_L_str_22
+mv a0, s1
+bcall10 #relay_0
+
+
+beq ac, z0, #L_LBB14_2
+ld.32 a1, [s1, 4]
+addi a0, sp, 12
+bcall10 #Lassign
+
+mv s2, ac
+get a0, 10
+bcall10 #Lnew_node
+
+ld.32 t0, [sp, 12]
+mv s1, ac
+st.32 s2, [ac, 8]
+get16 a1, &L_L_str_28
+mv a0, t0
+bcall10 #relay_2
+mv a0, ac
+
+b #L_LBB14_6
+L_LBB14_2:
+get16 a1, &L_L_str_23
+mv a0, s1
+bcall10 #relay_0
+
+
+beq ac, z0, #L_LBB14_8
+get a0, 11
+bcall10 #Lnew_node
+
+ld.32 t0, [s1, 4]
+mv s1, ac
+get16 a1, &L_L_str_29
+mv a0, t0
+bcall10 #relay_2
+
+
+mv a1, ac
+st.32 ac, [sp, 12]
+addi a0, sp, 12
+bcall10 #Lassign
+
+ld.32 t0, [sp, 12]
+st.32 ac, [s1, 16]
+get16 a1, &L_L_str_30
+mv a0, t0
+bcall10 #relay_2
+
+
+mv a1, ac
+st.32 ac, [sp, 12]
+addi a0, sp, 12
+bcall10 #Lstmt
+
+ld.32 t0, [sp, 12]
+st.32 ac, [s1, 20]
+get16 a1, &L_L_str_24
+mv a0, t0
+bcall10 #relay_0
+
+
+beq ac, z0, #L_LBB14_5
+ld.32 ac, [sp, 12]
+ld.32 a1, [ac, 4]
+addi a0, sp, 12
+bcall10 #Lstmt
+
+st.32 ac, [s1, 24]
+L_LBB14_5:
+ld.32 a0, [sp, 12]
+L_LBB14_6:
+st.32 a0, [s0, 0]
+L_LBB14_7:
+mv ac, s1
+inc sp, 16
+pop32 s2
+pop32 s1
+pop32 s0
+
+jret ac
+relay_6:
+b21 #Lcalloc
+relay_1:
+b21 #Lprintf
+L_LBB14_8:
+get16 a1, &L_L_str_25
+mv a0, s1
+bcall10 #relay_0
+
+
+beq ac, z0, #L_LBB14_14
+get a0, 12
+bcall10 #Lnew_node
+
+ld.32 t0, [s1, 4]
+mv s1, ac
+get16 a1, &L_L_str_29
+mv a0, t0
+bcall10 #relay_2
+
+
+mv a1, ac
+st.32 ac, [sp, 12]
+addi a0, sp, 12
+bcall10 #Lexpr_stmt
+
+ld.32 s2, [sp, 12]
+st.32 ac, [s1, 28]
+get16 a1, &L_L_str_28
+mv a0, s2
+bcall10 #relay_0
+
+
+bneq ac, z0, #L_LBB14_11
+addi a0, sp, 12
+mv a1, s2
+bcall10 #Lassign
+
+ld.32 s2, [sp, 12]
+st.32 ac, [s1, 16]
+L_LBB14_11:
+get16 a1, &L_L_str_28
+mv a0, s2
+bcall10 #relay_2
+mv a0, ac
+
+mv s2, a0
+st.32 a0, [sp, 12]
+get16 a1, &L_L_str_30
+bcall10 #relay_0
+
+
+bneq ac, z0, #L_LBB14_13
+addi a0, sp, 12
+mv a1, s2
+bcall10 #Lassign
+
+ld.32 s2, [sp, 12]
+st.32 ac, [s1, 32]
+L_LBB14_13:
+get16 a1, &L_L_str_30
+mv a0, s2
+b #L_LBB14_16
+L_LBB14_14:
+get16 a1, &L_L_str_26
+mv a0, s1
+bcall10 #relay_0
+
+
+beq ac, z0, #L_LBB14_17
+get a0, 12
+bcall10 #Lnew_node
+
+ld.32 t0, [s1, 4]
+mv s1, ac
+get16 a1, &L_L_str_29
+mv a0, t0
+bcall10 #relay_2
+
+
+mv a1, ac
+st.32 ac, [sp, 12]
+addi a0, sp, 12
+bcall10 #Lassign
+
+ld.32 t0, [sp, 12]
+st.32 ac, [s1, 16]
+get16 a1, &L_L_str_30
+mv a0, t0
+L_LBB14_16:
+bcall10 #relay_2
+
+
+mv a1, ac
+mv a0, s0
+bcall10 #Lstmt
+
+st.32 ac, [s1, 20]
+b #L_LBB14_7
+L_LBB14_17:
+get16 a1, &L_L_str_3
+mv a0, s1
+bcall10 #relay_0
+
+
+beq ac, z0, #L_LBB14_19
+ld.32 a1, [s1, 4]
+mv a0, s0
+inc sp, 16
+pop32 s2
+pop32 s1
+pop32 s0
+b21 #Lcompound_stmt
+L_LBB14_19:
+mv a0, s0
+mv a1, s1
+inc sp, 16
+pop32 s2
+pop32 s1
+pop32 s0
+b #Lexpr_stmt
+L_Lfunc_end14:
+Lnew_node:
+push32 s0
+dec sp, 8
+mv s0, a0
+get a0, 1
+get a1, 48
+bcall10 #relay_6
+
+st.32 s0, [ac, 0]
+inc sp, 8
+pop32 s0
+jret ac
+L_Lfunc_end15:
+Lexpr_stmt:
+push32 s0
+push32 s1
+push32 s2
+dec sp, 16
+mv s1, a1
+mv s0, a0
+st.32 a1, [sp, 12]
+get16 a1, &L_L_str_28
+mv a0, s1
+bcall10 #relay_0
+
+
+beq ac, z0, #L_LBB16_2
+ld.32 ac, [s1, 4]
+get a0, 13
+st.32 ac, [s0, 0]
+inc sp, 16
+pop32 s2
+pop32 s1
+pop32 s0
+b #Lnew_node
+L_LBB16_2:
+addi a0, sp, 12
+mv a1, s1
+bcall10 #Lassign
+
+mv s1, ac
+get a0, 14
+bcall10 #Lnew_node
+
+ld.32 t0, [sp, 12]
+mv s2, ac
+st.32 s1, [ac, 8]
+get16 a1, &L_L_str_28
+mv a0, t0
+bcall10 #relay_2
+
+
+st.32 ac, [s0, 0]
+mv ac, s2
+inc sp, 16
+pop32 s2
+pop32 s1
+pop32 s0
+
+jret ac
+relay_4:
+b #Lgen_expr
+L_Lfunc_end16:
+Lassign:
+push32 s0
+push32 s1
+push32 s2
+push32 s3
+push32 s4
+push32 s5
+dec sp, 20
+mv s0, a0
+st.32 a1, [sp, 16]
+addi a0, sp, 16
+bcall10 #Lrelational
+
+mv s1, ac
+get16 s3, &L_L_str_18
+get16 s4, &L_L_str_19
+L_LBB17_1:
+ld.32 s2, [sp, 16]
+mv a0, s2
+mv a1, s3
+bcall10 #relay_0
+
+
+get s5, 5
+bneq ac, z0, #L_LBB17_3
+mv a0, s2
+mv a1, s4
+bcall10 #relay_0
+
+
+get s5, 6
+beq ac, z0, #L_LBB17_4
+L_LBB17_3:
+ld.32 a1, [s2, 4]
+addi a0, sp, 16
+bcall10 #Lrelational
+
+mv s2, ac
+mv a0, s5
+bcall10 #Lnew_node
+st.32 s1, [ac, 8]
+st.32 s2, [ac, 12]
+mv s1, ac
+b #L_LBB17_1
+L_LBB17_4:
+st.32 s2, [sp, 12]
+get16 a1, &L_L_str_31
+mv a0, s2
+bcall10 #relay_0
+
+
+beq ac, z0, #L_LBB17_6
+ld.32 a1, [s2, 4]
+addi a0, sp, 12
+bcall10 #Lassign
+
+mv s3, ac
+get a0, 9
+bcall10 #Lnew_node
+
+ld.32 s2, [sp, 12]
+st.32 s1, [ac, 8]
+st.32 s3, [ac, 12]
+mv s1, ac
+L_LBB17_6:
+st.32 s2, [s0, 0]
+mv ac, s1
+inc sp, 20
+pop32 s5
+pop32 s4
+pop32 s3
+pop32 s2
+pop32 s1
+pop32 s0
+
+jret ac
+relay_11:
+b21 #Lerror
+relay_10:
+b21 #Lstrlen
+relay_9:
+b21 #Lstrncmp
+relay_0:
+b21 #Lequal
+L_Lfunc_end17:
+Lrelational:
+push32 s0
+push32 s1
+push32 s2
+push32 s3
+push32 s4
+push32 s5
+push32 s6
+dec sp, 16
+mv s0, a0
+st.32 a1, [sp, 12]
+addi a0, sp, 12
+bcall10 #Ladd
+
+mv s2, ac
+get16 s1, &L_L_str_32
+get16 s3, &L_L_str_20
+get16 s4, &L_L_str_33
+get16 s5, &L_L_str_21
+L_LBB18_1:
+ld.32 s6, [sp, 12]
+mv a0, s6
+mv a1, s1
+bcall10 #relay_0
+
+
+beq ac, z0, #L_LBB18_3
+ld.32 a1, [s6, 4]
+addi a0, sp, 12
+bcall10 #Ladd
+
+mv a1, ac
+mv s6, s2
+get a0, 7
+b #L_LBB18_5
+L_LBB18_3:
+mv a0, s6
+mv a1, s3
+bcall10 #relay_0
+
+
+beq ac, z0, #L_LBB18_7
+ld.32 a1, [s6, 4]
+addi a0, sp, 12
+bcall10 #Ladd
+
+mv a1, ac
+mv s6, s2
+get a0, 8
+L_LBB18_5:
+mv s2, a1
+L_LBB18_6:
+bcall10 #Lnew_node
+st.32 s6, [ac, 8]
+st.32 s2, [ac, 12]
+mv s2, ac
+b #L_LBB18_1
+L_LBB18_7:
+mv a0, s6
+mv a1, s4
+bcall10 #relay_0
+
+
+beq ac, z0, #L_LBB18_9
+ld.32 a1, [s6, 4]
+addi a0, sp, 12
+bcall10 #Ladd
+
+mv s6, ac
+get a0, 7
+b #L_LBB18_6
+L_LBB18_9:
+mv a0, s6
+mv a1, s5
+bcall10 #relay_0
+
+
+beq ac, z0, #L_LBB18_11
+ld.32 a1, [s6, 4]
+addi a0, sp, 12
+bcall10 #Ladd
+
+mv s6, ac
+get a0, 8
+b #L_LBB18_6
+L_LBB18_11:
+st.32 s6, [s0, 0]
+mv ac, s2
+inc sp, 16
+pop32 s6
+pop32 s5
+pop32 s4
+pop32 s3
+pop32 s2
+pop32 s1
+pop32 s0
+
+jret ac
+relay_2:
+b21 #Lskip
+L_Lfunc_end18:
+Ladd:
+push32 s0
+push32 s1
+push32 s2
+push32 s3
+push32 s4
+push32 s5
+dec sp, 4
+mv s0, a0
+st.32 a1, [sp, 0]
+mv a0, sp
+bcall10 #Lmul
+
+mv s1, ac
+get16 s2, &L_L_str_34
+get16 s3, &L_L_str_35
+L_LBB19_1:
+ld.32 s4, [sp, 0]
+mv a0, s4
+mv a1, s2
+bcall10 #relay_0
+
+
+beq ac, z0, #L_LBB19_3
+get s5, 0
+b #L_LBB19_4
+L_LBB19_3:
+mv a0, s4
+mv a1, s3
+bcall10 #relay_0
+
+
+get s5, 1
+beq ac, z0, #L_LBB19_5
+L_LBB19_4:
+ld.32 a1, [s4, 4]
+mv a0, sp
+bcall10 #Lmul
+
+mv s4, ac
+mv a0, s5
+bcall10 #Lnew_node
+st.32 s1, [ac, 8]
+st.32 s4, [ac, 12]
+mv s1, ac
+b #L_LBB19_1
+L_LBB19_5:
+st.32 s4, [s0, 0]
+mv ac, s1
+inc sp, 4
+pop32 s5
+pop32 s4
+pop32 s3
+pop32 s2
+pop32 s1
+pop32 s0
+
+jret ac
+L_Lfunc_end19:
+Lmul:
+push32 s0
+push32 s1
+push32 s2
+push32 s3
+push32 s4
+push32 s5
+dec sp, 4
+mv s0, a0
+st.32 a1, [sp, 0]
+mv a0, sp
+bcall10 #Lunary
+
+mv s1, ac
+get16 s2, &L_L_str_36
+get16 s3, &L_L_str_37
+L_LBB20_1:
+ld.32 s4, [sp, 0]
+mv a0, s4
+mv a1, s2
+bcall10 #relay_0
+
+
+get s5, 2
+bneq ac, z0, #L_LBB20_3
+mv a0, s4
+mv a1, s3
+bcall10 #relay_0
+
+
+ld.32 s4, [sp, 0]
+get s5, 3
+beq ac, z0, #L_LBB20_4
+L_LBB20_3:
+ld.32 a1, [s4, 4]
+mv a0, sp
+bcall10 #Lunary
+
+mv s4, ac
+mv a0, s5
+bcall10 #Lnew_node
+st.32 s1, [ac, 8]
+st.32 s4, [ac, 12]
+mv s1, ac
+b #L_LBB20_1
+L_LBB20_4:
+st.32 s4, [s0, 0]
+mv ac, s1
+inc sp, 4
+pop32 s5
+pop32 s4
+pop32 s3
+pop32 s2
+pop32 s1
+pop32 s0
+
+jret ac
+L_Lfunc_end20:
+Lunary:
+push32 s0
+push32 s1
+push32 s2
+push32 s3
+dec sp, 12
+mv s1, a1
+mv s0, a0
+get16 s2, &L_L_str_34
+L_LBB21_1:
+mv a0, s1
+mv a1, s2
+bcall10 #relay_0
+
+
+beq ac, z0, #L_LBB21_3
+ld.32 s1, [s1, 4]
+b #L_LBB21_1
+L_LBB21_3:
+get16 a1, &L_L_str_35
+mv a0, s1
+bcall10 #relay_0
+
+
+beq ac, z0, #L_LBB21_5
+ld.32 a1, [s1, 4]
+mv a0, s0
+bcall10 #Lunary
+
+mv s0, ac
+get a0, 4
+bcall10 #Lnew_node
+
+mv s1, ac
+st.32 s0, [ac, 8]
+b #L_LBB21_16
+L_LBB21_5:
+st.32 s1, [sp, 8]
+get16 a1, &L_L_str_29
+mv a0, s1
+bcall10 #relay_0
+
+
+beq ac, z0, #L_LBB21_7
+ld.32 a1, [s1, 4]
+addi a0, sp, 8
+bcall10 #Lassign
+
+ld.32 t0, [sp, 8]
+mv s1, ac
+get16 a1, &L_L_str_30
+mv a0, t0
+bcall10 #relay_2
+
+
+st.32 ac, [s0, 0]
+b #L_LBB21_16
+L_LBB21_7:
+ld.32 ac, [s1, 0]
+get t0, 3
+beq ac, t0, #L_LBB21_13
+bneq ac, z0, #L_LBB21_17
+get16 s2, &Llocals
+L_LBB21_10:
+ld.32 s2, [s2, 0]
+beq s2, z0, #L_LBB21_14
+ld.32 a0, [s2, 4]
+bcall10 #relay_10
+
+
+ld.32 t0, [s1, 16]
+bneq ac, t0, #L_LBB21_10
+mv a2, ac
+ld.32 a0, [s1, 12]
+ld.32 a1, [s2, 4]
+bcall10 #relay_9
+
+
+bneq ac, z0, #L_LBB21_10
+b #L_LBB21_15
+L_LBB21_13:
+ld.32 s2, [s1, 8]
+get a0, 16
+bcall10 #Lnew_node
+
+ld.32 t0, [s1, 4]
+mv s1, ac
+st.32 s2, [ac, 44]
+st.32 t0, [s0, 0]
+b #L_LBB21_16
+L_LBB21_14:
+mv ac, s1
+ld.32 a0, [ac, 12]
+ld.32 a1, [ac, 16]
+bcall21 #Lstrndup
+
+mv s3, ac
+get a0, 1
+get a1, 12
+bcall21 #Lcalloc
+
+get16 a1, &Llocals
+ld.32 a2, [a1, 0]
+mv s2, ac
+st.32 s3, [ac, 4]
+st.32 a2, [ac, 0]
+st.32 ac, [a1, 0]
+L_LBB21_15:
+lda.32 [s1, 4]
+sta.32 [s0, 0]
+get a0, 15
+bcall10 #Lnew_node
+
+mv s1, ac
+st.32 s2, [ac, 40]
+L_LBB21_16:
+mv ac, s1
+inc sp, 12
+pop32 s3
+pop32 s2
+pop32 s1
+pop32 s0
+
+jret ac
+L_LBB21_17:
+get16 a1, &L_L_str_38
+mv a0, s1
+bcall21 #Lerror_tok
+L_Lfunc_end21:
+Lgen_expr:
+ld.32 ac, [a0, 0]
+get t0, 16
+bneq ac, t0, #Lexpr_frame
+ld.32 a1, [a0, 44]
+get16 a0, &L_L_str_49
+b21 #Lprintf
+Lexpr_frame:
+push32 s0
+dec sp, 8
+mv s0, a0
+get t0, 4
+beq ac, t0, #L_LBB22_7
+get t0, 9
+beq ac, t0, #L_LBB22_5
+get t0, 15
+bneq ac, t0, #L_LBB22_8
+L_LBB22_6:
+mv a0, s0
+bcall10 #Lgen_addr
+get16 a0, &L_L_str_51
+b #L_LBB22_27
+L_LBB22_5:
+ld.32 a0, [s0, 8]
+bcall10 #Lgen_addr
+bcall10 #Lpush
+ld.32 a0, [s0, 12]
+bcall10 #Lgen_expr
+mv a0, ac
+bcall10 #Lpop
+get16 a0, &L_L_str_53
+b #L_LBB22_27
+L_LBB22_7:
+ld.32 a0, [s0, 8]
+bcall10 #Lgen_expr
+get16 a0, &L_L_str_50
+b #L_LBB22_27
+L_LBB22_8:
+ld.32 a0, [s0, 12]
+bcall10 #Lgen_expr
+bcall10 #Lpush
+ld.32 a0, [s0, 8]
+bcall10 #Lgen_expr
+mv a0, ac
+bcall10 #Lpop
+ld.32 ac, [s0, 0]
+addi a1, ac, -5
+get a2, 4
+bltu a1, a2, #L_LBB22_14
+get a1, 3
+beq ac, a1, #L_LBB22_20
+get a1, 1
+beq ac, a1, #L_LBB22_21
+get a1, 2
+beq ac, a1, #L_LBB22_19
+bneq ac, z0, #L_LBB22_28
+get16 a0, &L_L_str_54
+b #L_LBB22_27
+L_LBB22_14:
+get16 a0, &L_L_str_59
+bcall10 #Lprintf
+ld.32 ac, [s0, 0]
+get a1, 5
+beq ac, a1, #L_LBB22_24
+get a1, 8
+beq ac, a1, #L_LBB22_22
+get a1, 7
+beq ac, a1, #L_LBB22_23
+get a1, 6
+bneq ac, a1, #L_LBB22_26
+get16 a0, &L_L_str_61
+b #L_LBB22_25
+L_LBB22_19:
+get16 a0, &L_L_str_56
+b #L_LBB22_27
+L_LBB22_20:
+get16 a0, &L_L_str_57
+bcall10 #Lprintf
+get16 a0, &L_L_str_58
+b #L_LBB22_27
+L_LBB22_21:
+get16 a0, &L_L_str_55
+b #L_LBB22_27
+L_LBB22_22:
+get16 a0, &L_L_str_63
+b #L_LBB22_25
+L_LBB22_23:
+get16 a0, &L_L_str_62
+b #L_LBB22_25
+L_LBB22_24:
+get16 a0, &L_L_str_60
+L_LBB22_25:
+bcall10 #Lprintf
+L_LBB22_26:
+get16 a0, &L_L_str_64
+L_LBB22_27:
+inc sp, 8
+pop32 s0
+b #Lprintf
+L_LBB22_28:
+get16 a0, &L_L_str_65
+bcall10 #relay_8
+
+L_Lfunc_end22:
+Lgen_addr:
+ld.32 a1, [a0, 0]
+get a2, 15
+bneq a1, a2, #L_LBB23_2
+ld.32 a0, [a0, 40]
+ld.32 a1, [a0, 8]
+get16 a0, &L_L_str_66
+b #Lprintf
+L_LBB23_2:
+get16 a0, &L_L_str_67
+bcall10 #relay_8
+
+L_Lfunc_end23:
+Lpush:
+dec sp, 12
+get16 a0, &L_L_str_68
+bcall10 #Lprintf
+get16 ac, &Ldepth
+ld.32 a1, [ac, 0]
+inc a1, 1
+st.32 a1, [ac, 0]
+inc sp, 12
+
+jret ac
+L_Lfunc_end24:
+Lpop:
+dec sp, 12
+get16 a0, &L_L_str_69
+get16 a1, &L_L_str_52
+bcall10 #Lprintf
+get16 ac, &Ldepth
+ld.32 a1, [ac, 0]
+dec a1, 1
+st.32 a1, [ac, 0]
+inc sp, 12
+
+jret ac
+relay_8:
+b21 #Lerror
+text_end:
+L_Lfunc_end25:
+L_L_str:
+!db "\n"
+L_L_str_1:
+!db "expected '%s'"
+%align 4
+Lcurrent_input:
+!db 0,0,0,0
+L_L_str_2:
+!db "invalid token"
+L_L_str_3:
+!db "{"
+%align 4
+Llocals:
+!dw 0
+L_L_str_4:
+!db "  .globl main\n"
+L_L_str_5:
+!db "main:\n"
+L_L_str_6:
+!db "  push %%rbp\n"
+L_L_str_7:
+!db "  mov %%rsp, %%rbp\n"
+L_L_str_8:
+!db "  sub $%d, %%rsp\n"
+%align 4
+Ldepth:
+!db 0,0,0,0
+L_L_str_9:
+!db ".L.return:\n"
+L_L_str_10:
+!db "  mov %%rbp, %%rsp\n"
+L_L_str_11:
+!db "  pop %%rbp\n"
+L_L_str_12:
+!db "  ret\n"
+L_L_str_13:
+!db "%s: invalid number of arguments"
+L_L_str_14:
+!db "%s\n"
+L_L_str_15:
+!db "%*s"
+L_L_str_16:
+!db 0
+L_L_str_17:
+!db "^ "
+L_L_str_18:
+!db "=="
+L_L_str_19:
+!db "!="
+L_L_str_20:
+!db "<="
+L_L_str_21:
+!db ">="
+%align 4
+Lis_keyword_kw:
+!dw &L_L_str_22
+!dw &L_L_str_23
+!dw &L_L_str_24
+!dw &L_L_str_25
+!dw &L_L_str_26
+L_L_str_22:
+!db "return"
+L_L_str_23:
+!db "if"
+L_L_str_24:
+!db "else"
+L_L_str_25:
+!db "for"
+L_L_str_26:
+!db "while"
+L_L_str_27:
+!db "}"
+L_L_str_28:
+!db ";"
+L_L_str_29:
+!db "("
+L_L_str_30:
+!db ")"
+L_L_str_31:
+!db "="
+L_L_str_32:
+!db "<"
+L_L_str_33:
+!db ">"
+L_L_str_34:
+!db "+"
+L_L_str_35:
+!db "-"
+L_L_str_36:
+!db "*"
+L_L_str_37:
+!db "/"
+L_L_str_38:
+!db "expected an expression"
+L_L_str_39:
+!db "  cmp $0, %%rax\n"
+L_L_str_40:
+!db "  je  .L.else.%d\n"
+L_L_str_41:
+!db "  jmp .L.end.%d\n"
+L_L_str_42:
+!db ".L.else.%d:\n"
+L_L_str_43:
+!db ".L.end.%d:\n"
+L_L_str_44:
+!db ".L.begin.%d:\n"
+L_L_str_45:
+!db "  je  .L.end.%d\n"
+L_L_str_46:
+!db "  jmp .L.begin.%d\n"
+L_L_str_47:
+!db "  jmp .L.return\n"
+L_L_str_48:
+!db "invalid statement"
+%align 4
+Lcount_i:
+!dw 1
+L_L_str_49:
+!db "  mov $%d, %%rax\n"
+L_L_str_50:
+!db "  neg %%rax\n"
+L_L_str_51:
+!db "  mov (%%rax), %%rax\n"
+L_L_str_52:
+!db "%rdi"
+L_L_str_53:
+!db "  mov %%rax, (%%rdi)\n"
+L_L_str_54:
+!db "  add %%rdi, %%rax\n"
+L_L_str_55:
+!db "  sub %%rdi, %%rax\n"
+L_L_str_56:
+!db "  imul %%rdi, %%rax\n"
+L_L_str_57:
+!db "  cqo\n"
+L_L_str_58:
+!db "  idiv %%rdi\n"
+L_L_str_59:
+!db "  cmp %%rdi, %%rax\n"
+L_L_str_60:
+!db "  sete %%al\n"
+L_L_str_61:
+!db "  setne %%al\n"
+L_L_str_62:
+!db "  setl %%al\n"
+L_L_str_63:
+!db "  setle %%al\n"
+L_L_str_64:
+!db "  movzb %%al, %%rax\n"
+L_L_str_65:
+!db "invalid expression"
+L_L_str_66:
+!db "  lea %d(%%rbp), %%rax\n"
+L_L_str_67:
+!db "not an lvalue"
+L_L_str_68:
+!db "  push %%rax\n"
+L_L_str_69:
+!db "  pop %s\n"
+%align 4
+Lstderr:
+!dw 0
+%align 2
+Lprintf:
+jret ac
+Lfprintf:
+jret ac
+Lvfprintf:
+jret ac
+Lexit:
+jret ac
+Lstrlen:
+jret ac
+Lmemcmp:
+jret ac
+Lstrncmp:
+jret ac
+Lstrndup:
+jret ac
+Lstrtoul:
+jret ac
+Lcalloc:
+jret ac
+Lmemset:
+jret ac
+Lisspace:
+jret ac
+Lisdigit:
+jret ac
+Lispunct:
+jret ac

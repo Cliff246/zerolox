@@ -17,9 +17,9 @@ int main(void)
 			legal = group <= ZLX_ISA_minor_operation_bineqc_update ||
 			        group == ZLX_ISA_minor_operation_bcall10 ||
 			        group == ZLX_ISA_minor_operation_blink10 ||
-			        (group >= ZLX_ISA_minor_operation_mv01 && group <= ZLX_ISA_minor_operation_icy);
+			        (group >= ZLX_ISA_minor_operation_mv01 && group <= ZLX_ISA_minor_operation_ldts);
 		}
-		else if (opcode <= ZLX_ISA_major_operation_pop3)
+		else if (opcode <= ZLX_ISA_major_operation_pop14)
 		{
 			width = ZLX_ISA_Major_operation_size[ZLX_ISA_Major_operation_formats[opcode]];
 			legal = width != 0;

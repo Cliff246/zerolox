@@ -161,6 +161,8 @@ class DesignCases(unittest.TestCase):
         emulator = os.environ.get('ZEROLOX_EMULATOR')
         if not emulator: self.skipTest('set ZEROLOX_EMULATOR to a built C emulator')
         cases = [
+            ('get sp, 200\nget s0, 15\nget ix, 23\nget ac, 99\npush14 s0, 1025, 8\nget ix, 0\npop14 t0, 1025, 8\n', 7, {2:200,1:99,8:99,14:15,4:23}),
+            ('get sp, 200\nget32 ac, 0x12345678\nst.32 ac, [sp, -3]\nldts t3, -3\nldts t0, -3\n', 5, {2:200,1:0x12345678,8:0x12345678,11:0x12345678}),
             ('get a0, 11\nget a1, 12\nmv01 a1, a0\nmv01r t0, t1\nicx z0, a1\nicy a0, a1\n', 6, {24:12,25:11,8:12,9:11,4:0,6:11,5:12,7:11}),
             ('get t4, 80\nget ac, 41\nst+a [t4{1}]\naddi t4, -1\nld+a [t4{1}]\nbeq ix, cx, #done\nget ac, 99\ndone:\n', 6, {1:41,12:81}),
             ('m.get8 t0, 7\nm.get8 t1, 3\nadd ac, t0, t1\nadd t2, ac, t1\nadd t3, t0, t1\n', 5, {1:10, 10:13, 11:10}),
@@ -188,6 +190,7 @@ class DesignCases(unittest.TestCase):
     def test_all_extra_forms_encode(self):
         import extra
         samples={
+            'push14':'z0, 16383', 'pop14':'z0, 16383', 'ldts':'t0, -128', 'm.ldts':'t3, 127',
             'bcall10':'2', 'm.bcall10':'-2', 'blink10':'2', 'm.blink10':'-2', 'bcall21':'2', 'blink21':'-2', 'b21':'2', 'm.get5':'a0, 16', 'get5':'a0, -16', 'get16':'t0, 42', 'get32':'t0, 42', 'addi':'t0, t1, -1',
             **{x:'t0, t1, 1' for x in extra.IMM},
             **{x:'t0, t1, 2' for x in extra.BRANCH},

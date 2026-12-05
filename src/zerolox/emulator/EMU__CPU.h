@@ -68,6 +68,8 @@ typedef struct ZLX_EMU__CPU_output
 	uint32_t destination_4_data;
 
 	
+	uint32_t bulk_mask;
+	uint32_t bulk_data[32];
 	bool pc_changed;
 	bool pc_set_or_add;
 
@@ -121,3 +123,4 @@ uint32_t ZLX_EMU_get_register__CPU(ZLX_EMU__CPU_t *cpu, uint8_t id);
 void ZLX_EMU_set_regiser__CPU(ZLX_EMU__CPU_t *cpu, uint8_t id, uint32_t value);
 
 #endif
+

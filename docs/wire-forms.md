@@ -53,6 +53,7 @@ so a full parcel is written as `g`.
 | `55` | 1 | `[class5][magnitude5][reg5][0]` | — | — |
 | `5_5551` | 2 | `[op10][rs1_5][0]` | `[rd5][move-reg5][rs2_5][direction1]` | — |
 | `5_5b` | 2 | `[op10][rs1_5][0]` | `[imm[10:6]][imm[5:1]][reg5][imm[0]]` | — |
+| `5_2e` | 2 | `[op10][reg5][0]` | `[int14[13:9]][width2][int14[8:0]]` | — |
 | `5_529` | 2 | `[op10][base5][0]` | `[off[8:4]][width2][off[3:1]][value-reg5][off[0]]` | — |
 | `5_556` | 2 | `[op10][r1_5][0]` | `[widths[5:1]][r3_5][r2_5][widths[0]]` | — |
 | `5_g` · literal | 2 | `[op10][rd5][0]` | `[literal[15:0]]` | — |
@@ -78,6 +79,7 @@ so a full parcel is written as `g`.
 | `5_5b` | `0D` bneq, `0E` beq, `0F` blt, `10` bge, `11` bltu, `12` bgeu | P2 F is the right comparison source. Sign-extend an 11-bit **parcel** displacement and multiply by two. |
 | `5_529` | `00` ld, `01` st | P1 F is the base. P2 F is the load destination or store source. Sign-extend a nine-bit **byte** offset. |
 | `5_556` | `39` push3, `3A` pop3 | Width pairs `[1:0]`, `[3:2]`, `[5:4]` belong to r1, r2, r3. Push writes in operand order with predecrement. Pop loads in reverse order. The stack update occurs once. Precheck the whole span. Nonzero pop destinations must be distinct and exclude sp. |
+| `5_2e` | `3B` push14, `3C` pop14 | Mask bits 0–9 select s0–s9; 10–13 select ix,cx,iy,cy. Push ascending, pop descending. Width common to all. P1 receives old AC, z0 discards; sp and duplicate pop destinations fault. Whole stack span prechecked. |
 | `5_g` · literal | `0A` get16 | Zero-extend P2. |
 | `5_g` · relative control transfer | `35` bcall21, `36` blink21, `37` b21 | Concatenate P1 F as `disp[20:16]` and P2 as `disp[15:0]`. Sign-extend, then multiply by two to get bytes. |
 | `5_g_g` · literal | `0B` get32 | Concatenate P2 as high half and P3 as low half. |
@@ -130,10 +132,11 @@ duplicate nonzero destinations; zero destinations discard writes. Source
 | --- | --- |
 | Major `05` pushp and `09` popp | Retired one-parcel slots. Fault. |
 | Major `14` reserved ret | Unassigned format. Fault. |
-| Remaining ordinary majors `3B–3F` | Unassigned. Fault. These numbers are ordinary opcodes, not compact class numbers. |
+| Remaining ordinary majors `3D–3F` | Unassigned. Fault. These numbers are ordinary opcodes, not compact class numbers. |
 | Major classes `09–1F` | Unassigned. Fault. |
 | Minor `16–18` | Reserved W-transfer slots. Fault on ZLX-1. |
-| Minor `1F` | Unassigned. Fault. |
+| Minor `1F` | Provisional `ldts`, form `82`: load native register width into t0–t3 from sp plus signed byte displacement. |
+| Major form `5_2e` | Provisional integer-14 form used by push14/pop14. |
 | Major form `23` and `5_52351` | Reserved extraction forms. No ZLX-1 opcode selects them. |
 
 ## Byte examples
@@ -157,6 +160,7 @@ have these fixed payload gathers.
 
 ```verilog
 imm11 = {p2[15:11], p2[10:6], p2[0]};
+int14 = {p2[15:11], p2[8:0]};
 off9  = {p2[15:11], p2[8:6],  p2[0]};
 widths = {p2[15:11], p2[0]};
 disp21 = {p1[5:1], p2};
@@ -166,4 +170,5 @@ literal32 = {p2, p3};
 Reassemble flat images from v5 or earlier before running them on v6. The
 [Python assembler](../experiments/tobe/assembler/README.md) can still emit
 the older layouts for those targets.
+
 

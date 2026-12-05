@@ -68,6 +68,7 @@ ZLX_ISA_minor_format_type_t ZLX_ISA_Minor_operation_formats[ZLX_ISA_minor_operat
 	[ZLX_ISA_minor_operation_mv01r] = ZLX_ISA_minor_format_type_55,
 	[ZLX_ISA_minor_operation_icx] = ZLX_ISA_minor_format_type_55,
 	[ZLX_ISA_minor_operation_icy] = ZLX_ISA_minor_format_type_55,
+	[ZLX_ISA_minor_operation_ldts] = ZLX_ISA_minor_format_type_82,
 	[ZLX_ISA_minor_operation_add] = ZLX_ISA_minor_format_type_55,
 	[ZLX_ISA_minor_operation_adda] = ZLX_ISA_minor_format_type_55,
 	[ZLX_ISA_minor_operation_sub] = ZLX_ISA_minor_format_type_55,
@@ -109,6 +110,8 @@ ZLX_ISA_major_format_type_t ZLX_ISA_Major_operation_formats[ZLX_ISA_major_operat
 	[ZLX_ISA_major_operation_push32] = ZLX_ISA_major_format_type_5,
 	[ZLX_ISA_major_operation_push3] = ZLX_ISA_major_format_type_5_556,
 	[ZLX_ISA_major_operation_pop3] = ZLX_ISA_major_format_type_5_556,
+	[ZLX_ISA_major_operation_push14] = ZLX_ISA_major_format_type_5_2e,
+	[ZLX_ISA_major_operation_pop14] = ZLX_ISA_major_format_type_5_2e,
 	[ZLX_ISA_major_operation_pushp] = ZLX_ISA_major_format_type_5,
 	[ZLX_ISA_major_operation_pop8] = ZLX_ISA_major_format_type_5,
 	[ZLX_ISA_major_operation_pop16] = ZLX_ISA_major_format_type_5,
@@ -175,7 +178,8 @@ uint8_t ZLX_ISA_Major_operation_size[] =
 	[ZLX_ISA_major_format_type_5_g] = 2,
 	[ZLX_ISA_major_format_type_5_g_g] = 3,
 	[ZLX_ISA_major_format_type_5_556] = 2,
-	[ZLX_ISA_major_format_type_5_52351] = 2
+	[ZLX_ISA_major_format_type_5_52351] = 2,
+	[ZLX_ISA_major_format_type_5_2e] = 2
 };
 
 
@@ -353,6 +357,12 @@ bool ZLX_ISA_decode_instruction(ZLX_ISA_Instruction_t *instruction, ZLX_ISA_Parc
 				((second >> 6) << 1) | (second & 1);
 			instruction->u__major.u__format_5_5b.reg = (second >> 1) & 0x1F;
 			break;
+		case ZLX_ISA_major_format_type_5_2e:
+			instruction->u__major.u__format_5_2e.reg = a5;
+			instruction->u__major.u__format_5_2e.width = (second >> 9) & 3;
+			instruction->u__major.u__format_5_2e.int14 =
+				((second >> 11) << 9) | (second & 0x1FF);
+			break;
 		case ZLX_ISA_major_format_type_5_g:
 			instruction->u__major.u__format_5_g.reg_or_high = a5;
 			instruction->u__major.u__format_5_g.parcel2 = second;
@@ -383,4 +393,5 @@ bool ZLX_ISA_decode_instruction(ZLX_ISA_Instruction_t *instruction, ZLX_ISA_Parc
 	instruction->size = *count;
 	return true;
 }
+
 

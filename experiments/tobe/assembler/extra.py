@@ -40,7 +40,7 @@ def names(target=CURRENT_ISA):
         added.add('n.get5')
         added.update(STACK_TRIPLET | {'n.' + op for op in STACK_TRIPLET})
     if target == CURRENT_ISA:
-        added.update(PAIR_MOVES | {'m.' + op for op in PAIR_MOVES})
+        added.update(PAIR_MOVES | {'m.' + op for op in PAIR_MOVES} | {'ldts','m.ldts','push14','pop14'})
     if target == V3_ISA:
         added.update('m.' + k for k in IN_PLACE | {'get5'})
     return (added | set(ITER) | {'m.'+k for k in ITER} | steps | {'n.'+k for k in steps} |
@@ -68,6 +68,22 @@ def parse(op,args,symbols,pc,target=CURRENT_ISA):
     if legacy and name in LEGACY_STEP:
         count(1)
         return 'one', (major[LEGACY_STEP[name]], reg(args[0]))
+    if op in ('push14','pop14') and target == CURRENT_ISA:
+        if len(args) not in (2,3): raise Error(f'{op} requires destination, mask[, width]')
+        dest = reg(args[0])
+        mask = immediate(args[1],0,16383)
+        width = args[2] if len(args)==3 else '32'
+        if width not in WIDTH: raise Error('stack14 width must be 8, 16, or 32')
+        regs = [14,15,16,17,18,19,20,21,22,23,4,6,5,7]
+        if dest == 2 or (op == 'pop14' and any(dest == r and mask & (1<<i) for i,r in enumerate(regs))):
+            raise Error('stack14 conflicting destination')
+        return '5_2e',(major[op],dest,WIDTH[width],mask)
+    if op in ('ldts', 'm.ldts') and target == CURRENT_ISA:
+        count(2)
+        selector = reg(args[0]) - 8
+        if not 0 <= selector <= 3:
+            raise Error('ldts requires t0 through t3')
+        return '82', (minor['ldts'], selector, immediate(args[1], -128, 127) & 255)
     if op.removeprefix('m.') in PAIR_MOVES:
         if target != CURRENT_ISA:
             raise Error(f'{op} requires the current ISA')
@@ -187,11 +203,14 @@ def parse(op,args,symbols,pc,target=CURRENT_ISA):
 def size(form, fields):
     if form=='get': return 4 if fields[-1]==16 else 6
     if form=='branch21': return 4
-    return 4 if form in ('5_5b', 'imm6', '5_556') else 2
+    return 4 if form in ('5_5b', 'imm6', '5_556', '5_2e') else 2
 
 def encode(form, f, target=CURRENT_ISA):
     def p(n): return n.to_bytes(2,'little')
     if form=='branch21': return p((f[0]<<6)|((f[1]>>16)<<1))+p(f[1]&65535)
+    if form == '5_2e':
+        op,r,w,m=f
+        return p((op<<6)|(r<<1))+p(((m>>9)<<11)|(w<<9)|(m&511))
     if form == '5_556':
         op, first, sizes, second, third = f
         if target == CURRENT_ISA:

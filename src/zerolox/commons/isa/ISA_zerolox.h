@@ -87,6 +87,7 @@ typedef enum ZLX_ISA_minor_operation
 	ZLX_ISA_minor_operation_mv01r = 28,
 	ZLX_ISA_minor_operation_icx = 29,
 	ZLX_ISA_minor_operation_icy = 30,
+	ZLX_ISA_minor_operation_ldts = 31,
 	ZLX_ISA_minor_operation_count, /* Exclusive slot bound, including holes. */
 }ZLX_ISA_minor_operation_t;
 
@@ -225,6 +226,8 @@ typedef enum ZLX_ISA_major_operation
 	ZLX_ISA_major_operation_addpc,
 	ZLX_ISA_major_operation_push3,
 	ZLX_ISA_major_operation_pop3,
+	ZLX_ISA_major_operation_push14,
+	ZLX_ISA_major_operation_pop14,
 	/* Start of decoded family IDs. Wire classes are assigned separately. */
 	ZLX_ISA_major_operation_inc,
 	ZLX_ISA_major_operation_dec,
@@ -287,6 +290,7 @@ typedef enum ZLX_ISA_major_format_type
 	ZLX_ISA_major_format_type_5_g_g,
 	ZLX_ISA_major_format_type_5_556,
 	ZLX_ISA_major_format_type_5_52351,
+	ZLX_ISA_major_format_type_5_2e,
 }ZLX_ISA_major_format_type_t;
 
 
@@ -359,6 +363,14 @@ typedef struct ZLX_ISA_Major_format_5_5b
 	uint16_t immediate;
 }ZLX_ISA_Major_format_5_5b_t;
 
+typedef struct ZLX_ISA_Major_format_5_2e
+{
+	/* [op10][reg][0] [int14[13:9]][width2][int14[8:0]] */
+	uint8_t reg;
+	uint8_t width;
+	uint16_t int14;
+}ZLX_ISA_Major_format_5_2e_t;
+
 typedef struct ZLX_ISA_Major_format_5_g
 {
 	/* [op10][register or displacement high bits][0] [parcel2] */
@@ -384,6 +396,7 @@ typedef struct ZLX_ISA_Major
 	{
 		ZLX_ISA_Major_format_55_t u__format_55;
 		ZLX_ISA_Major_format_5_5b_t u__format_5_5b;
+		ZLX_ISA_Major_format_5_2e_t u__format_5_2e;
 		ZLX_ISA_Major_format_5_556_t u__format_5_556;
 		ZLX_ISA_Major_format_5_529_t u__format_5_529;
 		ZLX_ISA_Major_format_5_52351_t u__format_5_52351;
@@ -455,5 +468,6 @@ extern char *ZLX_ISA_opcodes[];
 
 
 #endif
+
 
 

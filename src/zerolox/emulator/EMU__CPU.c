@@ -793,6 +793,23 @@ OPERATION(minor_icy)
     return output;
 }
 
+OPERATION(minor_ldts)
+{
+	OPERATION_SETUP;
+	uint32_t sp = ZLX_EMU_get_register__CPU(cpu, ZLX_ISA_register_identifier_stack_pointer);
+	uint32_t address = sp + (int32_t)(int8_t)paramaters.imm8;
+	uint64_t load = load_variable_size_data(memory, address, 4);
+	output.memory_operation = true;
+	output.memory_load = true;
+	output.memory_address = address;
+	output.memory_value = load;
+	output.use_destination = true;
+	output.use_destination_1 = true;
+	output.destination_1 = ZLX_ISA_register_identifier_temporary_0 + paramaters.imm2;
+	output.destination_1_data = load;
+	return output;
+}
+
 static const ZLX_EMU__CPU_operation_t minor_operations[ZLX_ISA_minor_operation_count] =
 {
 	[ZLX_ISA_minor_operation_blink10] = minor_blink10,
@@ -800,6 +817,7 @@ static const ZLX_EMU__CPU_operation_t minor_operations[ZLX_ISA_minor_operation_c
 	[ZLX_ISA_minor_operation_mv01r] = minor_mv01r,
 	[ZLX_ISA_minor_operation_icx] = minor_icx,
 	[ZLX_ISA_minor_operation_icy] = minor_icy,
+	[ZLX_ISA_minor_operation_ldts] = minor_ldts,
 	[ZLX_ISA_minor_operation_bcall10] = minor_bcall10,
 	[ZLX_ISA_minor_operation_bieqc_update] = minor_bieqc_update,
 	[ZLX_ISA_minor_operation_bineqc_update] = minor_bineqc_update,
@@ -1735,6 +1753,61 @@ OPERATION(ZLX_ISA_execute_pop3)
 	return output;
 }
 
+static const uint8_t mask_registers[14] = {14,15,16,17,18,19,20,21,22,23,4,6,5,7};
+
+static ZLX_EMU__CPU_output_t stack14(ZLX_EMU_Machine_t *machine, ZLX_EMU__CPU_parameters_t paramaters, bool pop)
+{
+	OPERATION_SETUP;
+	const uint8_t width = imm2_size_to_bytes(paramaters.imm2);
+	const uint16_t mask = paramaters.imm16;
+	const uint8_t move = paramaters.source_1;
+	uint32_t sp = ZLX_EMU_get_register__CPU(cpu, 2);
+	uint32_t ac = ZLX_EMU_get_register__CPU(cpu, 1);
+	uint32_t total = 0;
+	if (move == 2) MY_FAULT("stack14 move conflicts with sp");
+	for (unsigned i=0; i<14; ++i)
+		if (mask & (1u<<i))
+		{
+			total += width;
+			if (pop && move == mask_registers[i]) MY_FAULT("pop14 duplicate destination");
+		}
+	if (sp > memory->size || (pop ? ((uint64_t)sp + total > memory->size || (uint64_t)sp + total > UINT32_MAX) : sp < total))
+		MY_FAULT("stack14 range outside memory");
+	for (unsigned j=0; j<14; ++j)
+	{
+		unsigned i = pop ? 13-j : j;
+		if (!(mask & (1u<<i))) continue;
+		unsigned reg = mask_registers[i];
+		if (pop)
+		{
+			output.bulk_mask |= 1u<<reg;
+			output.bulk_data[reg] = load_variable_size_data(memory, sp, width);
+			sp += width;
+		}
+		else
+		{
+			sp -= width;
+			store_variable_size_data(memory, sp, ZLX_EMU_get_register__CPU(cpu, reg), width);
+		}
+	}
+	output.bulk_mask |= 1u<<2;
+	output.bulk_data[2] = sp;
+	if (move)
+	{
+		output.bulk_mask |= 1u<<move;
+		output.bulk_data[move] = ac;
+	}
+	return output;
+}
+OPERATION(ZLX_ISA_execute_push14)
+{
+	return stack14(machine, paramaters, false);
+}
+OPERATION(ZLX_ISA_execute_pop14)
+{
+	return stack14(machine, paramaters, true);
+}
+
 OPERATION(ZLX_ISA_execute_retired_pointer_stack_operation)
 {
 	(void)machine;
@@ -1790,6 +1863,8 @@ static const ZLX_EMU__CPU_operation_t major_operations[ZLX_ISA_major_operation_c
 	[ZLX_ISA_major_operation_push32] = major_push32,
 	[ZLX_ISA_major_operation_push3] = ZLX_ISA_execute_push3,
 	[ZLX_ISA_major_operation_pop3] = ZLX_ISA_execute_pop3,
+	[ZLX_ISA_major_operation_push14] = ZLX_ISA_execute_push14,
+	[ZLX_ISA_major_operation_pop14] = ZLX_ISA_execute_pop14,
 	[ZLX_ISA_major_operation_pushp] = ZLX_ISA_execute_retired_pointer_stack_operation,
 	[ZLX_ISA_major_operation_addi] = major_add_immediate,
 
@@ -1852,6 +1927,10 @@ void ZLX_EMU_solve__CPU(ZLX_EMU__CPU_t *cpu, ZLX_EMU__CPU_output_t output, int i
 		if (output.use_destination_4)
 			ZLX_EMU_set_regiser__CPU(cpu, output.destination_4, output.destination_4_data);
 	}
+
+	for (unsigned reg=1; reg<32; ++reg)
+		if (output.bulk_mask & (1u<<reg))
+			ZLX_EMU_set_regiser__CPU(cpu, reg, output.bulk_data[reg]);
 
 	if(output.pc_changed == true)
 	{
@@ -1929,6 +2008,11 @@ ZLX_EMU__CPU_output_t ZLX_EMU_major_execution(ZLX_EMU_Machine_t *machine, ZLX_IS
 			parameters.source_3 = major.u__format_5_5551.rd;
 			parameters.source_4 = major.u__format_5_5551.move;
 			parameters.imm1_x = major.u__format_5_5551.direction;
+			break;
+		case ZLX_ISA_major_format_type_5_2e:
+			parameters.source_1 = major.u__format_5_2e.reg;
+			parameters.imm2 = major.u__format_5_2e.width;
+			parameters.imm16 = major.u__format_5_2e.int14;
 			break;
 		case ZLX_ISA_major_format_type_5_556:
 			parameters.source_1 = major.u__format_5_556.r1;
