@@ -99,6 +99,7 @@ bcall10 #Lequal
 
 beq ac, z0, #L_LBB5_2
 ld.32 ac, [s1, 4]
+shared_epilogue_2:
 pop32 s1
 pop32 s0
 
@@ -165,23 +166,23 @@ andi ac, ac, 223
 addi ac, ac, -65
 bgeu ix, ac, #L_LBB6_14
 mv01 s4, s0
-bcall10 #relay_5
+bcall10 #Lstartswith
 
 
 get s5, 2
 bneq ac, z0, #L_LBB6_13
 mv01 s4, s1
-bcall10 #relay_5
+bcall10 #Lstartswith
 
 
 bneq ac, z0, #L_LBB6_13
 mv01 s4, cx
-bcall10 #relay_5
+bcall10 #Lstartswith
 
 
 bneq ac, z0, #L_LBB6_13
 mv01 s4, s3
-bcall10 #relay_5
+bcall10 #Lstartswith
 
 
 bneq ac, z0, #L_LBB6_13
@@ -297,10 +298,10 @@ lda.32 [t0, 0]
 sta.32 [s1, 4]
 mv ac, s1
 inc sp, 4
-pop32 s1
-pop32 s0
+b #shared_epilogue_2
 
-jret a0
+
+
 relay_3:
 b21 #Lfprintf
 L_Lfunc_end8:
@@ -397,8 +398,9 @@ get16 a0, &L_L_str_11
 bcall10 #relay_1
 
 get16 a0, &L_L_str_12
+folded_tail_1:
 pop32 s0
-b21 #Lprintf
+b #relay_1
 L_LBB10_5:
 get a0, 99
 bcall10 #relay_7
@@ -453,15 +455,16 @@ L_LBB11_7:
 ld.32 a0, [s0, 8]
 pop32 s1
 pop32 s0
-b21 #Lgen_expr
+b #relay_4
 L_LBB11_8:
 ld.32 a0, [s0, 8]
 bcall10 #relay_4
 
 get16 a0, &L_L_str_47
+folded_tail_2:
 pop32 s1
-pop32 s0
-b21 #Lprintf
+b #folded_tail_1
+
 L_LBB11_9:
 get16 ac, &Lcount_i
 ld.32 s1, [ac, 0]
@@ -504,9 +507,9 @@ bcall10 #relay_1
 L_LBB11_16:
 get16 a0, &L_L_str_43
 mv a1, s1
-pop32 s1
-pop32 s0
-b21 #Lprintf
+b #folded_tail_2
+
+
 L_LBB11_17:
 addi s0, s0, 36
 L_LBB11_18:
@@ -519,10 +522,11 @@ inc s0, 4
 b #L_LBB11_18
 L_LBB11_20:
 pop32 s1
+shared_epilogue_3:
 pop32 s0
 jret ac
-relay_5:
-b #Lstartswith
+
+
 L_LBB11_21:
 get16 a0, &L_L_str_48
 bcall10 #relay_11
@@ -533,7 +537,7 @@ mv ac, a0
 get t0, 2
 bneq ac, t0, #L_LBB12_2
 ld.32 a0, [a1, 4]
-bcall21 #Ltokenize
+bcall10 #Ltokenize
 bcall10 #Lparse
 bcall10 #Lcodegen
 get ac, 0
@@ -559,8 +563,8 @@ bcall10 #relay_9
 
 ceq ac, ac, z0
 pop32 s1
-pop32 s0
-jret ac
+b #shared_epilogue_3
+
 L_Lfunc_end13:
 Lstmt:
 push14 z0, 7
@@ -569,7 +573,7 @@ mv01r s0, s1
 st.32 a1, [sp, 12]
 get16 a1, &L_L_str_22
 mv a0, s1
-bcall10 #relay_0
+bcall10 #Lequal
 
 
 beq ac, z0, #L_LBB14_2
@@ -586,7 +590,7 @@ mv s1, ac
 st.32 s2, [ac, 8]
 get16 a1, &L_L_str_28
 mv a0, t0
-bcall10 #relay_2
+bcall10 #Lskip
 
 b #L_LBB14_6
 L_LBB14_2:
@@ -643,6 +647,7 @@ L_LBB14_6:
 st.32 a0, [s0, 0]
 L_LBB14_7:
 mv ac, s1
+shared_epilogue_1:
 inc sp, 16
 pop14 z0, 7
 
@@ -755,7 +760,7 @@ ld.32 a1, [s1, 4]
 mv a0, s0
 inc sp, 16
 pop14 z0, 7
-b21 #Lcompound_stmt
+b #Lcompound_stmt
 L_LBB14_19:
 mv01 s0, s1
 inc sp, 16
@@ -770,8 +775,8 @@ get a1, 48
 bcall10 #relay_6
 
 st.32 s0, [ac, 0]
-pop32 s0
-jret ac
+b #shared_epilogue_3
+
 L_Lfunc_end15:
 Lexpr_stmt:
 push14 z0, 7
@@ -809,10 +814,10 @@ bcall10 #relay_2
 
 st.32 ac, [s0, 0]
 mv ac, s2
-inc sp, 16
-pop14 z0, 7
+b #shared_epilogue_1
 
-jret ac
+
+
 relay_4:
 b #Lgen_expr
 L_Lfunc_end16:
@@ -877,6 +882,7 @@ L_LBB17_6:
 st.32 s2, [s0, 0]
 mv ac, s1
 inc sp, 20
+shared_epilogue_0:
 pop14 z0, 63
 
 jret ac
@@ -1014,12 +1020,13 @@ st.32 s4, [ac, 12]
 mv s1, ac
 b #L_LBB19_1
 L_LBB19_5:
+folded_tail_0:
 st.32 s4, [s0, 0]
 mv ac, s1
 inc sp, 4
-pop14 z0, 63
+b #shared_epilogue_0
 
-jret ac
+
 L_Lfunc_end19:
 Lmul:
 push14 z0, 63
@@ -1060,12 +1067,12 @@ st.32 s4, [ac, 12]
 mv s1, ac
 b #L_LBB20_1
 L_LBB20_4:
-st.32 s4, [s0, 0]
-mv ac, s1
-inc sp, 4
-pop14 z0, 63
+b #folded_tail_0
 
-jret ac
+
+
+
+
 L_Lfunc_end20:
 Lunary:
 push14 z0, 15
@@ -1162,7 +1169,7 @@ bcall21 #Lstrndup
 mv s3, ac
 get a0, 1
 get a1, 12
-bcall21 #Lcalloc
+bcall10 #relay_6
 
 get16 a1, &Llocals
 ld.32 a2, [a1, 0]
@@ -1195,7 +1202,7 @@ get t0, 16
 bneq ac, t0, #Lexpr_frame
 ld.32 a1, [a0, 44]
 get16 a0, &L_L_str_49
-b21 #Lprintf
+b #relay_1
 Lexpr_frame:
 push32 s0
 mv s0, a0
@@ -1308,6 +1315,7 @@ bcall10 #Lprintf
 get16 ac, &Ldepth
 ld.32 a1, [ac, 0]
 inc a1, 1
+folded_tail_3:
 st.32 a1, [ac, 0]
 
 jret ac
@@ -1319,9 +1327,9 @@ bcall10 #Lprintf
 get16 ac, &Ldepth
 ld.32 a1, [ac, 0]
 dec a1, 1
-st.32 a1, [ac, 0]
+b #folded_tail_3
 
-jret ac
+
 relay_8:
 b21 #Lerror
 text_end:
