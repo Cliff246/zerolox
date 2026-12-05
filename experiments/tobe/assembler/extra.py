@@ -21,6 +21,7 @@ ITER = {'bieqc+': 'bieqc_update', 'bineqc+': 'bineqc_update'}
 BRANCH = {'bneq', 'beq', 'blt', 'bge', 'bltu', 'bgeu'}
 MINOR28 = {'ldsa', 'stsa', 'bieqc', 'bteqa', 'btneqa'}
 PLUS = {'ldplus': 'ld_plus', 'stplus': 'st_plus'}
+PAIR_MOVES = {'mv01', 'mv01r', 'icx', 'icy'}
 STACK_TRIPLET = {'push3', 'pop3'}
 WIDTH = {'8':0,'16':1,'32':2}
 
@@ -38,6 +39,8 @@ def names(target=CURRENT_ISA):
         added.update('n.' + k for k in CLASS_NAMES)
         added.add('n.get5')
         added.update(STACK_TRIPLET | {'n.' + op for op in STACK_TRIPLET})
+    if target == CURRENT_ISA:
+        added.update(PAIR_MOVES | {'m.' + op for op in PAIR_MOVES})
     if target == V3_ISA:
         added.update('m.' + k for k in IN_PLACE | {'get5'})
     return (added | set(ITER) | {'m.'+k for k in ITER} | steps | {'n.'+k for k in steps} |
@@ -65,6 +68,15 @@ def parse(op,args,symbols,pc,target=CURRENT_ISA):
     if legacy and name in LEGACY_STEP:
         count(1)
         return 'one', (major[LEGACY_STEP[name]], reg(args[0]))
+    if op.removeprefix('m.') in PAIR_MOVES:
+        if target != CURRENT_ISA:
+            raise Error(f'{op} requires the current ISA')
+        count(2)
+        first, second = map(reg, args)
+        name = op.removeprefix('m.')
+        if name == 'mv01r' and first == second and first != 0:
+            raise Error('mv01r requires distinct nonzero destinations')
+        return 'minor55', (minor[name], first, second)
     if op in ('bcall10', 'm.bcall10', 'blink10', 'm.blink10', 'calli', 'm.calli'):
         count(1)
         offset = immediate(args[0], -1024, 1022)
@@ -206,3 +218,4 @@ def encode(form, f, target=CURRENT_ISA):
     if form=='82': return p((f[0]<<11)|(f[1]<<9)|(f[2]<<1)|1)
     if form=='532': return p((f[0]<<11)|(f[1]<<9)|(f[2]<<6)|(f[3]<<1)|1)
     raise Error('unknown instruction format')
+

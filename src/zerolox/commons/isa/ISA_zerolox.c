@@ -64,6 +64,10 @@ ZLX_ISA_minor_format_type_t ZLX_ISA_Minor_operation_formats[ZLX_ISA_minor_operat
 	[ZLX_ISA_minor_operation_bcall10] = ZLX_ISA_minor_format_type_a,
 	[ZLX_ISA_minor_operation_blink10] = ZLX_ISA_minor_format_type_a,
 	[ZLX_ISA_minor_operation_move] = ZLX_ISA_minor_format_type_55,
+	[ZLX_ISA_minor_operation_mv01] = ZLX_ISA_minor_format_type_55,
+	[ZLX_ISA_minor_operation_mv01r] = ZLX_ISA_minor_format_type_55,
+	[ZLX_ISA_minor_operation_icx] = ZLX_ISA_minor_format_type_55,
+	[ZLX_ISA_minor_operation_icy] = ZLX_ISA_minor_format_type_55,
 	[ZLX_ISA_minor_operation_add] = ZLX_ISA_minor_format_type_55,
 	[ZLX_ISA_minor_operation_adda] = ZLX_ISA_minor_format_type_55,
 	[ZLX_ISA_minor_operation_sub] = ZLX_ISA_minor_format_type_55,
@@ -379,3 +383,4 @@ bool ZLX_ISA_decode_instruction(ZLX_ISA_Instruction_t *instruction, ZLX_ISA_Parc
 	instruction->size = *count;
 	return true;
 }
+

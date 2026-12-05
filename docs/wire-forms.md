@@ -84,6 +84,20 @@ so a full parcel is written as `g`.
 
 ## Minor forms
 
+Provisional paired register transfers, all using the `55` format:
+
+| Opcode (hex) | Mnemonic | Parallel operation |
+|---|---|---|
+| 1B | `mv01 S,F` | `a0 = S; a1 = F` |
+| 1C | `mv01r S,F` | `S = a0; F = a1` |
+| 1D | `icx S,F` | `ix = S; cx = F` |
+| 1E | `icy S,F` | `iy = S; cy = F` |
+
+Both reads use the old register state. The common writeback rules fault on
+duplicate nonzero destinations; zero destinations discard writes. Source
+`z0` initializes either implicit destination to zero.
+
+
 | Form | P1 · bits 15:0 | Opcode assignments and field roles |
 | --- | --- | --- |
 | `55` | `[op5][S5][F5][1]` | `00` mv has S=destination, F=source. `01` add and `03` sub have S=left, F=right and write ac. `02` adda has S=destination, F=explicit source and uses ac as the other source. This preserves existing minor source roles, including subtraction order. |
@@ -119,7 +133,7 @@ so a full parcel is written as `g`.
 | Remaining ordinary majors `3B–3F` | Unassigned. Fault. These numbers are ordinary opcodes, not compact class numbers. |
 | Major classes `09–1F` | Unassigned. Fault. |
 | Minor `16–18` | Reserved W-transfer slots. Fault on ZLX-1. |
-| Minor `1B–1F` | Unassigned. Fault. |
+| Minor `1F` | Unassigned. Fault. |
 | Major form `23` and `5_52351` | Reserved extraction forms. No ZLX-1 opcode selects them. |
 
 ## Byte examples
@@ -152,3 +166,4 @@ literal32 = {p2, p3};
 Reassemble flat images from v5 or earlier before running them on v6. The
 [Python assembler](../experiments/tobe/assembler/README.md) can still emit
 the older layouts for those targets.
+
