@@ -182,11 +182,8 @@ typedef enum ZLX_ISA_major_operation
 	ZLX_ISA_major_operation_bgeu,
 	ZLX_ISA_major_operation_jlink,
 	ZLX_ISA_major_operation_reserved_ret,
-
 	ZLX_ISA_major_operation_jcall,
-
 	ZLX_ISA_major_operation_jret,
-
 	ZLX_ISA_major_operation_add,
 	ZLX_ISA_major_operation_sub,
 	ZLX_ISA_major_operation_sll,
@@ -403,6 +400,8 @@ extern uint8_t ZLX_ISA_Major_operation_size[];
 typedef enum ZLX_ISA_zerolox_version
 {
 	ZLX_ISA_zerolox_version_1,
+	ZLX_ISA_zerolox_version_2,
+	ZLX_ISA_zerolox_version_3,
 }ZLX_ISA_zerolox_version_t;
 
 typedef enum ZLX_ISA_instruction_type

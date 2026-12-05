@@ -42,11 +42,8 @@ typedef struct ZLX_ASM_Operation
 	};
 
 	char a__identifier[ZLX_SYTX_MNEMONIC_SIZE];
-	size_t arguments_count;
-	//hah hah this is actually the single dumbest idea ever, every single fucking instruction and argument with a malloc, brilliant
-	ZLX_ASM_Argument_t **pap__arguments;
-
-
+	//delete this p__group and make this shit way better
+	ZLX_ASM_Argument_group_t *p__group;
 
 }ZLX_ASM_Operation_t;
 

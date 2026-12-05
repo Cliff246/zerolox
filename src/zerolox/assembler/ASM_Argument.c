@@ -146,6 +146,7 @@ void ZLX_ASM_free_Argument(ZLX_ASM_Argument_t *argument)
 {
 	if(!argument)
 		return;
+	ZLX_ASM_argument_type_invalid,
 
 	// Text payload ownership is not defined yet; do not free up__string here.
 	free(argument);

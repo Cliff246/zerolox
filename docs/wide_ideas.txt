@@ -4,7 +4,7 @@ W registers are 64 bit (upto 128 bit in w128)
 C registers are condition registers, that allow conditional execution and work 
 U registers are system registers added with W64, there are 16 of them
 
-c0 -c3
+c0 -c7
 w0 - w32
 u0 - u15
 

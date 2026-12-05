@@ -186,7 +186,8 @@ char *ZLX_ISA_opcodes[] =
 
 /* A class may declare its width or defer to its assigned suboperations.
  * subops == 0 means the low five bits are an operand for a declared class. */
-typedef struct {
+typedef struct 
+{
 	ZLX_ISA_major_operation_t base;
 	uint8_t subops;
 	uint8_t parcels;
@@ -195,7 +196,8 @@ typedef struct {
 /* The ordinary operations preceding inc retain their 10-bit wire values. */
 _Static_assert(ZLX_ISA_major_operation_inc >= 32 && ZLX_ISA_major_operation_inc <= 64,
                "adjust the suboperation pages when extending ordinary opcodes");
-static const MajorClass major_classes[32] = {
+static const MajorClass major_classes[32] = 
+{
 	[0] = {0, 32, 0},
 	[1] = {32, ZLX_ISA_major_operation_inc - 32, 0},
 	[ZLX_ISA_major_class_inc] = {ZLX_ISA_major_operation_inc, 0, 1},

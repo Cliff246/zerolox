@@ -33,6 +33,8 @@ if(BUILD_TESTING)
         tests/statement_test.c
         src/zerolox/assembler/ASM_Statement.c
         src/zerolox/assembler/ASM_Operation.c
+		src/zerolox/assembler/ASM_Argument.c
+
     )
     target_include_directories(ZLX_ASM_statement_test PRIVATE src/zerolox/assembler)
     target_link_libraries(ZLX_ASM_statement_test PRIVATE ZLX_commons MY_library)

@@ -15,6 +15,7 @@ static_assert(ZLX_ASM_MAX_ARGUMENTS < sizeof(int) * CHAR_BIT, "max arguments det
 
 typedef enum ZLX_ASM_argument_type
 {
+	ZLX_ASM_argument_type_invalid,
 	ZLX_ASM_argument_type_number,
 	ZLX_ASM_argument_type_register,
 	ZLX_ASM_argument_type_symbol,
@@ -25,9 +26,7 @@ typedef struct ZLX_ASM_Argument
 {
 	ZLX_ASM_argument_type_t type;
 	
-	
 	char contents[16];
-	
 	union 
 	{
 		int u__number;
@@ -65,9 +64,13 @@ typedef struct ZLX_ASM_Argument_group
 }ZLX_ASM_Argument_group_t;
 
 
-
+//returns the location of the current argument
 int ZLX_ASM_set_first_argument_Argument_group(ZLX_ASM_Argument_group_t *_group, ZLX_ASM_Argument_t _argument); 
+//returns the location of the current argument
+//takes the argument location and adds a neigbour
 int ZLX_ASM_add_neigbour_Argument_group(ZLX_ASM_Argument_group_t *_group, int head, ZLX_ASM_Argument_t _argument);
+//returns the location of the current argument
+//takes the argument location and adds a child
 int ZLX_ASM_add_child_Argument_group(ZLX_ASM_Argument_group_t *_group, int head, ZLX_ASM_Argument_t _argument);
 
 

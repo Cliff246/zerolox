@@ -168,8 +168,8 @@ static ZLX_ASM_statement_type_t classify_statement(ZLX_ASM_Statement_information
 		int start = (last == 4 && statement_information.a__token_types[1] == MY_token_type_period) ? 2 : 0;
 		char name[ZLX_SYTX_MNEMONIC_SIZE];
 		if (last - start == 2 && valid_form(statement_information.a__token_types, last - 1) &&
-		    MY_get_substring_Token_group(statement_information.group, start, 2, name, sizeof name) >= 0 &&
-		    ZLX_SYTX_get_mnemonic_code(name) >= 0)
+			MY_get_substring_Token_group(statement_information.group, start, 2, name, sizeof name) >= 0 &&
+			ZLX_SYTX_get_mnemonic_code(name) >= 0)
 			return ZLX_ASM_statement_type_operation_mnemonic;
 		return ZLX_ASM_statement_type_invalid;
 	}

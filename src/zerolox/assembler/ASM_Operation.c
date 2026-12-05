@@ -4,7 +4,6 @@
 #include "MY_Lexer.h"
 #include "MY_commons.h"
 #include "syntax/SYTX_syntax.h"
-#include <math.h>
 #include <string.h>
 
 static void print_type_buffer(MY_token_type_t type[ZLX_ASM_TYPE_BUFFER_SIZE])
@@ -14,8 +13,6 @@ static void print_type_buffer(MY_token_type_t type[ZLX_ASM_TYPE_BUFFER_SIZE])
 		printf("[%d] = %s\n",	i, MY_token_type_names[type[i]]);
 	}
 }
-
-
 
 struct segments
 {
@@ -35,6 +32,7 @@ static void print_segments(struct segments seg)
 		printf("[%d] = %d, %d\n", i, seg.segments[i], seg.length[i]);
 	}
 }
+
 static struct segments init_segments()
 {
 	struct segments seg = {0};
@@ -90,6 +88,7 @@ static struct segments find_segments(ZLX_ASM_Statement_information_t information
 		}
 		
 	}
+	seg.count++;
 	//print_segments(seg);
 	return seg; 
 }
@@ -208,9 +207,6 @@ ZLX_ASM_Operation_mnemonic_t ZLX_ASM_collect_mnemonic_Operation_mnemonic(ZLX_ASM
 		postfix = ZLX_SYTX_get_instruction_postfix(buffer_postfix);
 		if(postfix == ZLX_SYTX_instruction_postfix_invalid)
 			MY_FAULT("invalid prefix");
-
-	
-
 		
 		opcode = ZLX_SYTX_find_mnemonic(buffer1, prefix);
 		//printf("dots count 1\n");
@@ -258,15 +254,63 @@ ZLX_ASM_Operation_mnemonic_t ZLX_ASM_collect_mnemonic_Operation_mnemonic(ZLX_ASM
 
 
 
+static ZLX_ASM_Argument_group_t *collect_arguments(ZLX_ASM_Statement_information_t _statement_information, struct segments seg)
+{
+
+	//TODO fix this so that it reuses shit if i can... or is flat buffered, this is stupid
+	ZLX_ASM_Argument_group_t *argument_group = ZLX_ASM_init_Argument_group();
+	if(!argument_group)
+		MY_FAULT("argument group is null");
+		
+	ZLX_ASM_init_Argument_group();
+	char buffer[32] = {0};
+	//printf("%d\n", seg.count);
+	
+	int argument_current = -1;
+	bool first = true;
+	for(uint8_t i = 0; i < seg.count; ++i)
+	{
+		memset(buffer, 0, 32);
+		//printf("%d %d\n", seg.segments[i], seg.length[i]);
+		MY_get_substring_Token_group(_statement_information.group, seg.segments[i], seg.length[i] , buffer, 32);  
+	
+
+		ZLX_ASM_Argument_t argument = {.type = ZLX_ASM_argument_type_invalid};	
+		if(first)
+		{
+			argument_current = ZLX_ASM_set_first_argument_Argument_group(argument_group, argument);
+			first = false;
+		}
+		else
+		{
+			argument_current = ZLX_ASM_add_neigbour_Argument_group(argument_group, argument_current, argument);
+		}
+		
+		//printf("%s\n", buffer); 
+	}	
+	return argument_group;
+}
+
+
 
 ZLX_ASM_Operation_t ZLX_ASM_init_mnemonic_Operation(ZLX_ASM_Statement_information_t _statement_information)
 {
 
 	struct segments seg = find_segments(_statement_information); 
-
 	ZLX_ASM_Operation_t operation = {.type = ZLX_ASM_operation_type_mnemonic};
+
 	operation.u__mnemonic = ZLX_ASM_collect_mnemonic_Operation_mnemonic(
 		_statement_information, seg.segments[0], seg.length[0]);
+	print_segments(seg);
+	//print_type_buffer(_statement_information.a__token_types);
+
+
+	//it needs to parse arguments, well at least. it does not do that for now  
+	//----------------
+	//
+
+
+	operation.p__group = collect_arguments(_statement_information, seg); 
 	return operation;
 }
 
