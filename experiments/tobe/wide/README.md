@@ -158,3 +158,9 @@ encoded problems against independent reference calculations. Add `--json`
 for machine-readable counts, coverage, and candidate instruction notes.
 See [workload results and candidate additions](../../../docs/plans/zerolox-w-v2-workloads.md).
 This is not a cycle model.
+
+For human review, `python -m experiments.tobe.wide.workload_listing_v2`
+decodes all 110 primary programs and the 29 baselines into temporary
+assembly with byte offsets, raw parcels, and checked example inputs.
+See [assembly listings](../../../docs/plans/zerolox-w-v2-workload-assembly.md)
+and [T4 design crosswalk](../../../docs/plans/zerolox-w-v2-t4-review.md).
