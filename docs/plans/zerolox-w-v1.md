@@ -421,3 +421,11 @@ handoff can compare both these byte vectors and the final machine
 state. Further candidates include FP divide, standalone classify,
 and FMA, full-W fill from two R sources, high-half
 extraction, expanded load formats, and W128.
+
+## W integer arithmetic design priority
+
+The experimental FP arithmetic forms are already relatively mature. The current design priority is W integer arithmetic.
+
+Proposed two-parcel compact integer arithmetic uses three W register IDs, a shared two-bit width selector (8, 16, 32, or 64 bits, matching the V lane-width selector), one shared signedness bit, and a three-bit C destination. Both inputs and the destination use the selected width. Sized writes preserve the other destination bits. C0 discards the condition report. This uses all six option bits. Compact saturation encoding remains open.
+
+For the extended forms, the working descriptor sizes are three bits for integer width alone and four bits for independently specified integer width and signedness. Integer reporting, predication, branching on the result, and result correction remain design work. These notes describe proposals beyond the existing bench encoding.
