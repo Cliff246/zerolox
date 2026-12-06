@@ -208,3 +208,27 @@ def arithmetic(op, left, right, formats, rounding=0):
             sign = value < 0 or (not value and zero_sign)
         bits, flags = dest_format.round_finite(sign, abs(value), rounding)
     return bits, classify(dest_format, bits) | flags
+
+
+def fused_multiply_add(left, right, addend, formats, rounding=0):
+    """Compute a*b+e with one rounding, including exact cancellation."""
+    af, bf, ef, df = (FORMATS[i] for i in formats)
+    sa, ka, a = af.unpack(left)
+    sb, kb, b = bf.unpack(right)
+    se, ke, e = ef.unpack(addend)
+    product_sign = sa != sb
+    kinds = (ka, kb, ke)
+    product_inf = 'inf' in (ka, kb) and not any(k.endswith('nan') for k in (ka, kb))
+    invalid = ('snan' in kinds or {ka, kb} == {'zero', 'inf'}
+               or (product_inf and ke == 'inf' and product_sign != se))
+    flags = Status.INVALID if invalid else Status(0)
+    if invalid or 'qnan' in kinds:
+        bits = canonical_nan(df)
+    elif product_inf or ke == 'inf':
+        bits = df.pack(product_sign if product_inf else se, df.exponent_mask)
+    else:
+        product = a * b
+        exact = (-product if product_sign else product) + (-e if se else e)
+        zero_sign = product_sign if product_sign == se else rounding == 2
+        bits, flags = df.round_finite(exact < 0 if exact else zero_sign, abs(exact), rounding)
+    return bits, classify(df, bits) | flags

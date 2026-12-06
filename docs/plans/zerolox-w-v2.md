@@ -25,10 +25,10 @@ must not be run as v2 without migrating raw condition masks.
 
 ## Allocation
 
-34 retained major forms + 56 added major forms = 90; plus 3 retained
-transfer minors = 93 encoded instruction forms. New allocations are
-provisional and local to the experiment. New forms have 36 two-parcel
-and 20 three-parcel encodings. The existing R decode/ISA is not changed.
+34 retained major forms + 62 added major forms = 96; plus 3 retained
+transfer minors = 99 encoded instruction forms. New allocations are
+provisional and local to the experiment. New forms have 39 two-parcel,
+22 three-parcel and one four-parcel encodings. The existing R decode/ISA is not changed.
 
 New headers are opcode10 / F5 / major-tag0. Payload starts in P1.F,
 then proceeds through P2 and P3 F/S/T/X (bits 1–15, then bit 0), low
@@ -113,6 +113,12 @@ signed parcel counts in the wire encoding.
 | 0x157 | pchainw | 3 | a:5, b:5, e:5, f:5, c:3, width:3, signed:1, rel:3 | 7 |
 | 0x158 | pchainf | 3 | a:5, b:5, e:5, f:5, c:3, fmt:1, rel:4 | 9 |
 | 0x159 | bitguardw | 3 | a:5, b:5, d:5, width:3, c:3, cs:3, sel:6, op:5 | 2 |
+| 0x15a | addkeepw | 2 | a:5,b:5,d:5,width:2,signed:1,c:3 | 0 |
+| 0x15b | subkeepw | 2 | a:5,b:5,d:5,width:2,signed:1,c:3 | 0 |
+| 0x15c | addpostx | 3 | a:5,b:5,e:5,d:5,ad:4,bd:4,dd:4,c:3 | 2 |
+| 0x15d | subpostx | 3 | a:5,b:5,e:5,d:5,ad:4,bd:4,dd:4,c:3 | 2 |
+| 0x15e | fma | 2 | a:5,b:5,e:5,d:5,fmt:1 | 0 |
+| 0x15f | fmamix | 4 | a:5,b:5,e:5,d:5,af:4,bf:4,ef:4,df:4,rounding:2,c:3 | 12 |
 | 0x160 | andw | 2 | a:5, b:5, d:5, width:3, c:3 | 0 |
 | 0x161 | orw | 2 | a:5, b:5, d:5, width:3, c:3 | 0 |
 | 0x162 | xorw | 2 | a:5, b:5, d:5, width:3, c:3 | 0 |
@@ -234,3 +240,37 @@ The W uop timing scheduler is not updated here. W128, additional FP
 arithmetic, independent-width bit-op guards, V, and Arena remain separate
 design work; no hardware implementation is claimed. Candidate operations
 should still be pruned by measured workloads and costs.
+
+
+### Provisional fixed POST and FMA
+
+For the four integer POST forms compute the exact typed sum/difference; the
+match is failure to fit the destination range. On match, keep the destination
+(compact) or substitute the low destination-width bits of W[e] (mixed).
+Otherwise write the low arithmetic result. Always preserve destination upper
+bits. Read all operands before writing, including aliases. P0 reports match,
+P1–P3 clear. Relation, ZERO and NEG describe the wrapped, pre-correction
+result. Carry/borrow and signed overflow independently test the unsigned and
+signed interpretations of both raw inputs against the corresponding output
+range, as in sized W arithmetic. With mixed signedness these projections may
+differ from the typed range check in P0. C0 discards the report.
+
+Uniform integer width codes 0–3 select 8/16/32/64 with one shared sign bit.
+Mixed integer descriptors use the existing extended width in bits 0–2 and
+signedness in bit 3. W64 accepts 8/16/24/32/48/64 and faults on 96/128.
+The fallback is a replacement bit pattern. Example assembly:
+
+```
+addkeepw w0, w1, w2, 3, 1, c1
+addpostx w0, w1, w2, w3, 13, 0, 13, c1
+fma w0, w1, w2, w3, 1
+fmamix w0, w1, w2, w3, 0, 0, 1, 1, 0, c1
+```
+
+FMA computes a*b+e exactly and rounds once to d. Compact FMA uses one FP32/64
+format bit, nearest-even rounding and C0. Mixed FMA has independent four-bit
+FP descriptors (0 FP32, 1 FP64, others reserved), existing rounding modes
+and an explicit descriptive C destination. Both accrue exceptions in U,
+canonicalize NaNs and clear unused high destination bits. Zero times infinity
+signals invalid even with a quiet NaN addend. See the
+[comparison kernels and density results](zerolox-post-fma-comparison.md).

@@ -1,9 +1,10 @@
 """Experimental C v2 and additional scalar W execution semantics."""
 from enum import IntFlag
+from operator import add, sub
 from experiments.cpus.base import sx
 from .encoding import WIDTHS
 from .encoding_v2 import FORMS, WIDTHS_EXT, GUARD_OPS, decode
-from .zerolox_fp import Status, compare_float, relation
+from .zerolox_fp import Status, compare_float, fused_multiply_add, relation
 from .zerolox_wide import WideState, FP_EXCEPTIONS
 
 class Condition(IntFlag):
@@ -78,8 +79,21 @@ class WideStateV2(WideState):
                 raise ValueError('v1 overflow C selector removed in v2; read U')
             return super().execute(machine,op,parcels)
         v=decode(op,parcels)
+        if op in ('fma', 'fmamix'):
+            formats = ((v['fmt'],) * 4 if op == 'fma' else
+                       tuple(v[key] for key in ('af', 'bf', 'ef', 'df')))
+            if any(fmt > 1 for fmt in formats):
+                raise ValueError('reserved FMA format')
+            operands = (self.registers[v[key]] for key in ('a', 'b', 'e'))
+            bits, flags = fused_multiply_add(*operands, formats, v.get('rounding', 0))
+            self.registers[v['d']] = bits
+            self.write_status(v.get('c', 0), flags)
+            machine._u_exceptions |= int(flags & FP_EXCEPTIONS)
+            return
         c=v['c']
-        if op in ('addwu','subwu','negwu','abswu','cmpwu'):
+        if op in ('addkeepw', 'subkeepw', 'addpostx', 'subpostx'):
+            self.integer_post(op, v)
+        elif op in ('addwu','subwu','negwu','abswu','cmpwu'):
             short=op[:-1]
             a,b,d,w,s=(v[k] for k in ('a','b','d','width','signed'))
             unary=short in ('negw','absw')
@@ -156,6 +170,40 @@ class WideStateV2(WideState):
                 self.bitop(GUARD_OPS[v['op']],v)
         else:
             self.bitop(op,v)
+
+    def integer_post(self, op, v):
+        if 'width' in v:
+            widths = [WIDTHS[v['width']]] * 3
+            signs = [v['signed']] * 3
+        else:
+            descriptors = [v[key] for key in ('ad', 'bd', 'dd')]
+            widths = [self.width(desc & 7) for desc in descriptors]
+            signs = [desc >> 3 for desc in descriptors]
+        aw, bw, dw = widths
+        a = self.integer_value(v['a'], aw, False)
+        b = self.integer_value(v['b'], bw, False)
+        signed_a, signed_b = sx(a, aw), sx(b, bw)
+        combine = sub if op.startswith('sub') else add
+        exact = combine(signed_a if signs[0] else a, signed_b if signs[1] else b)
+        mask = (1 << dw) - 1
+        limit = 1 << (dw - 1)
+        low, high = (-limit, limit - 1) if signs[2] else (0, mask)
+        hit = not low <= exact <= high
+        wrapped = exact & mask
+        value = sx(wrapped, dw) if signs[2] else wrapped
+        flags = relation(value, 0)
+        if value == 0:
+            flags |= Status.ZERO
+        if value < 0:
+            flags |= Status.NEGATIVE
+        if not 0 <= combine(a, b) <= mask:
+            flags |= Status.CARRY
+        if not -limit <= combine(signed_a, signed_b) < limit:
+            flags |= Status.SIGNED_OVERFLOW
+        dest = v['d']
+        chosen = self.registers[v.get('e', dest)] if hit else wrapped
+        self.registers[dest] = (self.registers[dest] & ~mask) | (chosen & mask)
+        self.write_c(v['c'], (int(flags) << 4) | int(hit))
 
     def bitop(self,op,v):
         w=self.width(v['width']); m=(1<<w)-1

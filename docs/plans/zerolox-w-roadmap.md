@@ -6,7 +6,7 @@ reference for implemented experimental behavior.
 
 ## Count today
 
-The current experimental inventory has **93 encoded forms** (90 major
+The current experimental inventory has **99 encoded forms** (96 major
 forms and three transfer minors), excluding the base R ISA. Count each
 encoding once, not each precision, mask, rounding mode or signedness
 value as a separate opcode.
@@ -15,14 +15,15 @@ value as a separate opcode.
 |---|---:|---|
 | W integer arithmetic and descriptive compares | 12 | 7 sized and 5 compact; includes two compare forms |
 | Scalar bit strings | 33 | 32 operations including two C-only bit tests; plus guarded binary bit form |
-| FP arithmetic and descriptive compares | 14 | 12 arithmetic encodings, 2 compare encodings |
+| FP arithmetic and descriptive compares | 16 | 14 arithmetic encodings, 2 compare encodings |
 | Numerical conversions | 3 | R integer ↔ W FP, W FP precision conversion |
 | Compound predicate/Boolean forms | 13 | 11 numerical predicate forms, 2 C Boolean forms |
 | Branch/select consumers | 8 | 3 retained, 5 added |
 | W/C/U memory, state and transfers | 10 | 2 memory, 5 C/U state, 3 transfer minors |
 | Explicit fixed-point arithmetic | 0 | Planned, not implemented |
+| Fixed integer POST | 4 | Add/subtract with preserve or substitute on range failure |
 | General POST | 0 | Planned, not implemented |
-| **Total** | **93** | |
+| **Total** | **99** | |
 
 See [the exact wire inventory](zerolox-w-v2.md) for individual opcodes.
 
@@ -35,12 +36,12 @@ programmable ALU.
 | Family | Uniform | Mixed | Result processing | Status |
 |---|---|---|---|---|
 | Integer | Shared width/sign | Independent width/sign per operand | Wrap or saturation | Compact + sized shared-sign forms implemented; independently signed arithmetic still planned |
-| FP | Shared format | Independent formats | Round once to destination format | FP32/64 add/sub/mul and conversions implemented; FP16/128 reserved for W128 |
+| FP | Shared format | Independent formats | Round once to destination format | FP32/64 add/sub/mul, FMA and conversions implemented; FP16/128 reserved for W128 |
 | Bitwise | Shared scalar bit-string width | Independent widths only where useful | Bit-field/shift/rotate semantics; partial writes | 32 candidate ops plus guarded form implemented provisionally |
 | Fixed point | Shared fractional scale | Independent fractional scales | Widen intermediate, rescale, round, wrap or saturate | Explicit arithmetic family still planned |
 
 Common arithmetic gaps: integer multiply (including product selection),
-division/remainder; FP divide, sqrt, FMA; mixed integer conversion and
+division/remainder; FP divide and sqrt; mixed integer conversion and
 width/sign rules; fixed-point multiply/accumulate and rounded rescale.
 Numerical min/max/clamp/median and fused combinations are workload
 candidates, not automatically allocated opcodes.
@@ -58,11 +59,11 @@ candidates, not automatically allocated opcodes.
   POST match is an optional longer form.
 - POST proposed sizes: common fixed 2-parcel encodings, extended 3-parcel,
   general 4-parcel, branch-capable 5-parcel (up to 8 parcels supported by
-  ISA). No POST allocation has been finalized.
+  ISA). Four fixed integer POST forms are implemented provisionally.
 - Proposed correction set: keep, preserve destination, replace with
   independent source, use comparison bound, zero, negate, absolute;
   reserve final action. Decide NEG/ABS overflow and FP signed-zero policy.
-  Decide P0 POST-match write, conversion of corrected result and local
+  The fixed integer forms write match to P0. Decide its use for general POST, conversion of corrected result and local
   FP exception consumption before freezing semantics.
 
 Ordinary saturation remains a compact numerical mode; arbitrary-bound

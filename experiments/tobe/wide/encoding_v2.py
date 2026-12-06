@@ -76,6 +76,15 @@ GUARD_OPS = tuple(n for n in BIT_NAMES if n not in UNARY|TESTS
                   and n not in ('bfextw','bfinsw','fshw','log3w'))
 form('bitguardw',0x159,3,a=5,b=5,d=5,width=3,c=3,cs=3,sel=6,op=5)
 
+# Fixed corrections. Compact forms preserve the old destination on range failure.
+for name, code in (('addkeepw', 0x15a), ('subkeepw', 0x15b)):
+    form(name, code, 2, a=5, b=5, d=5, width=2, signed=1, c=3)
+for name, code in (('addpostx', 0x15c), ('subpostx', 0x15d)):
+    form(name, code, 3, a=5, b=5, e=5, d=5, ad=4, bd=4, dd=4, c=3)
+form('fma', 0x15e, 2, a=5, b=5, e=5, d=5, fmt=1)
+form('fmamix', 0x15f, 4, a=5, b=5, e=5, d=5, af=4, bf=4, ef=4, df=4,
+     rounding=2, c=3)
+
 V2_OPS = {f.opcode:(name,f.parcels) for name,f in FORMS.items()}
 WIDTHS_EXT = (8,16,24,32,48,64,96,128)
 
