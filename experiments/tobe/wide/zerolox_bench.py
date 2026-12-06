@@ -3,16 +3,16 @@ import argparse
 from pathlib import Path
 
 from experiments.cpus.frontends.zerolox import family, raw
-from .zerolox_reference import Fault, Machine, PROFILES, ZLX3_EXPERIMENTAL
+from .zerolox_reference import Fault, Machine, PROFILES, ZLX3_V2
 from experiments.tobe.assembler.wide import (
     chunk, encode_branch, encode_fp, encode_integer, encode_select,
 )
 
 
 def demos():
-    yield ('FP32 overflow branch',
+    yield ('FP32 infinity branch',
            encode_fp('fmul', 3, 1, 2, condition=1) +
-           encode_branch(1, 11, 6) +
+           encode_branch(1, 13, 6) +
            raw(family(7, 1, 8)),
            {1: 0x7f7fffff, 2: 0x40000000})
     yield ('Signed compare and select',
@@ -44,7 +44,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('image', type=Path, nargs='?', help='flat little-endian image')
     parser.add_argument('--generation', choices=PROFILES,
-                        help='defaults to zlx1 for images, zlx3 for demos')
+                        help='defaults to zlx1 for images, zlx3-v2 for demos')
     parser.add_argument('--trace', action='store_true')
     parser.add_argument('--base', type=lambda value: int(value, 0), default=0)
     parser.add_argument('--sp', type=lambda value: int(value, 0), default=0)
@@ -52,7 +52,7 @@ def main():
     if (args := parser.parse_args()).image is None and args.base:
         parser.error('--base applies to flat images')
     profile = PROFILES[args.generation] if args.generation else (
-        PROFILES['zlx1'] if args.image else ZLX3_EXPERIMENTAL
+        PROFILES['zlx1'] if args.image else ZLX3_V2
     )
     try:
         programs = [(args.image.name, args.image.read_bytes(), {})] if args.image else demos()

@@ -2,7 +2,7 @@ import itertools
 import random
 import unittest
 from experiments.tobe.wide.encoding_v2 import FORMS, encode, decode, WIDTHS_EXT
-from experiments.tobe.wide.zerolox_reference import Machine,Fault,ZLX1,ZLX3_EXPERIMENTAL,ZLX3_V2
+from experiments.tobe.wide.zerolox_reference import Machine,Fault,ZLX1,ZLX3_V2
 from experiments.tobe.wide.zerolox_wide_v2 import Condition as C
 from experiments.tobe.wide.zerolox_fp import Status
 from experiments.tobe.assembler.wide import encode_integer,encode_fp,encode_fp_compare,encode_c_move
@@ -26,8 +26,7 @@ class V2Test(unittest.TestCase):
                 words=tuple(int.from_bytes(code[i:i+2],'little') for i in range(0,len(code),2))
                 self.assertEqual(decode(name,words),values)
                 self.assertEqual(len(code),2*f.parcels)
-                for profile in (ZLX1,ZLX3_EXPERIMENTAL):
-                    with self.assertRaises(Fault):Machine(code,profile,memory_size=64).step()
+                with self.assertRaises(Fault):Machine(code,ZLX1,memory_size=64).step()
 
     def test_integer_uniform_vs_sized(self):
         rng=random.Random(100)

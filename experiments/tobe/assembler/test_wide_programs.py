@@ -4,10 +4,11 @@ import unittest
 
 import assembler as r_assembler
 from model import Error
-import zlx3_w_exp_v1 as wide_assembler
+import zlx3_w_exp_v2 as wide_assembler
 
 from experiments.tobe.wide.zerolox_fp import Status
-from experiments.tobe.wide.zerolox_reference import Fault, Machine, ZLX1, ZLX3_EXPERIMENTAL
+from experiments.tobe.wide.zerolox_wide_v2 import Condition as C
+from experiments.tobe.wide.zerolox_reference import Fault, Machine, ZLX1, ZLX3_V2
 
 PROGRAMS = Path(__file__).resolve().parents[1] / 'wide' / 'programs'
 
@@ -17,7 +18,7 @@ class WidePrograms(unittest.TestCase):
         source = PROGRAMS / f'{name}.zlx'
         obj = wide_assembler.assemble(source.read_text(), str(source))
         program = wide_assembler.build_image(obj)
-        cpu = Machine(program, ZLX3_EXPERIMENTAL, memory_size=2048)
+        cpu = Machine(program, ZLX3_V2, memory_size=2048)
         return cpu.run(max_steps=1000)
 
     def test_transfers(self):
@@ -27,7 +28,7 @@ class WidePrograms(unittest.TestCase):
 
     def test_condition_loop(self):
         cpu = self.run_program('condition_loop')
-        self.assertEqual((cpu.read_r(24), cpu.read_r(25)), (4, Status.EQUAL))
+        self.assertEqual((cpu.read_r(24), cpu.read_r(25)), (4, C.EQUAL))
 
     def test_condition_stack(self):
         cpu = self.run_program('condition_stack')
@@ -40,7 +41,7 @@ class WidePrograms(unittest.TestCase):
         actual = tuple(cpu.read_r(i) for i in (24,25,26,27))
         exceptions = Status.OVERFLOW | Status.INEXACT
         self.assertEqual(actual, (1, 0x3f800000,
-                                 Status.GREATER | Status.INF | exceptions, exceptions))
+                                 C.GREATER | C.INF | C.INEXACT, exceptions))
         self.assertEqual(cpu.wide.read_c(1), 0)
 
     def test_mixed_fp(self):
@@ -51,19 +52,19 @@ class WidePrograms(unittest.TestCase):
     def test_chunks_and_carry(self):
         cpu = self.run_program('chunks_and_carry')
         actual = tuple(cpu.read_r(i) for i in (24,25,26,27))
-        self.assertEqual(actual, (0xff34, Status.GREATER | Status.CARRY, 1,
-                                 Status.EQUAL | Status.ZERO | Status.CARRY))
+        self.assertEqual(actual, (0xff34, C.GREATER | C.CARRY, 1,
+                                 C.EQUAL | C.ZERO | C.CARRY))
 
     def test_mixed_call(self):
         cpu = self.run_program('mixed_call')
         actual = tuple(cpu.read_r(i) for i in (2,3,24,25))
-        self.assertEqual(actual, (0x400, 0x20, 0x80, Status.GREATER))
+        self.assertEqual(actual, (0x400, 0x20, 0x80, C.GREATER))
 
     def test_t4_joint_carry_and_signed_overflow(self):
         cpu = self.run_program('joint_flags')
         self.assertEqual(cpu.read_r(24), 0)
-        self.assertEqual(cpu.read_r(25), Status.EQUAL | Status.ZERO |
-                         Status.SIGNED_OVERFLOW | Status.CARRY)
+        self.assertEqual(cpu.read_r(25), C.EQUAL | C.ZERO |
+                         C.SIGNED_OVERFLOW | C.CARRY)
 
 
 class WideFrontend(unittest.TestCase):
@@ -71,37 +72,37 @@ class WideFrontend(unittest.TestCase):
         source = (
             'fcmp w31:f32, w30:f64, c1\n'
             'fcmp w31:f32, w30:f64, c2, 0x2\n'
-            'fcmpm.f64 w29, w28, c3, 0x1008\n'
-            'fcmpm.f64 w29, w28, c4, 0x8\n'
-            'fcmpm.f64 w27, w28, c5, 0x1008\n'
-            'bc c3, 12, #invalid\n'
+            'fcmpm.f64 w29, w28, c3, 0x1080\n'
+            'fcmpm.f64 w29, w28, c4, 0x80\n'
+            'fcmpm.f64 w27, w28, c5, 0x1080\n'
+            'bc c3, 7, #invalid\n'
             'get a0, 1\n'
             'invalid:\n'
             'rdexc a1\n'
         )
         code = wide_assembler.build_image(wide_assembler.assemble(source))
         self.assertEqual(code[:4], bytes.fromhex('3e50e4f3'))
-        self.assertEqual(code[8:14], bytes.fromhex('7a50c5070810'))
-        cpu = Machine(code, ZLX3_EXPERIMENTAL)
+        self.assertEqual(code[8:14], bytes.fromhex('7a50c5078010'))
+        cpu = Machine(code, ZLX3_V2)
         cpu.wide.registers[27:32] = [0x7ff8000000000000, 0x7ff0000000000000,
                                      0x7ff0000000000001, 0, 0xbf800000]
         cpu.run()
-        self.assertEqual(cpu.wide.read_c(1), Status.LESS | Status.NEGATIVE | Status.ZERO)
-        self.assertEqual(cpu.wide.read_c(2), Status.NEGATIVE | Status.ZERO)
-        self.assertEqual(cpu.wide.read_c(3), Status.UNORDERED | Status.INVALID)
-        self.assertEqual(cpu.wide.read_c(4), Status.UNORDERED)
-        self.assertEqual(cpu.wide.read_c(5), Status.UNORDERED)
+        self.assertEqual(cpu.wide.read_c(1), C.LESS | C.NEGATIVE | C.ZERO)
+        self.assertEqual(cpu.wide.read_c(2), C.NEGATIVE | C.ZERO)
+        self.assertEqual(cpu.wide.read_c(3), C.UNORDERED | C.NAN)
+        self.assertEqual(cpu.wide.read_c(4), C.UNORDERED)
+        self.assertEqual(cpu.wide.read_c(5), C.UNORDERED | C.NAN)
         self.assertEqual((cpu.read_r(24), cpu.read_r(25)), (0, 0x1000))
-        masked_only = Machine(code[14:20], ZLX3_EXPERIMENTAL)
+        masked_only = Machine(code[14:20], ZLX3_V2)
         masked_only.wide.registers[28:30] = cpu.wide.registers[28:30]
         masked_only.run()
-        self.assertEqual(masked_only.wide.read_c(4), Status.UNORDERED)
+        self.assertEqual(masked_only.wide.read_c(4), C.UNORDERED)
         self.assertEqual(masked_only._u_exceptions, Status.INVALID)
 
     def test_float_compare_reserved_format_and_masked_bits_fault(self):
         for payload in ('00500200', '405000100000'):
             with self.subTest(payload=payload), self.assertRaisesRegex(Fault, 'reserved'):
-                Machine(bytes.fromhex(payload), ZLX3_EXPERIMENTAL).run()
+                Machine(bytes.fromhex(payload), ZLX3_V2).run()
 
     def test_rounded_mixed_and_uniform_forms(self):
         source = (
@@ -112,12 +113,12 @@ class WideFrontend(unittest.TestCase):
         code = wide_assembler.build_image(wide_assembler.assemble(source))
         self.assertEqual(len(code), 12)
         self.assertEqual(int.from_bytes(code[:2], 'little') >> 6, 0x13a)
-        cpu = Machine(code, ZLX3_EXPERIMENTAL)
+        cpu = Machine(code, ZLX3_V2)
         cpu.wide.registers[1:3] = [0x3f800000, 0x3e70000000000000]  # 1 and 2**-24
         cpu.wide.registers[6:8] = [0xbf800000, 0xb3800000]
         cpu.run()
         self.assertEqual(cpu.wide.registers[3:6], [0x3f800000, 0x3f800001, 0xbf800001])
-        self.assertEqual(cpu.wide.read_c(1), Status.LESS | Status.NEGATIVE | Status.INEXACT)
+        self.assertEqual(cpu.wide.read_c(1), C.LESS | C.NEGATIVE | C.INEXACT)
 
     def test_conversions_and_sticky_exceptions(self):
         source = (
@@ -130,7 +131,7 @@ class WideFrontend(unittest.TestCase):
             'rdexc a5\n'
         )
         code = wide_assembler.build_image(wide_assembler.assemble(source))
-        cpu = Machine(code, ZLX3_EXPERIMENTAL)
+        cpu = Machine(code, ZLX3_V2)
         cpu.registers[24] = 0xffffffff
         cpu.wide.registers[2:4] = [0xc00c000000000000, 0x7ff8000000000000]
         cpu.run()
@@ -142,7 +143,7 @@ class WideFrontend(unittest.TestCase):
     def test_versioned_objects_and_compatible_r_bytes(self):
         source = 'get t0, &end\naddi t0, 1\nend:'
         obj = wide_assembler.assemble(source)
-        self.assertEqual(obj['target'], 'zlx3-w-exp-v1')
+        self.assertEqual(obj['target'], 'zlx3-w-exp-v2')
         self.assertEqual(wide_assembler.build_image(json.loads(json.dumps(obj))),
                          r_assembler.build_image(r_assembler.assemble(source)))
         with self.assertRaises(Error):
@@ -171,7 +172,7 @@ class WideFrontend(unittest.TestCase):
         code = wide_assembler.build_image(obj)
         displacement = int.from_bytes(code[pc+4:pc+6], 'little', signed=True)
         self.assertEqual(pc + 2*displacement, labels['far']['value'])
-        cpu = Machine(code, ZLX3_EXPERIMENTAL).run(max_steps=10)
+        cpu = Machine(code, ZLX3_V2).run(max_steps=10)
         self.assertEqual(cpu.read_r(24), 7)
 
     def test_invalid_w_source_reports_location(self):

@@ -1,18 +1,7 @@
-#!/usr/bin/env python3
-"""Assemble and optionally run the experimental R/W/C source dialect."""
-import argparse
-import json
-from pathlib import Path
+"""Operand parsing and encoding for the shared W instruction forms."""
 import re
-import sys
-
-# The existing assembler uses sibling imports and runs as a script.
-if __name__ == '__main__':
-    sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
-
-import image
-import linker
 import syntax
+
 from model import Error
 from values import expr, reg
 
@@ -21,12 +10,6 @@ from experiments.tobe.wide.encoding import (
     C_STATE_OPS, FP_COMPARES, FP_CONVERSIONS, FP_OPS, INTEGER_OPS, ROUNDING,
     TRANSFERS, WIDE_OPS,
 )
-from experiments.tobe.wide.zerolox_bench import print_run
-from experiments.tobe.wide.zerolox_reference import Fault, Machine, ZLX3_EXPERIMENTAL
-
-FORMAT = 'zerolox-wide-experiment-object-v1'
-TARGET = 'zlx3-w-exp-v1'
-SYNTAX = 'zerolox-wide-source-v1'
 R_TARGET = 'zerolox1-emu-v6'
 
 SIZES = {**{op: parcels * 2 for op, parcels in WIDE_OPS.values()},
@@ -216,6 +199,8 @@ def encode(record, symbols, pc):
             test = SELECT_CODES.get(args[4].lower())
             if test is None:
                 test = expr(args[4], symbols, pc)
+            if test == 7:
+                raise Error('FP overflow lives in U')
             return wide.encode_select(*(register(a, 'w') for a in args[:3]),
                                       register(args[3], 'c'), test)
         if op in C_STATE_OPS:
@@ -240,50 +225,3 @@ def encode(record, symbols, pc):
         raise Error(f'unknown W operation {op}')
     except ValueError as error:
         raise Error(str(error)) from None
-
-
-def assemble(source, filename='<input>'):
-    return syntax.assemble(source, filename, target=R_TARGET, extension=sys.modules[__name__])
-
-
-def link(obj):
-    return linker.link(obj, extension=sys.modules[__name__])
-
-
-def build_image(obj):
-    return image.build_image(obj, extension=sys.modules[__name__])
-
-
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--version', action='version', version=f'{SYNTAX} / {TARGET}')
-    parser.add_argument('source', type=Path)
-    parser.add_argument('--object', type=Path, help='write a versioned JSON object')
-    parser.add_argument('-o', '--output', type=Path, help='write a flat image')
-    parser.add_argument('--run', action='store_true', help='run on the experimental ZLX-3 bench')
-    parser.add_argument('--trace', action='store_true', help='show retired parcels while running')
-    parser.add_argument('--steps', type=int, default=100_000)
-    args = parser.parse_args()
-    if args.trace and not args.run:
-        parser.error('--trace requires --run')
-    try:
-        obj = assemble(args.source.read_text(), str(args.source))
-        listing, _ = link(obj)
-        code = build_image(obj)
-        if args.object:
-            args.object.write_text(json.dumps(obj, indent=2)+'\n')
-        if args.output:
-            args.output.write_bytes(code)
-        print(f'{SYNTAX} / {TARGET}')
-        for pc, size, op, line in listing:
-            print(f'{pc:06x}  {size} B  {op:<12} line {line}')
-        if args.run:
-            machine = Machine(code, ZLX3_EXPERIMENTAL, trace=args.trace).run(max_steps=args.steps)
-            print_run(machine, len(code))
-    except (Error, Fault, OSError, RuntimeError, ValueError) as error:
-        parser.exit(1, f'{error}\n')
-    return 0
-
-
-if __name__ == '__main__':
-    sys.exit(main())

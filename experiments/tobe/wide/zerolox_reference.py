@@ -5,7 +5,6 @@ from operator import add, and_, eq, ge, lt, ne, or_, sub, xor
 from experiments.cpus.base import MASK, O, T, sx
 from experiments.cpus.frontends.zerolox import ZeroloxFrontend, clamp_pc
 from .encoding import TRANSFERS, WIDE_OPS
-from .zerolox_wide import WideState
 from .zerolox_wide_v2 import WideStateV2
 from .encoding_v2 import V2_OPS
 
@@ -22,13 +21,11 @@ class Fault(ValueError):
 class Profile:
     name: str
     wide_bits: int = 0
-    c_version: int = 1
 
 
 ZLX1 = Profile('zlx1')
-ZLX3_EXPERIMENTAL = Profile('zlx3', wide_bits=64)
-ZLX3_V2 = Profile('zlx3-v2', wide_bits=64, c_version=2)
-PROFILES = {profile.name: profile for profile in (ZLX1, ZLX3_EXPERIMENTAL, ZLX3_V2)}
+ZLX3_V2 = Profile('zlx3-v2', wide_bits=64)
+PROFILES = {profile.name: profile for profile in (ZLX1, ZLX3_V2)}
 
 ALU = {
     O.ADD: add, O.SUB: sub, O.AND: and_, O.OR: or_, O.XOR: xor,
@@ -64,7 +61,7 @@ class Machine:
         self.memory[base:base + len(image)] = image
         self.frontend = MemoryFrontend(image, base, self.memory)
         self.registers = [0] * 32
-        self.wide = (WideStateV2 if profile.c_version == 2 else WideState)(profile.wide_bits) if profile.wide_bits else None
+        self.wide = WideStateV2(profile.wide_bits) if profile.wide_bits else None
         self._u_exceptions = 0  # Accrued FP exceptions for this thread.
         self.pc = base
         self.retired = 0
@@ -95,8 +92,6 @@ class Machine:
             opcode = first >> 6
             wide_form = (TRANSFERS.get(first >> 11), 1) if first & 1 else WIDE_OPS.get(opcode)
             if not first & 1 and opcode in V2_OPS:
-                if self.profile.c_version != 2:
-                    raise ValueError('reserved W v2 instruction')
                 wide_form = V2_OPS[opcode]
             if wide_form and wide_form[0] is not None:
                 if self.wide is None:

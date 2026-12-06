@@ -8,8 +8,8 @@ loop:
 subw.u w1:8lo, w1:8lo, w2:8lo
 addi a0, 1
 cmpw.u w1:8lo, w0:8lo, c2
-bc c2, 2, #loop
-bc.not c2, 1, #failed
+bc c2, 6, #loop
+bc.not c2, 5, #failed
 cmov a1, c2
 b #done
 failed:

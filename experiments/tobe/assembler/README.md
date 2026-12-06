@@ -37,21 +37,21 @@ See `INSTRUCTIONS.md` for the current complete enum-form inventory, experimental
 
 ## Experimental ZLX-3 W assembler
 
-See the [v1 instruction reference](../../../documents/plans/zerolox-w-v1.md) for the full wire map.
+See the [W/C instruction inventory](../../../docs/plans/zerolox-w-v2.md) for the full wire map.
 
-Use `zlx3_w_exp_v1.py` to assemble R, W, and C instructions in the
+Use `zlx3_w_exp_v2.py` to assemble R, W, and C instructions in the
 same image for the [W instruction bench](../wide/README.md).
 
 ```sh
-python experiments/tobe/assembler/zlx3_w_exp_v1.py \
+python experiments/tobe/assembler/zlx3_w_exp_v2.py \
   experiments/tobe/wide/programs/fp_nonfinite.zlx --run --trace
 ```
 
-`--object` writes a JSON object tagged `zlx3-w-exp-v1` with source
-syntax `zerolox-wide-source-v1`. Its R instructions use the
+`--object` writes a JSON object tagged `zlx3-w-exp-v2` with source
+syntax `zerolox-wide-source-v2`. Its R instructions use the
 `zerolox1-emu-v6` encoding. The original `assembler.py` entry point
 accepts the existing R targets and their object format. Flat binaries
-carry no version tag, so use the W bench's `zlx3` profile for mixed images.
+carry no version tag, so use the W bench's `zlx3-v2` profile for mixed images.
 Python tests can also call the raw parcel encoders in
 `experiments.tobe.assembler.wide` directly.
 
@@ -61,8 +61,8 @@ Python tests can also call the raw parcel encoders in
 | Mixed FP with destination format first | `fadd.mix w0:f32, w1:f64, w2:f64` |
 | Sized integer wrap or saturation | `addw.u.sat w0:8hi, w1:8lo, w2:8lo, c1` |
 | Compare and carry chains | `cmpw.s w1:16lo, w2:16lo, c1`, `adcw.u w0, w1, w2, c2, c1` |
-| Condition branch | `bc c1, 14, #fallback`, `bcm.not c1, 0x0300, #finite` |
-| Select by a named C test | `selw w0, w1, w2, c1, overflow` |
+| Condition branch | `bc c1, 13, #fallback`, `bcm.not c1, 0x3000, #finite` |
+| Select by a named C test | `selw w0, w1, w2, c1, carry` |
 | W memory and transfers | `ldw.64 w0, [t0, 8]`, `stw.32 w0, [t0]`, `movein w0, a0`, `movez a0, w0`, `movew w1, w0` |
 | C and U access | `cmov t0, c1`, `cmov c2, t0`, `cmov c3, c2`, `cpush c1`, `cpop c1`, `cclr c1`, `rdexc t1` |
 

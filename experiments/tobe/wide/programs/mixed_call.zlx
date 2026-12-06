@@ -2,7 +2,7 @@ get sp, 0x400
 get rp, 0x20
 get t0, 0x80
 get t1, 0x7f
-get t2, 0x0004
+get t2, 0x0040
 cmov c1, t2
 bcall21 #choose
 cmov a1, c1

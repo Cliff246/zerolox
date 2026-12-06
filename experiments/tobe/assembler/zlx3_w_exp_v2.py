@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 if __name__ == '__main__':
     sys.path.insert(0,str(Path(__file__).resolve().parents[3]))
-import zlx3_w_exp_v1 as v1
+import wide_operands
 import syntax
 import linker
 import image
@@ -19,31 +19,29 @@ from experiments.tobe.wide.zerolox_bench import print_run
 FORMAT='zerolox-wide-experiment-object-v2'
 TARGET='zlx3-w-exp-v2'
 SYNTAX='zerolox-wide-source-v2'
-R_TARGET=v1.R_TARGET
-is_register=v1.is_register
+R_TARGET=wide_operands.R_TARGET
+is_register=wide_operands.is_register
 
 def accepts(op):
-    return op in FORMS or v1.accepts(op)
+    return op in FORMS or wide_operands.accepts(op)
 
 def instruction_size(record):
     name=record['operation']
-    return FORMS[name].parcels*2 if name in FORMS else v1.instruction_size(record)
+    return FORMS[name].parcels*2 if name in FORMS else wide_operands.instruction_size(record)
 
 def encode(record,symbols,pc):
     name=record['operation']
     args=record['args']
     if name not in FORMS:
-        if name=='selw' and len(args)==5 and args[-1].lower() in ('overflow','7'):
-            raise Error('FP overflow lives in U in v2')
-        return v1.encode(record,symbols,pc)
+        return wide_operands.encode(record,symbols,pc)
     form=FORMS[name]
-    v1.count_args(name,args,len(form.fields))
+    wide_operands.count_args(name,args,len(form.fields))
     vals={}
     for (key,n),raw in zip(form.fields,args):
         if key in ('c','cs') or name.startswith('pbool') and key in ('a','b','e'):
-            vals[key]=v1.register(raw,'c')
+            vals[key]=wide_operands.register(raw,'c')
         elif key in ('a','b','d','e','f'):
-            vals[key]=v1.register(raw,'w')
+            vals[key]=wide_operands.register(raw,'w')
         else:
             value=expr(raw,symbols,pc)
             if key=='disp':

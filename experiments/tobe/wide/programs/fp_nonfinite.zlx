@@ -5,11 +5,11 @@ movein w1, t0
 movein w2, t1
 movein w4, t2
 fmul.f32 w3, w1, w2, c1
-bcm c1, 0x0300, #fallback
+bcm c1, 0x3000, #fallback
 get a0, 0
 b #record
 fallback:
-selw w3, w4, w3, c1, overflow
+selm w4, w3, w3, c1, 0x32, 0
 get a0, 1
 record:
 movez a1, w3

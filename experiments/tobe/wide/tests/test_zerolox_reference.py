@@ -2,7 +2,9 @@ import unittest
 
 from experiments.cpus.frontends.zerolox import family, major, minor, raw
 from ..zerolox_fp import Status
-from ..zerolox_reference import Fault, Machine, ZLX1, ZLX3_EXPERIMENTAL
+from ..zerolox_wide_v2 import Condition as C
+from ..zerolox_wide import FP_EXCEPTIONS
+from ..zerolox_reference import Fault, Machine, ZLX1, ZLX3_V2
 from experiments.tobe.assembler.wide import (
     chunk, encode_branch, encode_c_move, encode_c_state, encode_exception_read,
     encode_fp, encode_integer, encode_mask_branch, encode_memory, encode_select,
@@ -13,16 +15,16 @@ from experiments.tobe.assembler.wide import (
 class ReferenceTest(unittest.TestCase):
     def test_condition_slot_bit_positions(self):
         by_slot = (
-            (Status.LESS, Status.EQUAL, Status.GREATER, Status.UNORDERED),
-            (Status.ZERO, Status.NEGATIVE, Status.CARRY, Status.SIGNED_OVERFLOW),
-            (Status.NAN, Status.INF, Status.SUBNORMAL, Status.INEXACT),
-            (Status.INVALID, Status.DIVZERO, Status.OVERFLOW, Status.UNDERFLOW),
+            (C.P0, C.P1, C.P2, C.P3),
+            (C.LESS, C.EQUAL, C.GREATER, C.UNORDERED),
+            (C.ZERO, C.NEGATIVE, C.CARRY, C.SIGNED_OVERFLOW),
+            (C.NAN, C.INF, C.SUBNORMAL, C.INEXACT),
         )
         self.assertEqual(tuple(flag.value for slot in by_slot for flag in slot),
                          tuple(1 << bit for bit in range(16)))
 
     def wide_machine(self, code, values=None, **kwargs):
-        cpu = Machine(code, ZLX3_EXPERIMENTAL, memory_size=256, **kwargs)
+        cpu = Machine(code, ZLX3_V2, memory_size=256, **kwargs)
         for reg, bits in (values or {}).items():
             cpu.wide.registers[reg] = bits
         return cpu
@@ -30,17 +32,17 @@ class ReferenceTest(unittest.TestCase):
     def test_pc_underflow_saturates_for_r_and_w_branches(self):
         short = raw(minor(6, 31, 30))
         long = raw(major('b21', 31), 0xfffe)
-        for code in (short, long, encode_branch(1, 0, -4), encode_mask_branch(1, 1, -4)):
+        for code in (short, long, encode_branch(1, 4, -4), encode_mask_branch(1, C.LESS, -4)):
             with self.subTest(code=code.hex()):
                 cpu = self.wide_machine(code)
-                cpu.wide.write_c(1, Status.LESS)
+                cpu.wide.write_c(1, C.LESS)
                 cpu.step()
                 self.assertEqual(cpu.pc, 0)
 
     def test_generation_boundaries(self):
         r = raw(family(7, 9, 8))
         w = encode_transfer('movein', 1, 8)
-        for profile in (ZLX1, ZLX3_EXPERIMENTAL):
+        for profile in (ZLX1, ZLX3_V2):
             self.assertEqual(Machine(r, profile).run().read_r(8), 9)
         for w_instruction in (w, encode_fp('fadd', 0, 1, 2)):
             cpu = Machine(r + w_instruction, ZLX1)
@@ -55,13 +57,13 @@ class ReferenceTest(unittest.TestCase):
         # max finite FP32 * 2 overflows and takes the branch, skipping getpos.
         kernel = (encode_fp('fmul', 3, 1, 2, condition=0) +
                   encode_fp('fmul', 4, 1, 2, condition=7) +
-                  encode_branch(7, 14, 6) + raw(family(7, 1, 8)) +
+                  encode_branch(7, 13, 6) + raw(family(7, 1, 8)) +
                   encode_transfer('movez', 9, 4))
         cpu = self.wide_machine(kernel, {1: 0x7f7fffff, 2: 0x40000000}, trace=True).run()
         self.assertEqual(cpu.wide.registers[3:5], [0x7f800000] * 2)
         self.assertEqual(cpu.wide.read_c(0), 0)
         self.assertEqual(cpu.wide.read_c(7),
-                         Status.GREATER | Status.INF | Status.OVERFLOW | Status.INEXACT)
+                         C.GREATER | C.INF | C.INEXACT)
         self.assertEqual((cpu.read_r(8), cpu.read_r(9)), (0, 0x7f800000))
         self.assertEqual((cpu.retired, cpu.parcels), (4, 7))
         self.assertEqual([entry[0] for entry in cpu.trace], [0, 4, 8, 14])
@@ -95,31 +97,32 @@ class ReferenceTest(unittest.TestCase):
                 code = encode_fp(op, 0, 1, 2, condition=1)
                 cpu = self.wide_machine(code, {0: (1 << 64) - 1, 1: a, 2: b}).run()
                 self.assertEqual(cpu.wide.registers[0], expected)
-                self.assertEqual(cpu.wide.read_c(1), flags)
+                self.assertEqual(cpu.wide.read_status(1), flags & 0xfff)
+                self.assertEqual(cpu._u_exceptions, flags & FP_EXCEPTIONS)
 
     def test_integer_saturation_subword_and_status(self):
-        for addend, carry in ((10, Status.CARRY), (5, 0)):
+        for addend, carry in ((10, C.CARRY), (5, 0)):
             code = encode_integer('addw', 3, 1, 2, sizes=(0, 0, chunk(8, True)),
                                   condition=1, saturating=True)
             cpu = self.wide_machine(code, {1: 250, 2: addend, 3: 0xdeadbeef00001234}).run()
             self.assertEqual(cpu.wide.registers[3], 0xdeadbeef0000ff34)
-            self.assertEqual(cpu.wide.read_c(1), Status.GREATER | carry)
+            self.assertEqual(cpu.wide.read_c(1), C.GREATER | carry)
         code = encode_integer('addw', 3, 1, 2, sizes=(chunk(16), chunk(16), chunk(8, True)),
                               condition=1, saturating=True)
         cpu = self.wide_machine(code, {1: 256, 2: 1, 3: 0x1234}).run()
         self.assertEqual(cpu.wide.registers[3], 0xff34)
-        self.assertEqual(cpu.wide.read_c(1), Status.GREATER | Status.CARRY | Status.SIGNED_OVERFLOW)
+        self.assertEqual(cpu.wide.read_c(1), C.GREATER | C.CARRY | C.SIGNED_OVERFLOW)
 
     def test_integer_range_flags_are_independent_of_signed_mode(self):
-        range_flags = Status.CARRY | Status.SIGNED_OVERFLOW
+        range_flags = C.CARRY | C.SIGNED_OVERFLOW
         cases = (
             ('addw', 0x01, 0x01, False, 0),
-            ('addw', 0xff, 0x01, False, Status.CARRY),
-            ('addw', 0x7f, 0x01, False, Status.SIGNED_OVERFLOW),
+            ('addw', 0xff, 0x01, False, C.CARRY),
+            ('addw', 0x7f, 0x01, False, C.SIGNED_OVERFLOW),
             ('addw', 0x80, 0x80, False, range_flags),
-            ('adcw', 0x7f, 0x7f, True, Status.SIGNED_OVERFLOW),
+            ('adcw', 0x7f, 0x7f, True, C.SIGNED_OVERFLOW),
             ('subw', 0x7f, 0x80, False, range_flags),
-            ('sbbw', 0x80, 0x00, True, Status.SIGNED_OVERFLOW),
+            ('sbbw', 0x80, 0x00, True, C.SIGNED_OVERFLOW),
         )
         for op, left, right, carry_in, expected in cases:
             for signed in (False, True):
@@ -127,12 +130,12 @@ class ReferenceTest(unittest.TestCase):
                     code = encode_integer(op, 3, 1, 2, sizes=(0, 0, 0), signed=signed,
                                           condition=1, carry_in=2 if carry_in else 0)
                     cpu = self.wide_machine(code, {1: left, 2: right})
-                    cpu.wide.write_c(2, Status.CARRY)
+                    cpu.wide.write_c(2, C.CARRY)
                     cpu.run()
                     self.assertEqual(cpu.wide.read_c(1) & range_flags, expected)
 
     def test_integer_compare_and_select(self):
-        for signed, result, flags in ((True, 0xa, Status.LESS), (False, 0xb, Status.GREATER)):
+        for signed, result, flags in ((True, 0xa, C.LESS), (False, 0xb, C.GREATER)):
             code = (encode_integer('cmpw', 0, 1, 2, signed=signed, condition=1) +
                     encode_select(0, 3, 4, 1, 2))
             cpu = self.wide_machine(code, {1: 0x80, 2: 0x7f, 3: 0xa, 4: 0xb}).run()
@@ -140,9 +143,9 @@ class ReferenceTest(unittest.TestCase):
             self.assertEqual(cpu.wide.registers[0], result)
 
     def test_mask_branch(self):
-        mask = Status.NAN | Status.INF
+        mask = C.NAN | C.INF
         skip = raw(family(7, 1, 8))
-        for flags in (Status.NAN, Status.INF, mask, Status.OVERFLOW, Status(0)):
+        for flags in (C.NAN, C.INF, mask, C.P0, C(0)):
             for invert in (False, True):
                 code = encode_mask_branch(7, mask, 8, invert=invert) + skip
                 cpu = self.wide_machine(code)
@@ -187,12 +190,12 @@ class ReferenceTest(unittest.TestCase):
         for op, sp in (('cpush', 1), ('cpop', 255)):
             cpu = self.wide_machine(encode_c_state(op, 7))
             cpu.registers[2] = sp
-            cpu.wide.write_c(7, Status.INF)
+            cpu.wide.write_c(7, C.INF)
             before = bytes(cpu.memory)
             with self.assertRaises(Fault):
                 cpu.step()
             self.assertEqual((cpu.pc, cpu.retired, cpu.read_r(2)), (0, 0, sp))
-            self.assertEqual(cpu.wide.read_c(7), Status.INF)
+            self.assertEqual(cpu.wide.read_c(7), C.INF)
             self.assertEqual(bytes(cpu.memory), before)
 
     def test_accrued_exceptions_are_independent_of_c(self):
@@ -210,7 +213,7 @@ class ReferenceTest(unittest.TestCase):
         self.assertEqual(cpu.read_r(8), overflow)
         self.assertEqual(cpu.read_r(9), overflow | Status.INVALID)
         self.assertEqual(cpu.wide.read_c(0), 0)
-        self.assertEqual(cpu.wide.read_c(1), Status.GREATER)
+        self.assertEqual(cpu.wide.read_c(1), C.GREATER)
         self.assertEqual(self.wide_machine(encode_exception_read(8)).run().read_r(8), 0)
         with self.assertRaises(Fault):
             Machine(encode_exception_read(8), ZLX1).step()
@@ -225,7 +228,7 @@ class ReferenceTest(unittest.TestCase):
                     encode_integer(consumer, 6, 3, 4, sizes=sizes, condition=7, carry_in=7))
             cpu = self.wide_machine(code, {1: left, 2: right, 3: 47, 4: 0}).run()
             self.assertEqual(cpu.wide.registers[6], high)
-            self.assertEqual(cpu.wide.read_c(7), Status.GREATER)
+            self.assertEqual(cpu.wide.read_c(7), C.GREATER)
 
     def test_transfers_and_unaligned_memory(self):
         code = (encode_memory('stw', 1, 8, -1) + encode_memory('ldw', 2, 8, -1) +

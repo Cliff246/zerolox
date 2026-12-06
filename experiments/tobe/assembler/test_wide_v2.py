@@ -1,5 +1,4 @@
 import unittest
-import zlx3_w_exp_v1 as v1
 import zlx3_w_exp_v2 as v2
 from model import Error
 from experiments.tobe.wide.encoding_v2 import FORMS
@@ -41,12 +40,13 @@ end:
         cpu=Machine(code,ZLX3_V2).run()
         self.assertEqual(cpu.read_r(24),16)
         self.assertEqual(cpu.wide.read_c(1),Condition.P0)
-        with self.assertRaises(Error):v1.build_image(obj)
-        with self.assertRaises(Error):v2.build_image(v1.assemble('movew w0, w1'))
+        with self.assertRaises(Error):
+            v2.build_image(dict(obj, target='zlx3-w-exp-v1'))
 
     def test_bad_fields(self):
         for source in ('pcmpw w0, w1, c8, 0, 0, 1',
                        'pcmpw w0, w1, c1, 4, 0, 1',
                        'bcpat c1, 1, 1, 0, 3',
-                       'selw w0, w1, w2, c1, overflow'):
+                       'selw w0, w1, w2, c1, overflow',
+                       'selw w0, w1, w2, c1, 0x7'):
             with self.assertRaises(Error):v2.build_image(v2.assemble(source))

@@ -1,7 +1,7 @@
 # Provisional ZLX-3 W/C v2 implementation inventory
 
 This is an experimental functional profile, not a permanent ISA allocation.
-The v1 profile and object formats remain unchanged. Select `zlx3-v2`
+Select `zlx3-v2`
 explicitly for flat binary images. Source uses `zlx3_w_exp_v2.py`; its
 object version is distinct from v1. W is scalar, 32 x 64 bits; C is 8 x
 16 bits (C0 reads zero and discards writes).

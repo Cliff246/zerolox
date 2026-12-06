@@ -27,7 +27,7 @@ testing opcode definitions and encodings.
 - `mvw` (move wide), `wmv` (wide move), and `wmvw` (wide move wide)
   are the W-transfer names in the ISA enum. The Python W bench has
   its own current spellings and slot assignments, listed in the
-  [W v1 plan](../documents/plans/zerolox-w-v1.md#wide-transfer-names).
+  [W instruction inventory](plans/zerolox-w-v2.md).
 
 w = watched and may be redone
 p = pending
@@ -168,74 +168,7 @@ minors
 
 ## Experimental W64, C and U instructions
 
-These assignments are for the Python `zlx3-w-exp-v1` bench under
-`experiments/tobe`. The confirmed ZLX-1 R instructions are listed
-above. Parcel layouts, reserved bits, numerical semantics, and
-source examples are in the [W v1 plan](../documents/plans/zerolox-w-v1.md).
-
-Parcels | Instruction | Opcode | Options and behavior
-
-majors:
-
-    2 | fadd                 | 0x120 | Full mixed. Left, right and result formats are independent. Nearest-even.
-    2 | fadd                 | 0x121 | Uniform FP32. C destination and rounding.
-    2 | fadd                 | 0x122 | Uniform FP64. C destination and rounding.
-    2 | fsub                 | 0x123 | Full mixed. Left, right and result formats are independent. Nearest-even.
-    2 | fsub                 | 0x124 | Uniform FP32. C destination and rounding.
-    2 | fsub                 | 0x125 | Uniform FP64. C destination and rounding.
-    2 | fmul                 | 0x126 | Full mixed. Left, right and result formats are independent. Nearest-even.
-    2 | fmul                 | 0x127 | Uniform FP32. C destination and rounding.
-    2 | fmul                 | 0x128 | Uniform FP64. C destination and rounding.
-    3 | addw                 | 0x129 | Add. Three chunk descriptors, signedness, optional saturation and C destination.
-    3 | subw                 | 0x12A | Subtract. Three chunk descriptors, signedness, optional saturation and C destination.
-    3 | negw                 | 0x12B | Negate. Source and destination chunks, signedness, optional saturation and C destination.
-    3 | absw                 | 0x12C | Absolute value. Source and destination chunks, signedness, optional saturation and C destination.
-    3 | cmpw                 | 0x12D | Compare. Two source chunks, signedness and C destination.
-    3 | adcw                 | 0x12E | Add with carry. Options as addw, plus a C source for carry-in.
-    3 | sbbw                 | 0x12F | Subtract with borrow. Options as subw, plus a C source for borrow-in.
-    2 | bc, bc.not           | 0x130 | Test one of 16 C bits. Optional inversion. Signed 11-bit parcel displacement.
-    2 | selw                 | 0x131 | Select a complete W value from two W sources. C source and 3-bit test.
-    2 | ldw                  | 0x132 | Raw load, zero-extended. R base, signed 9-bit byte offset, 8/16/32/64-bit width.
-    2 | stw                  | 0x133 | Store low W bits. R base, signed 9-bit byte offset, 8/16/32/64-bit width.
-    3 | bcm, bcm.not         | 0x134 | Test any bit selected by a 16-bit C mask. Optional inversion. Signed 16-bit parcel displacement.
-    1 | cclr                 | 0x135 | Clear one C register.
-    1 | cpush                | 0x136 | Push one C register into a two-byte stack slot.
-    1 | cpop                 | 0x137 | Pop one C register from a two-byte stack slot.
-    2 | cmov                 | 0x138 | Direction 0 C to C, 1 C to R with zero extension, 2 low 16 bits of R to C. Direction 3 reserved.
-    1 | rdexc                | 0x139 | Read sticky U floating-point exceptions into R.
-    2 | fadd.mix             | 0x13A | Compact mixed add. Independent FP32/FP64 formats for both sources and destination, plus rounding.
-    2 | fsub.mix             | 0x13B | Compact mixed subtract. Independent FP32/FP64 formats for both sources and destination, plus rounding.
-    2 | fmul.mix             | 0x13C | Compact mixed multiply. Independent FP32/FP64 formats for both sources and destination, plus rounding.
-    2 | itof                 | 0x13D | Signed or unsigned R32 to FP32/FP64 in W. Rounding defaults to nearest-even.
-    2 | ftoi                 | 0x13E | FP32/FP64 in W to signed or unsigned R32. Rounding defaults to toward zero. Invalid inputs clamp, with NaN returning the integer maximum.
-    2 | fcvt                 | 0x13F | W float to W float. Independent FP32/FP64 source and destination, in-place form and rounding. Format suffixes name destination then source.
-    2 | fcmp                 | 0x140 | Two independent FP format fields and a C destination. A 4-bit option retains selected relation bits.
-    3 | fcmpm                | 0x141 | Two independent FP format fields and a C destination. P3 masks the full 16-bit C result.
-
-minors:
-
-    1 | movew                | 0x16 | Copy all 64 bits from W to W.
-    1 | movez                | 0x17 | Copy the low 32 bits from W to R.
-    1 | movein               | 0x18 | Zero-extend R32 into W.
-
-Instruction options:
-
-- Full mixed FP and FP compare use format codes 0/1/2/3 for FP32/FP64/FP16/FP128. W64 faults on 2 and 3. Compact mixed uses one bit per format.
-- The two-bit FP rounding field selects nearest-even, toward zero, toward −∞, or toward +∞ in code order. The suffixes are `.rne`, `.rtz`, `.rdn`, and `.rup`. Uniform arithmetic takes an explicit C destination. Arithmetic and numeric conversions accrue sticky exceptions in U. The assembler defaults FP precision to FP32. `fcvt` defaults to nearest-even and uses its destination as the source when the source is omitted.
-- Sized integer chunks use width codes 0–3 for 8/16/32/64 bits and a high-chunk bit. High chunks start one chunk-width above bit 0. W64 faults on `64hi`. Unsized operands default to `64lo`. Signedness selects `.s` or `.u` and `.sat` clamps where supported. Carry/borrow and signed overflow are checked independently before saturation.
-- The four `fcmp` option bits retain less, equal, greater, and unordered respectively. The default is 15. Classification and exception bits pass through. `fcmpm` uses the full mask over all 16 C bits. A signaling NaN sets U invalid even if C masks it off.
-- `selw` test codes 0–7 select `eq`, `ne`, `lt`, `gt`, `unordered`, `carry`, `signed_overflow`, and `overflow`. Both C branches use even byte displacements from P1 in source. Their `.not` variants branch when the test is clear.
-- W memory transfers default to 64 bits. Width codes 0–3 select 8/16/32/64 bits. The byte offset ranges from −256 through +255. Addresses wrap at 32 bits and accesses may be unaligned.
-- C has eight 16-bit registers. C0 reads as zero and discards writes. U accrues inexact and the four FP exception bits at C positions 11–15.
-
-| C slot | Bits | Flags from low to high |
-|---:|---|---|
-| 0 | 3:0 | Less, equal, greater, unordered |
-| 1 | 7:4 | Zero, negative, carry/borrow, signed overflow |
-| 2 | 11:8 | NaN, infinity, subnormal, inexact |
-| 3 | 15:12 | Invalid, FP divide by zero, FP overflow, FP underflow |
-
-Update raw C masks and bit indices from earlier W bench revisions before reassembling.
+The provisional ZLX-3 [W/C instruction inventory](plans/zerolox-w-v2.md) defines the encodings and condition layout.
 
 ## Possible R additions
 

@@ -35,23 +35,6 @@ class WideState:
         self.bits = bits
         self.mask = (1 << bits) - 1
         self.registers = [0] * 32
-        self.conditions = [Status(0)] * 8
-
-    def read_c(self, index):
-        return Status(self.conditions[index] & C_MASK) if index else Status(0)
-
-    def write_c(self, index, flags):
-        if index:
-            self.conditions[index] = Status(flags & C_MASK)
-
-    def write_status(self, index, flags):
-        self.write_c(index, flags)
-
-    def read_status(self, index):
-        return self.read_c(index)
-
-    def compare_status(self, condition, flags, option, mask, full=False):
-        self.write_status(condition, flags & mask)
 
     def condition_state(self, machine, op, condition):
         field(condition, 3)
