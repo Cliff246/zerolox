@@ -1,0 +1,236 @@
+# Provisional ZLX-3 W/C v2 implementation inventory
+
+This is an experimental functional profile, not a permanent ISA allocation.
+The v1 profile and object formats remain unchanged. Select `zlx3-v2`
+explicitly for flat binary images. Source uses `zlx3_w_exp_v2.py`; its
+object version is distinct from v1. W is scalar, 32 x 64 bits; C is 8 x
+16 bits (C0 reads zero and discards writes).
+
+## Condition layout and behavior
+
+| Group | Bits | Fields |
+|---|---|---|
+| 0 | 0–3 | P0 (primary), P1/P2/P3 supplementary |
+| 1 | 4–7 | LT EQ GT UNORDERED |
+| 2 | 8–11 | ZERO NEGATIVE CARRY/BORROW SIGNED_OVERFLOW |
+| 3 | 12–15 | NAN INF SUBNORMAL INEXACT |
+
+Predicate writes replace the low nibble (unused results zero) and preserve
+the upper groups. Descriptive producers replace all C bits. FP exceptions
+remain sticky in U using the v1 bench bit positions; INEXACT also appears
+in C. Carry/borrow reads the new C bit. Raw C branch/move/stack addresses
+the v2 layout; fcmpm masks the new architectural C bits. Old selw test 7
+(FP overflow) faults in v2; use U for that test. The existing v1 binaries
+must not be run as v2 without migrating raw condition masks.
+
+## Allocation
+
+34 retained major forms + 56 added major forms = 90; plus 3 retained
+transfer minors = 93 encoded instruction forms. New allocations are
+provisional and local to the experiment. New forms have 36 two-parcel
+and 20 three-parcel encodings. The existing R decode/ISA is not changed.
+
+New headers are opcode10 / F5 / major-tag0. Payload starts in P1.F,
+then proceeds through P2 and P3 F/S/T/X (bits 1–15, then bit 0), low
+field bits first. Spare payload bits must be zero. The raw encoder and
+assembler use the following exact order; field numbers are bit counts.
+For source assembly, W and C IDs use register tokens; all other fields
+use integer expressions. Branch displacements are bytes in source,
+signed parcel counts in the wire encoding.
+
+### Existing major forms
+
+| Opcode | Operation | Parcels |
+|---|---|---:|
+| 0x120 | fadd | 2 |
+| 0x121 | fadd | 2 |
+| 0x122 | fadd | 2 |
+| 0x123 | fsub | 2 |
+| 0x124 | fsub | 2 |
+| 0x125 | fsub | 2 |
+| 0x126 | fmul | 2 |
+| 0x127 | fmul | 2 |
+| 0x128 | fmul | 2 |
+| 0x129 | addw | 3 |
+| 0x12a | subw | 3 |
+| 0x12b | negw | 3 |
+| 0x12c | absw | 3 |
+| 0x12d | cmpw | 3 |
+| 0x12e | adcw | 3 |
+| 0x12f | sbbw | 3 |
+| 0x130 | bc | 2 |
+| 0x131 | selw | 2 |
+| 0x132 | ldw | 2 |
+| 0x133 | stw | 2 |
+| 0x134 | bcm | 3 |
+| 0x135 | cclr | 1 |
+| 0x136 | cpush | 1 |
+| 0x137 | cpop | 1 |
+| 0x138 | cmov | 2 |
+| 0x139 | rdexc | 1 |
+| 0x13a | fadd | 2 |
+| 0x13b | fsub | 2 |
+| 0x13c | fmul | 2 |
+| 0x13d | itof | 2 |
+| 0x13e | ftoi | 2 |
+| 0x13f | fcvt | 2 |
+| 0x140 | fcmp | 2 |
+| 0x141 | fcmpm | 3 |
+
+### Existing transfer minors
+
+| Minor | Operation | Parcels |
+|---|---|---:|
+| 0x16 | movew | 1 |
+| 0x17 | movez | 1 |
+| 0x18 | movein | 1 |
+
+### New major forms
+
+| Opcode | Operation | Parcels | Fields (source order) | Spare bits |
+|---|---|---:|---|---:|
+| 0x142 | addwu | 2 | a:5, b:5, d:5, width:2, signed:1, c:3 | 0 |
+| 0x143 | subwu | 2 | a:5, b:5, d:5, width:2, signed:1, c:3 | 0 |
+| 0x144 | negwu | 2 | a:5, b:5, d:5, width:2, signed:1, c:3 | 0 |
+| 0x145 | abswu | 2 | a:5, b:5, d:5, width:2, signed:1, c:3 | 0 |
+| 0x146 | cmpwu | 2 | a:5, b:5, d:5, width:2, signed:1, c:3 | 0 |
+| 0x147 | pcmpw | 2 | a:5, b:5, c:3, width:2, signed:1, rel:3 | 2 |
+| 0x148 | pcmpf | 2 | a:5, b:5, c:3, af:1, bf:1, rel:4 | 2 |
+| 0x149 | pcmpwx | 3 | a:5, b:5, c:3, ad:4, bd:4, rel:3 | 13 |
+| 0x14a | pcmp3w | 3 | a:5, b:5, e:5, c:3, width:3, signed:1, r1:3, r2:3, truth:4, adjacent:1 | 4 |
+| 0x14b | pcmp3f | 3 | a:5, b:5, e:5, c:3, af:1, bf:1, ef:1, r1:4, r2:4, truth:4, adjacent:1 | 3 |
+| 0x14c | pcmp4w | 3 | a:5, b:5, e:5, f:5, c:3, width:3, signed:1, r1:3, r2:3, truth:4 | 0 |
+| 0x14d | pcmp4f | 3 | a:5, b:5, e:5, f:5, c:3, fmt:1, r1:4, r2:4, truth:4 | 1 |
+| 0x14e | pcmpcw | 3 | a:5, b:5, cs:3, c:3, ad:4, bd:4, rel:3, sel:6, truth:4 | 0 |
+| 0x14f | pcmpcf | 3 | a:5, b:5, cs:3, c:3, af:1, bf:1, rel:4, sel:6, truth:4 | 5 |
+| 0x150 | pbool3 | 3 | a:3, ai:4, b:3, bi:4, e:3, ei:4, c:3, truth:8 | 5 |
+| 0x151 | pbool2m | 3 | a:3, ai:6, b:3, bi:6, c:3, truth:4 | 12 |
+| 0x152 | selp | 2 | a:5, b:5, d:5, c:3, bit:2, invert:1 | 0 |
+| 0x153 | selm | 3 | a:5, b:5, d:5, c:3, sel:6, invert:1 | 12 |
+| 0x154 | selpat | 3 | a:5, b:5, d:5, c:3, care:4, expected:4, invert:1 | 10 |
+| 0x155 | bcmg | 3 | c:3, sel:6, invert:1, disp:16 | 11 |
+| 0x156 | bcpat | 3 | c:3, care:4, expected:4, invert:1, disp:16 | 9 |
+| 0x157 | pchainw | 3 | a:5, b:5, e:5, f:5, c:3, width:3, signed:1, rel:3 | 7 |
+| 0x158 | pchainf | 3 | a:5, b:5, e:5, f:5, c:3, fmt:1, rel:4 | 9 |
+| 0x159 | bitguardw | 3 | a:5, b:5, d:5, width:3, c:3, cs:3, sel:6, op:5 | 2 |
+| 0x160 | andw | 2 | a:5, b:5, d:5, width:3, c:3 | 0 |
+| 0x161 | orw | 2 | a:5, b:5, d:5, width:3, c:3 | 0 |
+| 0x162 | xorw | 2 | a:5, b:5, d:5, width:3, c:3 | 0 |
+| 0x163 | notw | 2 | a:5, d:5, width:3, c:3 | 5 |
+| 0x164 | andnw | 2 | a:5, b:5, d:5, width:3, c:3 | 0 |
+| 0x165 | ornw | 2 | a:5, b:5, d:5, width:3, c:3 | 0 |
+| 0x166 | xnorw | 2 | a:5, b:5, d:5, width:3, c:3 | 0 |
+| 0x167 | shlw | 2 | a:5, b:5, d:5, width:3, c:3 | 0 |
+| 0x168 | shrw | 2 | a:5, b:5, d:5, width:3, c:3 | 0 |
+| 0x169 | sarw | 2 | a:5, b:5, d:5, width:3, c:3 | 0 |
+| 0x16a | rolw | 2 | a:5, b:5, d:5, width:3, c:3 | 0 |
+| 0x16b | rorw | 2 | a:5, b:5, d:5, width:3, c:3 | 0 |
+| 0x16c | clzw | 2 | a:5, d:5, width:3, c:3 | 5 |
+| 0x16d | ctzw | 2 | a:5, d:5, width:3, c:3 | 5 |
+| 0x16e | popcntw | 2 | a:5, d:5, width:3, c:3 | 5 |
+| 0x16f | clsw | 2 | a:5, d:5, width:3, c:3 | 5 |
+| 0x170 | revbitw | 2 | a:5, d:5, width:3, c:3 | 5 |
+| 0x171 | revbytew | 2 | a:5, d:5, width:3, c:3 | 5 |
+| 0x172 | bsetw | 2 | a:5, b:5, d:5, width:3, c:3 | 0 |
+| 0x173 | bclrw | 2 | a:5, b:5, d:5, width:3, c:3 | 0 |
+| 0x174 | btogw | 2 | a:5, b:5, d:5, width:3, c:3 | 0 |
+| 0x175 | bgetw | 2 | a:5, b:5, d:5, width:3, c:3 | 0 |
+| 0x176 | btstw | 2 | a:5, b:5, width:3, c:3 | 5 |
+| 0x177 | masktstw | 2 | a:5, b:5, width:3, c:3, test:2 | 3 |
+| 0x178 | bfextw | 3 | a:5, d:5, width:3, c:3, start:7, length:8, signed:1 | 5 |
+| 0x179 | bfinsw | 3 | a:5, b:5, d:5, width:3, c:3, start:7, length:8 | 1 |
+| 0x17a | fshw | 3 | a:5, b:5, e:5, d:5, width:3, c:3, direction:1 | 10 |
+| 0x17b | log3w | 3 | a:5, b:5, e:5, d:5, width:3, c:3, truth:8 | 3 |
+| 0x17c | clmullow | 2 | a:5, b:5, d:5, width:3, c:3 | 0 |
+| 0x17d | clmulhiw | 2 | a:5, b:5, d:5, width:3, c:3 | 0 |
+| 0x17e | bdepositw | 2 | a:5, b:5, d:5, width:3, c:3 | 0 |
+| 0x17f | bcompressw | 2 | a:5, b:5, d:5, width:3, c:3 | 0 |
+
+## Semantics of new forms
+
+- `addwu/subwu/negwu/abswu/cmpwu`: the trailing u denotes uniform,
+  not unsigned. Width codes 0–3 mean 8/16/32/64; signed=1 is signed.
+  Unary b=0, compare d=0. Partial writes preserve upper bits. Compact
+  saturation and carry-in are not added; the existing sized forms cover them.
+- Extended widths used by bit operations and fused compares: codes
+  0–7 represent 8/16/24/32/48/64/96/128. Codes larger than the physical
+  64-bit W fault. Independent integer descriptors use width3 + signed1
+  (bit 3). Operands are low chunks. FP formats 0/1 denote binary32/64.
+- Predicate relation masks: LT=1, EQ=2, GT=4, UNORDERED=8 (FP only).
+  One comparison produces P0; two comparisons produce P1/P2 and their
+  4-bit truth-table reduction P0; pchain produces three adjacent
+  comparisons using a shared relation mask, P1/P2/P3, AND in P0.
+  For pcmp3, adjacent=0 compares a:b and a:e; adjacent=1 compares a:b
+  and b:e. pcmp4 compares a:b and e:f. Mixed numeric/C ops combine the
+  comparison with a six-bit group selector from cs.
+- Truth-table bit index is x + 2*y (+ 4*z). pbool3 selects one bit
+  per input; pbool2m selects groups. Group selector = group*16 + mask;
+  group hit means any selected bit set. Pattern test uses
+  (C & care) == (expected & care) with low-nibble care. Invert toggles
+  the Boolean. Select aliases and C input/output aliasing are allowed.
+- Bit ops use low-width scalar bit strings; results merge into the
+  destination low chunk. Count operands use the full unsigned W value.
+  Logical overshifts zero, arithmetic overshifts sign-fill; rotates
+  reduce count modulo width. Funnel shifts use count modulo width,
+  direction=0 left / 1 right. Out-of-range indexed bits read zero
+  or leave the value unchanged. Bit fields clip at width, length zero
+  extracts zero or leaves insert base unchanged. Signed extraction
+  sign-extends to selected width. Mask test 0/1/2 = any/all/none.
+  Normal bit-result reports signed relation-to-zero, ZERO, NEGATIVE;
+  bit tests report P0 only. No FP exceptions or arithmetic carry.
+- bitguardw uses a binary operation ID (table below), group selector,
+  skip-on-match; a skipped operation preserves all W/C state. C0 never
+  matches. Malformed operation/width fields fault even when skipped.
+
+| Guard ID | Operation |
+|---:|---|
+| 0 | andw |
+| 1 | orw |
+| 2 | xorw |
+| 3 | andnw |
+| 4 | ornw |
+| 5 | xnorw |
+| 6 | shlw |
+| 7 | shrw |
+| 8 | sarw |
+| 9 | rolw |
+| 10 | rorw |
+| 11 | bsetw |
+| 12 | bclrw |
+| 13 | btogw |
+| 14 | bgetw |
+| 15 | clmullow |
+| 16 | clmulhiw |
+| 17 | bdepositw |
+| 18 | bcompressw |
+
+## Reproducible tests
+
+Run from repository root:
+
+```sh
+python -m unittest discover -s experiments/tobe/wide/tests -t . -v
+PYTHONPATH=. python -m unittest discover -s experiments/tobe/assembler -p 'test_wide_v*.py' -v
+python experiments/tobe/assembler/zlx3_w_exp_v2.py --version
+```
+
+The new suite covers every form's encoder/decoder and assembler, 250
+random wire field combinations per form, rejection on both older profiles,
+compact vs sized integer result parity, full three-input Boolean truth
+tables, every four-bit care/expected/input combination, FP mixed formats
+and signaling NaN, raw C moves, sticky U, carry chains, aliases, guarded
+writes, all bit operations, oversized shifts, and fault atomicity.
+
+Two actual encoded same-profile comparisons (excluding setup and return):
+
+| Kernel | Unfused | Fused |
+|---|---:|---:|
+| sorted-four predicate, three comparisons and AND | 4 instructions / 18 B | 1 / 6 B |
+| ternary choose, (A & B) OR (~A & C) | 3 instructions / 12 B | 1 / 6 B |
+
+Both differential kernel tests check the computed result. This measures
+architectural instruction count and code bytes, not latency or throughput.
+The W uop timing scheduler is not updated here. W128, additional FP
+arithmetic, independent-width bit-op guards, V, and Arena remain separate
+design work; no hardware implementation is claimed. Candidate operations
+should still be pruned by measured workloads and costs.

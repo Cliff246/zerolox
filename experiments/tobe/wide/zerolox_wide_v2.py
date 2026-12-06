@@ -1,0 +1,227 @@
+"""Experimental C v2 and additional scalar W execution semantics."""
+from enum import IntFlag
+from experiments.cpus.base import sx
+from .encoding import WIDTHS
+from .encoding_v2 import FORMS, WIDTHS_EXT, GUARD_OPS, decode
+from .zerolox_fp import Status, compare_float, relation
+from .zerolox_wide import WideState, FP_EXCEPTIONS
+
+class Condition(IntFlag):
+    P0=1; P1=2; P2=4; P3=8
+    LESS=16; EQUAL=32; GREATER=64; UNORDERED=128
+    ZERO=256; NEGATIVE=512; CARRY=1024; SIGNED_OVERFLOW=2048
+    NAN=4096; INF=8192; SUBNORMAL=16384; INEXACT=32768
+
+def group_hit(flags, selector):
+    return bool((flags >> (4*(selector>>4))) & (selector & 15))
+
+def pattern(flags, care, expected):
+    return (flags & care) == (expected & care)
+
+def truth(table, *bits):
+    return bool(table & (1 << sum(int(b)<<i for i,b in enumerate(bits))))
+
+class WideStateV2(WideState):
+    def __init__(self, bits):
+        super().__init__(bits)
+        self.conditions = [Condition(0)]*8
+
+    def read_c(self, index):
+        return Condition(self.conditions[index] & 0xffff) if index else Condition(0)
+
+    def write_c(self, index, flags):
+        if index:
+            self.conditions[index] = Condition(flags & 0xffff)
+
+    def write_status(self, index, flags):
+        # A descriptive writer replaces condition groups, clearing predicates.
+        self.write_c(index, (int(flags) & 0xfff)<<4)
+
+    def read_status(self, index):
+        return Status(int(self.read_c(index))>>4)
+
+    def compare_status(self, condition, flags, option, mask, full=False):
+        # fcmpm masks architectural v2 C bits; U still receives original flags.
+        if full:
+            self.write_c(condition, ((int(flags)&0xfff)<<4) & mask)
+        else:
+            self.write_status(condition, flags & mask)
+
+    def predicates(self, c, primary, *extras):
+        value = int(primary) | sum(int(b)<<(i+1) for i,b in enumerate(extras))
+        self.write_c(c, (int(self.read_c(c)) & 0xfff0) | value)
+
+    def width(self, code):
+        width=WIDTHS_EXT[code]
+        if width > self.bits:
+            raise ValueError('width outside W register')
+        return width
+
+    def integer_value(self, reg, width, signed):
+        val=self.registers[reg] & ((1<<width)-1)
+        return sx(val,width) if signed else val
+
+    def descriptor(self, reg, desc):
+        return self.integer_value(reg,self.width(desc&7),desc>>3)
+
+    def compare(self, machine, a,b, af,bf, mask, floating):
+        if floating:
+            flags=compare_float(self.registers[a],self.registers[b],af,bf)
+            machine._u_exceptions |= int(flags & FP_EXCEPTIONS)
+        else:
+            flags=relation(a,b)
+        return bool(flags & mask)
+
+    def execute(self,machine,op,parcels):
+        if op not in FORMS:
+            if op=='selw' and (parcels[1]>>13)==7:
+                raise ValueError('v1 overflow C selector removed in v2; read U')
+            return super().execute(machine,op,parcels)
+        v=decode(op,parcels)
+        c=v['c']
+        if op in ('addwu','subwu','negwu','abswu','cmpwu'):
+            short=op[:-1]
+            a,b,d,w,s=(v[k] for k in ('a','b','d','width','signed'))
+            unary=short in ('negw','absw')
+            if unary and b or short=='cmpw' and d:
+                raise ValueError('reserved uniform operand')
+            mode=w | ((0 if unary else w)<<4) | ((0 if short=='cmpw' else w)<<8) | (s<<12)
+            self.integer(short,a,b,d,c,mode)
+        elif op in ('pchainw','pchainf'):
+            regs=[v[k] for k in ('a','b','e','f')]
+            if op=='pchainw':
+                width=self.width(v['width'])
+                vals=[self.integer_value(r,width,v['signed']) for r in regs]
+                bits=[bool(relation(a,b)&v['rel']) for a,b in zip(vals,vals[1:])]
+            else:
+                bits=[self.compare(machine,a,b,v['fmt'],v['fmt'],v['rel'],True)
+                      for a,b in zip(regs,regs[1:])]
+            self.predicates(c,all(bits),*bits)
+        elif op.startswith('pcmp'):
+            floating=op.endswith('f')
+            a,b=v['a'],v['b']
+            pairs=[(a,b)]
+            if 'e' in v:
+                pairs.append((v['e'],v['f']) if 'f' in v else
+                             (b if v['adjacent'] else a,v['e']))
+            if floating:
+                # Format belongs to operand position, not register identity.
+                fa=v.get('af',v.get('fmt')); fb=v.get('bf',v.get('fmt'))
+                first=self.compare(machine,a,b,fa,fb,v.get('r1',v.get('rel')),True)
+                if 'e' in v:
+                    second=self.compare(machine,*pairs[1],
+                        fb if v.get('adjacent') else fa if 'f' not in v else v['fmt'],
+                        v.get('ef',v.get('fmt')),v['r2'],True)
+            else:
+                if 'ad' in v:
+                    ia,ib=self.descriptor(a,v['ad']),self.descriptor(b,v['bd'])
+                    first=bool(relation(ia,ib)&v['rel'])
+                else:
+                    width=(WIDTHS[v['width']] if op=='pcmpw' else self.width(v['width']))
+                    def val(r):return self.integer_value(r,width,v['signed'])
+                    first=bool(relation(val(a),val(b))&v.get('r1',v.get('rel')))
+                    if 'e' in v:
+                        second=bool(relation(*(val(r) for r in pairs[1]))&v['r2'])
+            if 'cs' in v:
+                second=group_hit(self.read_c(v['cs']),v['sel'])
+                self.predicates(c,truth(v['truth'],first,second),first,second)
+            elif 'e' in v:
+                self.predicates(c,truth(v['truth'],first,second),first,second)
+            else:
+                self.predicates(c,first)
+        elif op=='pbool3':
+            bits=[bool(self.read_c(v[k]) & (1<<v[k+'i'])) for k in ('a','b','e')]
+            self.predicates(c,truth(v['truth'],*bits),*bits)
+        elif op=='pbool2m':
+            bits=[group_hit(self.read_c(v[k]),v[k+'i']) for k in ('a','b')]
+            self.predicates(c,truth(v['truth'],*bits),*bits)
+        elif op in ('selp','selm','selpat','bcmg','bcpat'):
+            flags=self.read_c(c)
+            if 'bit' in v:
+                hit=bool(flags & (1<<v['bit']))
+            elif 'sel' in v:
+                hit=group_hit(flags,v['sel'])
+            else:
+                hit=pattern(flags,v['care'],v['expected'])
+            hit=hit != bool(v['invert'])
+            if 'disp' in v:
+                if hit:return machine.pc+2*sx(v['disp'],16)
+            else:
+                self.registers[v['d']]=self.registers[v['a'] if hit else v['b']] & self.mask
+        elif op=='bitguardw':
+            if v['op']>=len(GUARD_OPS):
+                raise ValueError('reserved guarded operation')
+            self.width(v['width'])  # malformed width faults even when skipped
+            if not group_hit(self.read_c(v['cs']),v['sel']):
+                self.bitop(GUARD_OPS[v['op']],v)
+        else:
+            self.bitop(op,v)
+
+    def bitop(self,op,v):
+        w=self.width(v['width']); m=(1<<w)-1
+        a=self.registers[v['a']] & m
+        # Counts are unsigned full-register values, not truncated to width.
+        raw_b=self.registers[v['b']] & self.mask if 'b' in v else 0
+        b=raw_b&m
+        c=v['c']
+        if op=='btstw':
+            self.predicates(c,raw_b<w and bool(a & (1<<raw_b)))
+            return
+        if op=='masktstw':
+            if v['test']==3:raise ValueError('reserved mask test')
+            self.predicates(c,(bool(a&b),(a&b)==b,not(a&b))[v['test']])
+            return
+        if op=='andw':r=a&b
+        elif op=='orw':r=a|b
+        elif op=='xorw':r=a^b
+        elif op=='notw':r=~a
+        elif op=='andnw':r=a&~b
+        elif op=='ornw':r=a|~b
+        elif op=='xnorw':r=~(a^b)
+        elif op=='shlw':r=a<<raw_b if raw_b<w else 0
+        elif op=='shrw':r=a>>raw_b if raw_b<w else 0
+        elif op=='sarw':r=sx(a,w)>>min(raw_b,w)
+        elif op in ('rolw','rorw'):
+            n=raw_b%w if op=='rolw' else (-raw_b)%w
+            r=(a<<n)|(a>>(w-n))
+        elif op=='clzw':r=w-a.bit_length()
+        elif op=='ctzw':r=(a&-a).bit_length()-1 if a else w
+        elif op=='popcntw':r=a.bit_count()
+        elif op=='clsw':r=w-(a^(m if a>>(w-1) else 0)).bit_length()-1
+        elif op=='revbitw':r=int(f'{a:0{w}b}'[::-1],2)
+        elif op=='revbytew':r=int.from_bytes(a.to_bytes(w//8,'little'),'big')
+        elif op in ('bsetw','bclrw','btogw','bgetw'):
+            bit=1<<raw_b if raw_b<w else 0
+            r={'bsetw':a|bit,'bclrw':a&~bit,'btogw':a^bit,'bgetw':int(bool(a&bit))}[op]
+        elif op in ('bfextw','bfinsw'):
+            start=v['start']; n=max(0,min(v['length'],w-start)); mask=(1<<n)-1
+            if op=='bfextw':
+                r=(a>>start)&mask
+                if n and v['signed']:r=sx(r,n)
+            else:r=(a&~(mask<<start))|((b&mask)<<start)
+        elif op=='fshw':
+            count=self.registers[v['e']] & self.mask
+            n=count%w
+            if v['direction']:r=(a>>n)|(b<<(w-n))
+            else:r=(a<<n)|(b>>(w-n))
+        elif op=='log3w':
+            e=self.registers[v['e']]&m
+            r=sum(int(truth(v['truth'],a>>i&1,b>>i&1,e>>i&1))<<i for i in range(w))
+        elif op in ('clmullow','clmulhiw'):
+            r=0
+            for i in range(w):
+                if b>>i&1:r^=a<<i
+            if op=='clmulhiw':r>>=w
+        elif op in ('bdepositw','bcompressw'):
+            r=0;j=0
+            for i in range(w):
+                if b>>i&1:
+                    r|=((a>>j&1)<<i) if op=='bdepositw' else ((a>>i&1)<<j)
+                    j+=1
+        else:raise ValueError('unknown bit operation')
+        r &= m
+        d=v['d']
+        self.registers[d]=(self.registers[d]&self.mask&~m)|r
+        flags=Status.ZERO if not r else Status.NEGATIVE if r>>(w-1) else Status(0)
+        flags |= relation(sx(r,w),0)
+        self.write_status(c,flags)

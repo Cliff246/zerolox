@@ -142,3 +142,11 @@ python -m unittest discover -s experiments/tobe/assembler -p test_wide_v1.py -v
 The programs assert their results after assembly and execution.
 The joint-flags program checks that signed 8-bit `0x80 + 0x80`
 wraps to zero and sets both carry and signed overflow.
+
+## Provisional C v2 profile
+
+Use `--generation zlx3-v2` for raw v2 images or
+`experiments/tobe/assembler/zlx3_w_exp_v2.py --run` for v2 assembly.
+The original `zlx3` profile remains v1. See
+[the v2 instruction inventory](../../../docs/plans/zerolox-w-v2.md)
+for the additional forms, condition layout, exact bit budgets, and tests.

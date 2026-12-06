@@ -44,6 +44,15 @@ class WideState:
         if index:
             self.conditions[index] = Status(flags & C_MASK)
 
+    def write_status(self, index, flags):
+        self.write_c(index, flags)
+
+    def read_status(self, index):
+        return self.read_c(index)
+
+    def compare_status(self, condition, flags, option, mask, full=False):
+        self.write_status(condition, flags & mask)
+
     def condition_state(self, machine, op, condition):
         field(condition, 3)
         if op == 'cclr':
@@ -134,7 +143,7 @@ class WideState:
                 raise ValueError('reserved masked FP compare bits')
             flags = compare_float(self.registers[left], self.registers[right], left_fmt, right_fmt)
             mask = parcels[2] if op == 'fcmpm' else (C_MASK ^ int(FP_RELATION)) | option
-            self.write_c(condition, flags & mask)
+            self.compare_status(condition, flags, option, mask, op == 'fcmpm')
             machine._u_exceptions |= int(flags & FP_EXCEPTIONS)
             return None
 
@@ -162,7 +171,7 @@ class WideState:
             bits, flags = arithmetic(op, self.registers[left],
                                      self.registers[right], formats, rounding)
             self.registers[dest] = bits
-            self.write_c(condition, flags)
+            self.write_status(condition, flags)
             machine._u_exceptions |= int(flags & FP_EXCEPTIONS)
         elif op in FP_CONVERSIONS:
             if right or mode >> 4:
@@ -190,7 +199,7 @@ class WideState:
                 return machine.pc + 2 * sx(second, 11)
         elif op == 'selw':
             test, invert = SELECT_TESTS[mode >> 3]
-            condition = bool(self.read_c(mode & 7) & test) != invert
+            condition = bool(self.read_status(mode & 7) & test) != invert
             self.registers[dest] = self.registers[left if condition else right]
         elif op in ('ldw', 'stw'):
             size = 1 << ((second >> 9) & 3)
@@ -222,10 +231,10 @@ class WideState:
         if op == 'cmpw':
             if dest or d_size or saturating:
                 raise ValueError('reserved compare result')
-            self.write_c(condition, relation(signed_a, signed_b) if signed else relation(a, b))
+            self.write_status(condition, relation(signed_a, signed_b) if signed else relation(a, b))
             return
 
-        carry = int(bool(self.read_c(carry_in) & Status.CARRY))
+        carry = int(bool(self.read_status(carry_in) & Status.CARRY))
         unsigned_result = integer_result(op, a, b, carry)
         signed_result = integer_result(op, signed_a, signed_b, carry)
         width, shift = self.span(d_size)
@@ -248,4 +257,4 @@ class WideState:
             flags |= Status.NEGATIVE
         old = self.registers[dest] & self.mask
         self.registers[dest] = (old & ~(mask << shift)) | (bits << shift)
-        self.write_c(condition, flags)
+        self.write_status(condition, flags)

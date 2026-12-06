@@ -1,0 +1,110 @@
+"""Provisional ZLX-3 v2 wire inventory (not a published ISA allocation).
+
+Payload fields are listed in source order, packed from the first parcel F
+slot, then F/S/T/X in each later parcel. Unused payload bits must be zero.
+"""
+from dataclasses import dataclass
+from .encoding import WIDE_OPS, field
+
+@dataclass(frozen=True)
+class Form:
+    opcode: int
+    parcels: int
+    fields: tuple
+
+    def __post_init__(self):
+        assert sum(n for _, n in self.fields) <= 16*self.parcels-11
+
+FORMS = {}
+def form(name, opcode, parcels, **fields):
+    assert opcode not in WIDE_OPS and opcode not in {f.opcode for f in FORMS.values()}
+    FORMS[name] = Form(opcode, parcels, tuple(fields.items()))
+
+for i, name in enumerate(('addw', 'subw', 'negw', 'absw', 'cmpw')):
+    form(name+'u', 0x142+i, 2, a=5, b=5, d=5, width=2, signed=1, c=3)
+
+form('pcmpw', 0x147, 2, a=5,b=5,c=3,width=2,signed=1,rel=3)
+form('pcmpf', 0x148, 2, a=5,b=5,c=3,af=1,bf=1,rel=4)
+form('pcmpwx',0x149,3,a=5,b=5,c=3,ad=4,bd=4,rel=3)
+form('pcmp3w',0x14a,3,a=5,b=5,e=5,c=3,width=3,signed=1,r1=3,r2=3,truth=4,adjacent=1)
+form('pcmp3f',0x14b,3,a=5,b=5,e=5,c=3,af=1,bf=1,ef=1,r1=4,r2=4,truth=4,adjacent=1)
+form('pcmp4w',0x14c,3,a=5,b=5,e=5,f=5,c=3,width=3,signed=1,r1=3,r2=3,truth=4)
+form('pcmp4f',0x14d,3,a=5,b=5,e=5,f=5,c=3,fmt=1,r1=4,r2=4,truth=4)
+form('pcmpcw',0x14e,3,a=5,b=5,cs=3,c=3,ad=4,bd=4,rel=3,sel=6,truth=4)
+form('pcmpcf',0x14f,3,a=5,b=5,cs=3,c=3,af=1,bf=1,rel=4,sel=6,truth=4)
+form('pbool3',0x150,3,a=3,ai=4,b=3,bi=4,e=3,ei=4,c=3,truth=8)
+form('pbool2m',0x151,3,a=3,ai=6,b=3,bi=6,c=3,truth=4)
+form('selp',0x152,2,a=5,b=5,d=5,c=3,bit=2,invert=1)
+form('selm',0x153,3,a=5,b=5,d=5,c=3,sel=6,invert=1)
+form('selpat',0x154,3,a=5,b=5,d=5,c=3,care=4,expected=4,invert=1)
+form('bcmg',0x155,3,c=3,sel=6,invert=1,disp=16)
+form('bcpat',0x156,3,c=3,care=4,expected=4,invert=1,disp=16)
+
+# Constrained four-source chain: three adjacent tests, shared relation, AND.
+form('pchainw',0x157,3,a=5,b=5,e=5,f=5,c=3,width=3,signed=1,rel=3)
+form('pchainf',0x158,3,a=5,b=5,e=5,f=5,c=3,fmt=1,rel=4)
+
+# Reviewed bit-manipulation candidates, scalar only.
+BIT_NAMES = ('andw','orw','xorw','notw','andnw','ornw','xnorw','shlw',
+ 'shrw','sarw','rolw','rorw','clzw','ctzw','popcntw','clsw','revbitw','revbytew',
+ 'bsetw','bclrw','btogw','bgetw','btstw','masktstw','bfextw','bfinsw','fshw',
+ 'log3w','clmullow','clmulhiw','bdepositw','bcompressw')
+UNARY = frozenset(('notw','clzw','ctzw','popcntw','clsw','revbitw','revbytew'))
+TESTS = frozenset(('btstw','masktstw'))
+for i, name in enumerate(BIT_NAMES):
+    code = 0x160+i
+    if name in UNARY:
+        form(name,code,2,a=5,d=5,width=3,c=3)
+    elif name == 'btstw':
+        form(name,code,2,a=5,b=5,width=3,c=3)
+    elif name == 'masktstw':
+        form(name,code,2,a=5,b=5,width=3,c=3,test=2)
+    elif name == 'bfextw':
+        form(name,code,3,a=5,d=5,width=3,c=3,start=7,length=8,signed=1)
+    elif name == 'bfinsw':
+        form(name,code,3,a=5,b=5,d=5,width=3,c=3,start=7,length=8)
+    elif name == 'fshw':
+        form(name,code,3,a=5,b=5,e=5,d=5,width=3,c=3,direction=1)
+    elif name == 'log3w':
+        form(name,code,3,a=5,b=5,e=5,d=5,width=3,c=3,truth=8)
+    else:
+        form(name,code,2,a=5,b=5,d=5,width=3,c=3)
+
+# Guarded binary bit forms: select a register-count binary operation,
+# skip on a C group hit, optionally report the executed result to C.
+GUARD_OPS = tuple(n for n in BIT_NAMES if n not in UNARY|TESTS
+                  and n not in ('bfextw','bfinsw','fshw','log3w'))
+form('bitguardw',0x159,3,a=5,b=5,d=5,width=3,c=3,cs=3,sel=6,op=5)
+
+V2_OPS = {f.opcode:(name,f.parcels) for name,f in FORMS.items()}
+WIDTHS_EXT = (8,16,24,32,48,64,96,128)
+
+def encode(name, **values):
+    f = FORMS[name]
+    if values.keys() != dict(f.fields).keys():
+        raise ValueError(f'{name} requires fields {tuple(dict(f.fields))}')
+    payload = offset = 0
+    for key, n in f.fields:
+        payload |= field(values[key],n) << offset
+        offset += n
+    first = (f.opcode<<6) | ((payload & 31)<<1)
+    words=[first]
+    payload >>= 5
+    for _ in range(f.parcels-1):
+        part=payload & 0xffff
+        words.append(((part & 0x7fff)<<1) | (part>>15))
+        payload >>= 16
+    return b''.join(word.to_bytes(2,'little') for word in words)
+
+def decode(name, parcels):
+    f = FORMS[name]
+    if len(parcels)!=f.parcels or parcels[0]>>6!=f.opcode or parcels[0]&1:
+        raise ValueError('invalid v2 form')
+    payload = ((parcels[0]>>1)&31) | sum(((p>>1)|((p&1)<<15))<<(5+16*i) for i,p in enumerate(parcels[1:]))
+    values = {}
+    for key,n in f.fields:
+        values[key] = payload & ((1<<n)-1)
+        payload >>= n
+    if payload:
+        raise ValueError('reserved v2 payload bits')
+    return values
