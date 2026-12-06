@@ -150,3 +150,11 @@ Use `--generation zlx3-v2` for raw v2 images or
 The original `zlx3` profile remains v1. See
 [the v2 instruction inventory](../../../docs/plans/zerolox-w-v2.md)
 for the additional forms, condition layout, exact bit budgets, and tests.
+
+### Semantic workload corpus
+
+`python -m experiments.tobe.wide.workloads_v2 --cases 1024` runs 110
+encoded problems against independent reference calculations. Add `--json`
+for machine-readable counts, coverage, and candidate instruction notes.
+See [workload results and candidate additions](../../../docs/plans/zerolox-w-v2-workloads.md).
+This is not a cycle model.
