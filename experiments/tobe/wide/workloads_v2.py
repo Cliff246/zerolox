@@ -15,6 +15,7 @@ import math
 import random
 import struct
 
+from .encoding import WIDE_OPS, TRANSFERS
 from .encoding_v2 import encode, FORMS, WIDTHS_EXT, GUARD_OPS
 from .zerolox_reference import Machine, ZLX3_V2
 from .zerolox_wide_v2 import Condition as C
@@ -128,11 +129,13 @@ class Plan:
     def return_c(self,*r):self.result=tuple(('c',i,1) for i in r);return self
     def return_flag(self,c,mask):self.result=(('flag',c,int(mask)),);return self
     def return_r(self,r):self.result=(('r',r,32),);return self
-    def execute(self,inputs):
-        cpu=Machine(b''.join(self.parts),ZLX3_V2,memory_size=256)
+    def execute(self,inputs,retired=None):
+        cpu=Machine(b''.join(self.parts),ZLX3_V2,memory_size=256,trace=retired is not None)
         cpu.wide.registers[:len(inputs)]=inputs
         for r,x in self.constants.items():cpu.wide.registers[r]=x
         cpu.run(max_steps=2048)
+        if retired is not None:
+            retired.update(wire_key(words[0]) for _,words,_,_ in cpu.trace)
         out=[]
         for bank,i,width in self.result:
             if bank=='flag':out.append(int(bool(cpu.wide.read_c(i)&width)))
@@ -242,7 +245,17 @@ arithmetic('round down to page boundary',1,lambda p:p.bit('andw',0,p.const(M^409
 arithmetic('modulo power-of-two ring advance',2,lambda p:p.bit('andw',p.alu('addw',0,1),p.const(1023)),lambda a,b:(a+b)&1023,opportunity='add-and-mask')
 arithmetic('unsigned rounded divide by 16',1,lambda p:p.alu('addw',p.bit('shrw',0,p.const(4)),p.bit('bgetw',0,p.const(3))),lambda a:(a+8)//16,opportunity='rounded shift')
 arithmetic('signed 12-bit field extension',1,lambda p:p.bit('bfextw',0,start=7,length=12,signed=1),lambda a:signed((a>>7)&4095,12)&M)
-arithmetic('subtract with zero-crossing absolute',2,lambda p:p.alu('absw',p.alu('subw',0,1,s=True),s=True),lambda a,b:abs(signed((a-b)&M))&M,'s64',opportunity='subtract-absolute')
+def subtract_absolute(fused):
+    p = Plan()
+    if fused:
+        d = p.temp()
+        p.emit('subpostcmp', a=0,b=1,e=p.const(0),f=0,d=d,width=3,signed=1,c=0,rel=LT,action=1)
+    else:
+        d = p.alu('absw', p.alu('subw',0,1,s=True), s=True)
+    return p.return_w(d)
+problem('Integer arithmetic','subtract with zero-crossing absolute',2,
+        lambda:subtract_absolute(True),lambda a,b:abs(signed((a-b)&M))&M,
+        's64', baseline=lambda:subtract_absolute(False))
 arithmetic('high-byte update of packed scalar',2,lambda p:(p.sized('addw',0,1,w=8,as_=8,bs=0,ds=8,d=0)),lambda a,b:(a&~0xff00)|((((a>>8)+(b&255))&255)<<8))
 arithmetic('fixed-point signed rescale toward negative infinity',1,lambda p:p.bit('sarw',0,p.const(15)),lambda a:(signed(a)>>15)&M,'s64')
 
@@ -441,15 +454,19 @@ def finite():
     d=p.c();p.emit('pbool2m',a=c,ai=0x33,b=0,bi=0,c=d,truth=1)
     return p.return_c(d)
 problem('Gap probes','finite FP classification',1,finite,math.isfinite,'fp_nan')
-def conditional_add():
-    p=Plan();d=p.temp();c=p.cmp(0,1,LT)
+def conditional_add(fused=True):
+    p=Plan();c=p.cmp(0,1,LT)
+    if fused:
+        p.emit('addgp',a=2,b=3,d=2,ad=5,bd=5,dd=5,cs=c,bit=0,invert=0,c=0)
+        return p.return_w(2)
+    d=p.temp()
     p.raw(encode_transfer('movew',d,2))
     p.raw(encode_branch(c,0,8,invert=True))
     p.emit('addwu',a=2,b=3,d=d,width=3,signed=0,c=0)
     return p.return_w(d)
 problem('Gap probes','conditional accumulator update',4,conditional_add,
         lambda a,b,c,d:(c+d)&M if a<b else c,'small',
-        opportunity='guarded integer arithmetic, conditional read/modify/write')
+        baseline=lambda:conditional_add(False))
 
 def inputs(p,rng,count):
     # Inputs are raw W bits, oracle receives the corresponding decoded values.
@@ -483,15 +500,22 @@ def inputs(p,rng,count):
             if p.domain=='field':vals=(*vals[:-2],vals[-2]%80,vals[-1]%65)
             yield vals,vals
 
+def wire_key(head):
+    return f'minor:{head>>11:02x}' if head&1 else f'major:{head>>6:03x}'
+
 def run_suite(cases=256,seed=20261206):
     rows=[];coverage=Counter();rng=random.Random(seed)
+    retired=Counter()
+    catalog={f'major:{k:03x}':v[0] for k,v in WIDE_OPS.items()}
+    catalog.update({f'major:{v.opcode:03x}':k for k,v in FORMS.items()})
+    catalog.update({f'minor:{k:02x}':v for k,v in TRANSFERS.items()})
     for prob in PROBLEMS:
         plan=prob.build();base=prob.baseline() if prob.baseline else None
         dynamic=Counter();base_dynamic=Counter()
         for raw,values in inputs(prob,rng,cases):
             expected=prob.oracle(*values)
             expected=tuple(int(v) for v in (expected if isinstance(expected,tuple) else (expected,)))
-            actual,n=plan.execute(raw);dynamic[n]+=1
+            actual,n=plan.execute(raw,retired);dynamic[n]+=1
             if actual!=expected:
                 raise AssertionError(f'{prob.name}: {values!r}: got {actual!r}, expected {expected!r}')
             if base:
@@ -499,7 +523,7 @@ def run_suite(cases=256,seed=20261206):
                 if actual!=expected:raise AssertionError(f'{prob.name} baseline: {values!r}: {actual!r} != {expected!r}')
         for part in plan.parts:
             head=int.from_bytes(part[:2],'little')
-            coverage[f'minor:{head>>11:02x}' if head&1 else f'major:{head>>6:03x}']+=1
+            coverage[wire_key(head)]+=1
         rows.append(dict(name=prob.name,category=prob.category,instructions=len(plan.parts),
                          bytes=plan.bytes,temporary_w=plan.next_temp-8,temporary_c=plan.next_c-1,
                          constants=len(plan.constants),retired_range=[min(dynamic),max(dynamic)],
@@ -509,7 +533,8 @@ def run_suite(cases=256,seed=20261206):
                          opportunity=prob.opportunity))
     return dict(problems=len(rows),cases_per_problem=cases,seed=seed,
                 checked_inputs=len(rows)*cases,baseline_inputs=sum(r['baseline_bytes'] is not None for r in rows)*cases,
-                rows=rows,opcode_coverage=dict(sorted(coverage.items())))
+                rows=rows,form_usage={k:dict(name=catalog[k],sites=coverage[k],retired=retired[k])
+                    for k in sorted(catalog)},opcode_coverage=dict(sorted(coverage.items())))
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)

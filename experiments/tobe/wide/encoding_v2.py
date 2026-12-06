@@ -85,6 +85,21 @@ form('fma', 0x15e, 2, a=5, b=5, e=5, d=5, fmt=1)
 form('fmamix', 0x15f, 4, a=5, b=5, e=5, d=5, af=4, bf=4, ef=4, df=4,
      rounding=2, c=3)
 
+# The major opcode fixes operation and length. Unary b/bd fields are reserved zero.
+DRAFT_INTEGER = {}
+for i, operation in enumerate(('add', 'sub', 'neg', 'abs')):
+    for family, base, length, fields in (
+        ('gp', 0x180, 3, dict(a=5,b=5,d=5,ad=4,bd=4,dd=4,cs=3,bit=2,invert=1,c=3)),
+        ('gc', 0x184, 4, dict(a=5,b=5,d=5,ad=4,bd=4,dd=4,cs=3,sel=6,invert=1,c=3,outsel=6)),
+        ('postcmp', 0x188, 3, dict(a=5,b=5,e=5,f=5,d=5,width=2,signed=1,c=3,rel=4,action=2)),
+    ):
+        name = operation + family
+        form(name, base+i, length, **fields)
+        DRAFT_INTEGER[name] = (operation, family)
+form('faddpos', 0x18c, 2, a=5,b=5,d=5,fmt=1,rounding=2,c=3)
+form('fmulpost', 0x18d, 3, a=5,b=5,e=5,f=5,d=5,fmt=1,rounding=2,c=3,rel=4)
+form('qmul15', 0x18e, 2, a=5,b=5,d=5,c=3)
+
 V2_OPS = {f.opcode:(name,f.parcels) for name,f in FORMS.items()}
 WIDTHS_EXT = (8,16,24,32,48,64,96,128)
 

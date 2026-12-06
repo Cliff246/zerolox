@@ -8,7 +8,7 @@ class WorkloadCorpusTest(unittest.TestCase):
         self.assertEqual(len({p.name for p in PROBLEMS}),110)
         result=run_suite(cases=64)
         self.assertEqual(result['checked_inputs'],7040)
-        self.assertEqual(result['baseline_inputs'],1856)
+        self.assertEqual(result['baseline_inputs'],1984)
         for row in result['rows']:
             self.assertGreater(row['bytes'],0)
             if row['baseline_bytes'] is not None:

@@ -105,3 +105,32 @@ decodes all 110 primary programs and the 29 baselines into temporary
 assembly with byte offsets, raw parcels, and checked example inputs.
 See [assembly listings](../../../docs/plans/zerolox-w-v2-workload-assembly.md)
 and [T4 design crosswalk](../../../docs/plans/zerolox-w-v2-t4-review.md).
+
+## Draft operations and workload usage
+
+The local draft profile has 114 forms. Its additional fixed-length majors
+are defined in encoding_v2.py with field names in assembler operand order.
+Run the 110 hand-written kernels and print the per-encoding counts:
+
+    python -m experiments.tobe.wide.workloads_v2 --cases 1024 --json > usage.json
+
+In form_usage, sites counts occurrences in primary program images; retired
+counts instructions reached, including guards whose condition was false.
+Baselines and directed instruction tests are excluded from these counters.
+A zero means the current primary programs never selected that encoding.
+
+| Opcodes | Mnemonics (in opcode order) | Parcels | Behavior |
+|---|---|---:|---|
+| 180–183 hex | addgp, subgp, neggp, absgp | 3 | Execute if selected old Cs predicate XOR invert. Independent signed/width descriptors. Write wrapped low D and descriptive Cd. |
+| 184–187 hex | addgc, subgc, neggc, absgc | 4 | Execute on old Cs group/mask XOR invert. Also set P0 from outsel tested on fresh descriptive status (predicate group is zero at this stage). |
+| 188–18b hex | addpostcmp, subpostcmp, negpostcmp, abspostcmp | 3 | One common width/sign. Compare wrapped result to W[e]. On match replace with W[f], negate modulo width, or preserve D (actions 0,1,2). Action 3 reserved. |
+| 18c hex | faddpos | 2 | Round sum, then replace an ordered negative result with +0. Negative zero survives. |
+| 18d hex | fmulpost | 3 | Round product, compare with W[e] using relation mask, substitute W[f] on match. |
+| 18e hex | qmul15 | 2 | Multiply two signed Q1.15 values, rescale with nearest-even rounding, saturate to signed 16 bits; preserve upper D. |
+
+POST reports pre-correction status plus P0=match. FP POST accrues both
+arithmetic and comparison exceptions in U. For Q multiply, C describes the
+stored result plus signed overflow on saturation; U is unaffected. The
+read-before-write rule covers aliased W and C operands. Skipped guards
+preserve all architectural destinations. Reserved size codes fault even
+when a guard would skip. Branching POST remains unallocated.

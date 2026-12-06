@@ -5,7 +5,7 @@ Every instruction is decoded from the bytes that the workload runs.
 Run python -m experiments.tobe.wide.workload_listing_v2 > listing.md
 """
 from .workloads_v2 import PROBLEMS, inputs
-from .encoding_v2 import V2_OPS, decode, WIDTHS_EXT, GUARD_OPS
+from .encoding_v2 import FORMS, V2_OPS, decode, WIDTHS_EXT, GUARD_OPS
 from .encoding import WIDE_OPS, TRANSFERS, FP_FORMS, ROUNDED_MIX
 from experiments.cpus.base import sx
 import random
@@ -29,6 +29,9 @@ def iwidth(v,compact=False):
     return ('s' if v.get('signed') else 'u')+str(((8,16,32,64) if compact else WIDTHS_EXT)[v['width']])
 
 def render_new(op,v,pc):
+    if op in FORMS and (FORMS[op].opcode >= 0x180 or 0x15a <= FORMS[op].opcode <= 0x15f):
+        return op+' '+', '.join(w(x) if k in ('a','b','d','e','f') else
+                                c(x) if k in ('c','cs') else str(x) for k,x in v.items())
     A=lambda key:w(v[key])
     if op in ('addwu','subwu','negwu','abswu','cmpwu'):
         name=op[:-2]  # addwu -> add
@@ -150,7 +153,7 @@ def listing(plan):
 def main():
     print('''# ZLX-3 W/C v2: assembly workload review
 
-All 110 primary programs and the 29 matched decompositions, decoded from
+All 110 primary programs and the 31 matched decompositions, decoded from
 the same instruction bytes as the executable suite. This is deliberately
 temporary **review syntax**, destination first for numeric work, C outputs
 as arrows, symbolic relation and truth masks. It is not yet accepted by

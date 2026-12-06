@@ -1,11 +1,10 @@
 """Experimental C v2 and additional scalar W execution semantics."""
 from enum import IntFlag
-from operator import add, sub
 from experiments.cpus.base import sx
 from .encoding import WIDTHS
-from .encoding_v2 import FORMS, WIDTHS_EXT, GUARD_OPS, decode
-from .zerolox_fp import Status, compare_float, fused_multiply_add, relation
-from .zerolox_wide import WideState, FP_EXCEPTIONS
+from .encoding_v2 import DRAFT_INTEGER, FORMS, WIDTHS_EXT, GUARD_OPS, decode
+from .zerolox_fp import Status, arithmetic, compare_float, fused_multiply_add, relation
+from .zerolox_wide import WideState, FP_EXCEPTIONS, integer_result
 
 class Condition(IntFlag):
     P0=1; P1=2; P2=4; P3=8
@@ -79,6 +78,35 @@ class WideStateV2(WideState):
                 raise ValueError('v1 overflow C selector removed in v2; read U')
             return super().execute(machine,op,parcels)
         v=decode(op,parcels)
+        if op in DRAFT_INTEGER:
+            self.draft_integer(v, *DRAFT_INTEGER[op])
+            return
+        if op in ('faddpos', 'fmulpost'):
+            fmt = v['fmt']
+            a, b = (self.registers[v[k]] for k in ('a', 'b'))
+            kind = 'fadd' if op == 'faddpos' else 'fmul'
+            raw, flags = arithmetic(kind, a, b, (fmt, fmt, fmt), v['rounding'])
+            bound = 0 if op == 'faddpos' else self.registers[v['e']]
+            cmp_flags = compare_float(raw, bound, fmt, fmt)
+            hit = bool(cmp_flags & v.get('rel', Status.LESS))
+            replacement = 0 if op == 'faddpos' else self.registers[v['f']]
+            self.registers[v['d']] = (replacement if hit else raw) & ((1 << (32 << fmt)) - 1)
+            self.write_c(v['c'], ((int(flags) & 0xfff) << 4) | int(hit))
+            machine._u_exceptions |= int((flags | cmp_flags) & FP_EXCEPTIONS)
+            return
+        if op == 'qmul15':
+            product = self.integer_value(v['a'], 16, True) * self.integer_value(v['b'], 16, True)
+            whole, rem = divmod(product, 1 << 15)
+            rounded = whole + int(rem > 16384 or (rem == 16384 and whole & 1))
+            result = min(32767, max(-32768, rounded))
+            flags = relation(result, 0)
+            if result <= 0:
+                flags |= Status.ZERO if result == 0 else Status.NEGATIVE
+            if result != rounded:
+                flags |= Status.SIGNED_OVERFLOW
+            self.write_low(v['d'], result, 65535)
+            self.write_status(v['c'], flags)
+            return
         if op in ('fma', 'fmamix'):
             formats = ((v['fmt'],) * 4 if op == 'fma' else
                        tuple(v[key] for key in ('af', 'bf', 'ef', 'df')))
@@ -179,11 +207,23 @@ class WideStateV2(WideState):
             descriptors = [v[key] for key in ('ad', 'bd', 'dd')]
             widths = [self.width(desc & 7) for desc in descriptors]
             signs = [desc >> 3 for desc in descriptors]
+        operation = 'sub' if op.startswith('sub') else 'add'
+        wrapped, mask, flags, hit = self.typed_result(v, operation, widths, signs)
+        dest = v['d']
+        chosen = self.registers[v.get('e', dest)] if hit else wrapped
+        self.write_low(dest, chosen, mask)
+        self.write_c(v['c'], (int(flags) << 4) | int(hit))
+
+    def write_low(self, dest, value, mask):
+        self.registers[dest] = (self.registers[dest] & ~mask) | (value & mask)
+
+    def typed_result(self, v, operation, widths, signs):
         aw, bw, dw = widths
         a = self.integer_value(v['a'], aw, False)
         b = self.integer_value(v['b'], bw, False)
         signed_a, signed_b = sx(a, aw), sx(b, bw)
-        combine = sub if op.startswith('sub') else add
+        def combine(left, right):
+            return integer_result(operation + 'w', left, right, 0)
         exact = combine(signed_a if signs[0] else a, signed_b if signs[1] else b)
         mask = (1 << dw) - 1
         limit = 1 << (dw - 1)
@@ -200,10 +240,38 @@ class WideStateV2(WideState):
             flags |= Status.CARRY
         if not -limit <= combine(signed_a, signed_b) < limit:
             flags |= Status.SIGNED_OVERFLOW
-        dest = v['d']
-        chosen = self.registers[v.get('e', dest)] if hit else wrapped
-        self.registers[dest] = (self.registers[dest] & ~mask) | (chosen & mask)
-        self.write_c(v['c'], (int(flags) << 4) | int(hit))
+        return wrapped, mask, flags, hit
+
+    def draft_integer(self, v, operation, family):
+        if operation in ('neg', 'abs') and (v['b'] or v.get('bd', 0)):
+            raise ValueError('reserved unary operand')
+        if family == 'postcmp':
+            if v['action'] == 3:
+                raise ValueError('reserved POST action')
+            widths = [WIDTHS[v['width']]] * 3
+            signs = [v['signed']] * 3
+        else:
+            desc = [v[k] for k in ('ad','bd','dd')]
+            widths = [self.width(n & 7) for n in desc]
+            signs = [n >> 3 for n in desc]
+            source = self.read_c(v['cs'])
+            test = (bool(source & (1 << v['bit'])) if family == 'gp'
+                    else group_hit(source, v['sel']))
+            if test == bool(v['invert']):
+                return
+        raw, mask, flags, _ = self.typed_result(v, operation, widths, signs)
+        status = int(flags) << 4
+        hit = False
+        if family == 'postcmp':
+            value = sx(raw, widths[2]) if signs[2] else raw
+            bound = self.integer_value(v['e'], widths[2], signs[2])
+            hit = bool(relation(value, bound) & v['rel'])
+            if hit:
+                raw = (self.registers[v['f']], -raw, self.registers[v['d']])[v['action']]
+        elif family == 'gc':
+            hit = group_hit(status, v['outsel'])
+        self.write_low(v['d'], raw, mask)
+        self.write_c(v['c'], status | int(hit))
 
     def bitop(self,op,v):
         w=self.width(v['width']); m=(1<<w)-1
