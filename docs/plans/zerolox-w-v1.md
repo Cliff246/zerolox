@@ -429,3 +429,91 @@ The experimental FP arithmetic forms are already relatively mature. The current 
 Proposed two-parcel compact integer arithmetic uses three W register IDs, a shared two-bit width selector (8, 16, 32, or 64 bits, matching the V lane-width selector), one shared signedness bit, and a three-bit C destination. Both inputs and the destination use the selected width. Sized writes preserve the other destination bits. C0 discards the condition report. This uses all six option bits. Compact saturation encoding remains open.
 
 For the extended forms, the working descriptor sizes are three bits for integer width alone and four bits for independently specified integer width and signedness. Integer reporting, predication, branching on the result, and result correction remain design work. These notes describe proposals beyond the existing bench encoding.
+
+## Proposed C v2: condition and predicate layers (design plan)
+
+This is an experimental direction, not the implemented v1 mapping above.
+Retain the eight 16-bit C registers and the four groups of four bits:
+
+| Group | Bits | Proposed meaning |
+|---|---|---|
+| 0 | 0–3 | P0, P1, P2, P3: independent true/false predicates |
+| 1 | 4–7 | LT, EQ, GT, UNORDERED |
+| 2 | 8–11 | ZERO, NEGATIVE, CARRY/BORROW, SIGNED_OVERFLOW |
+| 3 | 12–15 | NAN, INF, SUBNORMAL, INEXACT |
+
+Move dedicated FP exception reporting to U (invalid, divide-by-zero,
+overflow, underflow); retain INEXACT in C as well as its accrued
+representation in U. Preserve the existing v1 behavior until a new
+profile is implemented; raw masks, consumers, and U's encoding need
+explicit migration rather than silent reinterpretation.
+
+### Two compare families
+
+* Condition compares produce descriptive facts (LT/EQ/GT/UNORDERED).
+* Predicate compares evaluate selected relationships and produce Boolean
+  answers directly in P0–P3. Intermediate answers can be retained alongside
+  the final answer: e.g. P0=(a<b), P1=(b<c), P2=(c<d),
+  P3=P0&&P1&&P2. Other forms can expose below/above/inside/outside
+  for range checks. Exact output assignments are form-specific and TBD.
+* C-to-C operations test selected facts in one or more C sources, combine
+  the resulting Booleans, and produce predicates in a C destination.
+* Mixed numeric/C operations combine a new comparison of two numerical
+  sources with a selected fact from an existing C register.
+* Unrelated condition groups should remain intact for targeted predicate
+  writes; define write/clear behavior explicitly for each producing form.
+  C0 remains the discard/zero register in the experimental profile.
+
+No separate predicate register bank is required for this proposal.
+
+### Consumption and pattern matching
+
+A four-bit individual selector addresses any of 16 bits. A six-bit group
+selector (group2 + mask4) reduces a selected group to a Boolean:
+`hit = (group & mask) != 0`. This is logical any-hit, not a bitwise
+combination of the original condition registers. Its inverse is none-hit.
+
+Also explore masked exact-pattern matching for predicates:
+`(predicates & care_mask) == (expected & care_mask)`.
+For example care=0xF, expected=0x1 requires P0 true and P1–P3 false;
+care=0x1, expected=0x1 ignores P1–P3. All-hit is the special case
+expected=care. Any-hit and exact-pattern matching are distinct tests.
+A general exact match needs eight immediate bits (care4 + expected4)
+before any group/register selection; investigate compact common cases
+and separate/extended forms instead of assuming it fits every consumer.
+Hardware or a condition-producing instruction may precombine predicates
+for simpler subsequent guards, branches and selects.
+
+### Candidate three-parcel arithmetic/compare forms
+
+* Three numerical sources and one C destination: compare a against b
+  and c (or adjacent pairs), combine the results. Range checks, min/max
+  determination, equality, clamp and median are benchmark candidates.
+* Four numerical sources and one C destination: two independent pairwise
+  comparisons with a combined predicate. A 48-bit candidate uses
+  header11 + W sources20 + C destination3 + uniform width3 + sign1
+  + comparison masks3+3 + Boolean truth table4 = 48 bits.
+  This covers two comparisons and their combination, not three arbitrary
+  comparisons. Three comparisons plus a final reduction can use dedicated
+  operation encodings or constrained relations; arbitrary selectors and
+  an arbitrary three-input truth table do not fit this same budget.
+* Two numerical sources, one C input and one C destination: candidate
+  header11 + W sources10 + C IDs6 + independent width/sign8 + relation
+  mask3 + C selector6 + Boolean truth table4 = 48 bits.
+* C-only three-source Boolean combination: evaluate individual facts first,
+  then combine hits; explore a truth-table immediate and group-mask
+  variants. Numerical min/max/clamp/median selection is a related but
+  distinct result-producing family (four W IDs including destination).
+
+The design goal is real density and useful throughput, not merely fewer
+architectural instructions. Six-byte fused comparisons target replacing
+two compact comparisons and a logical combine (12 bytes if each is four
+bytes). Benchmark actual encodings against existing Zerolox R/W and
+other ISAs, including compressed competitors, and count register pressure,
+dependency chains, read ports, comparator resources, latency and
+throughput. Check ties, signedness, mixed widths, overflow, NaNs, preserved
+bits, C aliasing and U accrual. Earlier standalone semantic experiments
+passed, but new encodings and emulator integration are not yet validated.
+W is scalar; evaluate V separately with its two-bit element-size selector
+and lane-specific predicate mapping. Retain or discard these proposals
+according to measured benefit.
