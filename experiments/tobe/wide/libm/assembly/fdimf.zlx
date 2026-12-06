@@ -1,0 +1,12 @@
+pcmpf w0,w1,c1,0,0,8
+bc c1,0,#nan
+pcmpf w0,w1,c1,0,0,4
+bc c1,0,#sub
+ldw.64 w20,[t0,0]
+bc.not c0,0,#done
+sub:
+fsub.f32 w20,w0,w1,c0
+bc.not c0,0,#done
+nan:
+fadd.f32 w20,w0,w1,c0
+done:

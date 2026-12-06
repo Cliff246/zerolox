@@ -15,6 +15,7 @@ import math
 import random
 import struct
 
+from . import libm
 from .encoding import WIDE_OPS, TRANSFERS
 from .encoding_v2 import encode, FORMS, WIDTHS_EXT, GUARD_OPS
 from .zerolox_reference import Machine, ZLX3_V2
@@ -468,7 +469,22 @@ problem('Gap probes','conditional accumulator update',4,conditional_add,
         lambda a,b,c,d:(c+d)&M if a<b else c,'small',
         baseline=lambda:conditional_add(False))
 
+libm.register(problem)
+
+
 def inputs(p,rng,count):
+    if p.domain == 'libm':
+        rows = libm.vectors()[p.name]
+        # Spread smaller runs across directed and random inputs.
+        n = min(count, len(rows))
+        profile = min(n, libm.PROFILE_CASES)
+        indices = [i * libm.PROFILE_CASES // profile for i in range(profile)]
+        extra = n - profile
+        indices.extend(profile + i*(len(rows)-profile)//extra for i in range(extra))
+        for i in indices:
+            operands = rows[i][:p.n]
+            yield operands, operands
+        return
     # Inputs are raw W bits, oracle receives the corresponding decoded values.
     integer_edges=(0,1,2,7,15,16,31,63,64,127,128,255,256,
                    (1<<31)-1,1<<31,(1<<63)-1,1<<63,M-1,M)
@@ -525,14 +541,19 @@ def run_suite(cases=256,seed=20261206):
             head=int.from_bytes(part[:2],'little')
             coverage[wire_key(head)]+=1
         rows.append(dict(name=prob.name,category=prob.category,instructions=len(plan.parts),
-                         bytes=plan.bytes,temporary_w=plan.next_temp-8,temporary_c=plan.next_c-1,
-                         constants=len(plan.constants),retired_range=[min(dynamic),max(dynamic)],
+                         bytes=plan.bytes,checked_inputs=sum(dynamic.values()),
+                         mean_retired=sum(n*k for n,k in dynamic.items())/sum(dynamic.values()),
+                         temporary_w=None if prob.domain=='libm' else plan.next_temp-8,
+                         temporary_c=None if prob.domain=='libm' else plan.next_c-1,
+                         constants=None if prob.domain=='libm' else len(plan.constants),
+                         **({'constant_data_bytes':sum(map(len,plan.blobs.values())),
+                             'c_source':libm.CATALOG[prob.name]['c_source']} if prob.domain=='libm' else {}),retired_range=[min(dynamic),max(dynamic)],
                          baseline_instructions=len(base.parts) if base else None,
                          baseline_bytes=base.bytes if base else None,
                          baseline_retired_range=[min(base_dynamic),max(base_dynamic)] if base else None,
                          opportunity=prob.opportunity))
     return dict(problems=len(rows),cases_per_problem=cases,seed=seed,
-                checked_inputs=len(rows)*cases,baseline_inputs=sum(r['baseline_bytes'] is not None for r in rows)*cases,
+                checked_inputs=sum(r["checked_inputs"] for r in rows),baseline_inputs=sum(r['baseline_bytes'] is not None for r in rows)*cases,
                 rows=rows,form_usage={k:dict(name=catalog[k],sites=coverage[k],retired=retired[k])
                     for k in sorted(catalog)},opcode_coverage=dict(sorted(coverage.items())))
 

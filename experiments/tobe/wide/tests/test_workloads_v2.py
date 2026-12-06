@@ -4,10 +4,10 @@ from ..workloads_v2 import PROBLEMS, run_suite
 
 class WorkloadCorpusTest(unittest.TestCase):
     def test_workload_corpus(self):
-        self.assertEqual(len(PROBLEMS),110)
-        self.assertEqual(len({p.name for p in PROBLEMS}),110)
+        self.assertGreaterEqual(len(PROBLEMS),124)
+        self.assertEqual(len({p.name for p in PROBLEMS}),len(PROBLEMS))
         result=run_suite(cases=64)
-        self.assertEqual(result['checked_inputs'],7040)
+        self.assertEqual(result['checked_inputs'],64 * len(PROBLEMS))
         self.assertEqual(result['baseline_inputs'],1984)
         for row in result['rows']:
             self.assertGreater(row['bytes'],0)

@@ -1,0 +1,214 @@
+{
+  "asinf": {
+    "input_count": 1,
+    "c_source": "musl/src/math/asinf.c",
+    "data": {
+      "4096": "0000803f000000000000003f00000000000080390000000075aa2a3e00000000ba132fbd000000006bd30dbc00000000aee534bf00000000182d4454fb21f93f00000080000000000000c07f00000000db0fc93f00000000"
+    },
+    "id": 0,
+    "cases": 2560
+  },
+  "acosf": {
+    "input_count": 1,
+    "c_source": "musl/src/math/acosf.c",
+    "data": {
+      "4096": "0000803f000000000000003f00000000000080320000000075aa2a3e00000000ba132fbd000000006bd30dbc00000000aee534bf000000006821a23300000000da0fc93f00000000000000800000000000f0ffff000000000000c07f000000000000000000000000da0f494000000000"
+    },
+    "id": 1,
+    "cases": 2560
+  },
+  "atanf": {
+    "input_count": 1,
+    "c_source": "musl/src/math/atanf.c",
+    "data": {
+      "4096": "0000807f000000000000804c0000000000008039000000000000e03e000000000000303f000000000000983f0000000000001c40000000003863ed3e000000006937ac31000000000000803f000000000000004000000000da0f493f0000000068212233000000005e987b3f00000000b40f1433000000000000c03f00000000da0fc93f000000006821a23300000000000080bf00000000a9aaaa3e0000000098ca4cbe000000000df5113e000000004712dabd0000000025ac7c3d000000000000008000000000"
+    },
+    "id": 2,
+    "cases": 2560
+  },
+  "atan2f": {
+    "input_count": 2,
+    "c_source": "musl/src/math/atan2f.c",
+    "data": {
+      "4096": "00000080000000000000807f0000000000000000000000000000000d000000000000804c0000000000008039000000000000e03e000000000000303f000000000000983f0000000000001c40000000003863ed3e000000006937ac31000000000000803f000000000000004000000000da0f493f0000000068212233000000005e987b3f00000000b40f1433000000000000c03f00000000da0fc93f000000006821a23300000000000080bf00000000a9aaaa3e0000000098ca4cbe000000000df5113e000000004712dabd0000000025ac7c3d000000002ebdbbb300000000db0f494000000000db0f493f00000000e4cb164000000000db0fc93f000000000000c07f00000000"
+    },
+    "id": 3,
+    "cases": 2560
+  },
+  "powf": {
+    "input_count": 2,
+    "c_source": "musl/src/math/powf.c",
+    "data": {
+      "4096": "00000000000000000000803f000000000000807f0000000000000080000000007f000000000000009600000000000000000080000000000001000000000000000000004b000000000000800b000000000000333f0000000004000000000000000012000000000000000080ff00000000000000000000f03f0b6e49c91676d23f7ac675a06919d7bfddbaa76c0ac7de3fc8f6be484715e7bf2bb82a654715f73f00000000000060400000000000c062c0000000000000e842030000000000000000140000000000002f000000000000009423914bf86aac3ff3c4fa50cebfce3fd6520cff422ee63f0000c07f00000000",
+      "4608": "bef3f879ec61f63f1930965bc6fedebf3d88af4aed71f53fa4fcd432680bdbbfb010f0f03995f43f7bb71f0a8b41d7bf8503b8b095c9f33f7bcf6d1ae99dd3bfa564880c190df33f31b6f2f39b1dd0bfa08e0b7b225ef23ff07a3b1b1d7cc9bf3f341a4a4abbf13f9f3caf93e3f9c2bfbae58af05823f13f5c8d78bfcb60b9bfa70099413f95f03fce5f47b69d6faabf000000000000f03f0000000000000000ac479afd8c60ee3f3df5249fca38b33fa06a021fb3a4ec3fba913854a976c43fe6fc6a573620eb3fd2e4c44a0b84ce3f2daaa163d1c2e93f1c65c6f04506d43fed417803e686e83ff89f1b2c9c8ed83f624853f5dc67e73fcc7bb14ea4e0dc3f",
+      "5120": "000000000000f03f748515d3b0d9ef3f0f89f96c58b5ef3f515b12d00193ef3f7b517d3cb872ef3faab968318754ef3f3862756e7a38ef3fe1de1ff59d1eef3f15b7310afe06ef3fcba93a37a7f1ee3f2234124ca6deee3f2d89616008ceee3f272a36d5dabfee3f824f9d562bb4ee3f295448dd07abee3f85553ab07ea4ee3fcd3b7f669ea0ee3f745fece8759fee3f8701eb7314a1ee3f13ce4c9989a5ee3fdba02a42e5acee3fe5c5cdb037b7ee3f90f0a38291c4ee3f5d253eb203d5ee3fadd35a999fe8ee3f475efbf276ffee3f9c5285dd9b19ef3f6990efdc2037ef3f87a4fbdc1858ef3f5f9b7b33977cef3fda90a4a2afa4ef3f40456e5b76d0ef3f"
+    },
+    "id": 4,
+    "cases": 2560
+  },
+  "sinf": {
+    "input_count": 1,
+    "c_source": "musl/src/math/sinf.c",
+    "id": 5,
+    "cases": 512
+  },
+  "cosf": {
+    "input_count": 1,
+    "c_source": "musl/src/math/cosf.c",
+    "id": 6,
+    "cases": 512
+  },
+  "tanf": {
+    "input_count": 1,
+    "c_source": "musl/src/math/tanf.c",
+    "id": 7,
+    "cases": 512
+  },
+  "expf": {
+    "input_count": 1,
+    "c_source": "musl/src/math/expf.c",
+    "data": {
+      "4096": "00000000000000000000807f00000000fe822b654715f73f00000000000060400000000000c062c0000000000000e842030000000000000000140000000000002f000000000000009423914bf86aac3ff3c4fa50cebfce3fd6520cff422ee63f000000000000f03f0000c07f00000000",
+      "5120": "000000000000f03f748515d3b0d9ef3f0f89f96c58b5ef3f515b12d00193ef3f7b517d3cb872ef3faab968318754ef3f3862756e7a38ef3fe1de1ff59d1eef3f15b7310afe06ef3fcba93a37a7f1ee3f2234124ca6deee3f2d89616008ceee3f272a36d5dabfee3f824f9d562bb4ee3f295448dd07abee3f85553ab07ea4ee3fcd3b7f669ea0ee3f745fece8759fee3f8701eb7314a1ee3f13ce4c9989a5ee3fdba02a42e5acee3fe5c5cdb037b7ee3f90f0a38291c4ee3f5d253eb203d5ee3fadd35a999fe8ee3f475efbf276ffee3f9c5285dd9b19ef3f6990efdc2037ef3f87a4fbdc1858ef3f5f9b7b33977cef3fda90a4a2afa4ef3f40456e5b76d0ef3f"
+    },
+    "id": 8,
+    "cases": 2560
+  },
+  "exp2f": {
+    "input_count": 1,
+    "c_source": "musl/src/math/exp2f.c",
+    "data": {
+      "4096": "00000000000000000000807f0000000000000000000060400000000000c062c0000000000000e842030000000000000000140000000000002f000000000000009423914bf86aac3ff3c4fa50cebfce3fd6520cff422ee63f000000000000f03f0000c07f00000000",
+      "5120": "000000000000f03f748515d3b0d9ef3f0f89f96c58b5ef3f515b12d00193ef3f7b517d3cb872ef3faab968318754ef3f3862756e7a38ef3fe1de1ff59d1eef3f15b7310afe06ef3fcba93a37a7f1ee3f2234124ca6deee3f2d89616008ceee3f272a36d5dabfee3f824f9d562bb4ee3f295448dd07abee3f85553ab07ea4ee3fcd3b7f669ea0ee3f745fece8759fee3f8701eb7314a1ee3f13ce4c9989a5ee3fdba02a42e5acee3fe5c5cdb037b7ee3f90f0a38291c4ee3f5d253eb203d5ee3fadd35a999fe8ee3f475efbf276ffee3f9c5285dd9b19ef3f6990efdc2037ef3f87a4fbdc1858ef3f5f9b7b33977cef3fda90a4a2afa4ef3f40456e5b76d0ef3f"
+    },
+    "id": 9,
+    "cases": 2560
+  },
+  "expm1f": {
+    "input_count": 1,
+    "c_source": "musl/src/math/expm1f.c",
+    "id": 10,
+    "cases": 512
+  },
+  "logf": {
+    "input_count": 1,
+    "c_source": "musl/src/math/logf.c",
+    "data": {
+      "4096": "00000000000000000000807f0000000000008000000000000000004b000000000000800b000000000000333f0000000004000000000000000012000000000000000080ff00000000ef39fafe422ee63f000000000000f03f3483b848a30ed0bf6a0be00b5b57d53f23410af2feffdfbf0000c07f00000000",
+      "4608": "bef3f879ec61f63fdeaa8c80f77bd5bf3d88af4aed71f53fdb6dc0a7f0bed2bfb010f0f03995f43f673a517fae1ed0bf8503b8b095c9f33fe92482a6d831cbbfa564880c190df33f5877c00a4f57c6bfa08e0b7b225ef23f00819cc72baac1bf3f341a4a4abbf13f5e0e8cce764ebabfbae58af05823f13fcc1c615a3c97b1bfa70099413f95f03f1e0ce138f452a2bf000000000000f03f0000000000000000ac479afd8c60ee3f8459f25daaa5aa3fa06a021fb3a4ec3fb42e36aa535ebc3fe6fc6a573620eb3f08db2077e526c53f2daaa163d1c2e93f7047220d86c2cb3fed417803e686e83fe17ea0c88b05d13f624853f5dc67e73f09eeb6573004d43f"
+    },
+    "id": 11,
+    "cases": 2560
+  },
+  "log2f": {
+    "input_count": 1,
+    "c_source": "musl/src/math/log2f.c",
+    "data": {
+      "4096": "00000000000000000000807f0000000000008000000000000000004b000000000000800b000000000000333f0000000004000000000000000012000000000000000080ff00000000000000000000f03f4d7e0af7b612d7bfe0326849bfcade3fdee3fa9f4715e7bfb8c8355f4715f73f0000c07f00000000",
+      "4608": "bef3f879ec61f63f1930965bc6fedebf3d88af4aed71f53fa4fcd432680bdbbfb010f0f03995f43f7bb71f0a8b41d7bf8503b8b095c9f33f7bcf6d1ae99dd3bfa564880c190df33f31b6f2f39b1dd0bfa08e0b7b225ef23ff07a3b1b1d7cc9bf3f341a4a4abbf13f9f3caf93e3f9c2bfbae58af05823f13f5c8d78bfcb60b9bfa70099413f95f03fce5f47b69d6faabf000000000000f03f0000000000000000ac479afd8c60ee3f3df5249fca38b33fa06a021fb3a4ec3fba913854a976c43fe6fc6a573620eb3fd2e4c44a0b84ce3f2daaa163d1c2e93f1c65c6f04506d43fed417803e686e83ff89f1b2c9c8ed83f624853f5dc67e73fcc7bb14ea4e0dc3f"
+    },
+    "id": 12,
+    "cases": 2560
+  },
+  "log1pf": {
+    "input_count": 1,
+    "c_source": "musl/src/math/log1pf.c",
+    "id": 13,
+    "cases": 512
+  },
+  "sqrtf": {
+    "input_count": 1,
+    "c_source": "musl/src/math/sqrtf.c",
+    "data": {},
+    "id": 14,
+    "cases": 2560
+  },
+  "cbrtf": {
+    "input_count": 1,
+    "c_source": "musl/src/math/cbrtf.c",
+    "id": 15,
+    "cases": 512
+  },
+  "hypotf": {
+    "input_count": 2,
+    "c_source": "musl/src/math/hypotf.c",
+    "data": {
+      "4096": "0000807f0000000000000000000000000000800c000000000000805d0000000000008021000000000000803f000000000000806c000000000000801200000000"
+    },
+    "id": 16,
+    "cases": 2560
+  },
+  "sinhf": {
+    "input_count": 1,
+    "c_source": "musl/src/math/sinhf.c",
+    "id": 17,
+    "cases": 512
+  },
+  "coshf": {
+    "input_count": 1,
+    "c_source": "musl/src/math/coshf.c",
+    "id": 18,
+    "cases": 512
+  },
+  "tanhf": {
+    "input_count": 1,
+    "c_source": "musl/src/math/tanhf.c",
+    "id": 19,
+    "cases": 512
+  },
+  "asinhf": {
+    "input_count": 1,
+    "c_source": "musl/src/math/asinhf.c",
+    "id": 20,
+    "cases": 512
+  },
+  "acoshf": {
+    "input_count": 1,
+    "c_source": "musl/src/math/acoshf.c",
+    "id": 21,
+    "cases": 512
+  },
+  "atanhf": {
+    "input_count": 1,
+    "c_source": "musl/src/math/atanhf.c",
+    "id": 22,
+    "cases": 512
+  },
+  "erff": {
+    "input_count": 1,
+    "c_source": "musl/src/math/erff.c",
+    "id": 23,
+    "cases": 512
+  },
+  "erfcf": {
+    "input_count": 1,
+    "c_source": "musl/src/math/erff.c",
+    "id": 24,
+    "cases": 512
+  },
+  "fabsf": {
+    "input_count": 1,
+    "c_source": "musl/src/math/fabsf.c",
+    "data": {},
+    "id": 25,
+    "cases": 2560
+  },
+  "copysignf": {
+    "input_count": 2,
+    "c_source": "musl/src/math/copysignf.c",
+    "data": {
+      "4096": "0000008000000000"
+    },
+    "id": 26,
+    "cases": 2560
+  },
+  "fdimf": {
+    "input_count": 2,
+    "c_source": "musl/src/math/fdimf.c",
+    "data": {
+      "4096": "0000000000000000"
+    },
+    "id": 27,
+    "cases": 2560
+  }
+}

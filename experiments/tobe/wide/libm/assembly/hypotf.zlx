@@ -1,0 +1,53 @@
+bfextw w0,w2,5,c0,0,31,0
+bfextw w1,w3,5,c0,0,31,0
+pcmpw w2,w3,c1,2,0,1
+selp w3,w2,w4,c1,0,0
+selp w2,w3,w5,c1,0,0
+ldw.64 w28,[t0,0]
+pcmpw w5,w28,c1,2,0,2
+bc c1,0,#inf
+pcmpw w4,w28,c1,2,0,6
+bc c1,0,#sum
+ldw.64 w28,[t0,8]
+pcmpw w5,w28,c1,2,0,2
+bc c1,0,#sum
+subwu w4,w5,w6,2,0,c0
+ldw.64 w28,[t0,16]
+pcmpw w6,w28,c1,2,0,6
+bc c1,0,#sum
+ldw.64 w28,[t0,24]
+pcmpw w4,w28,c1,2,0,6
+bc c1,0,#large
+ldw.64 w28,[t0,32]
+pcmpw w5,w28,c1,2,0,1
+bc c1,0,#small
+ldw.64 w6,[t0,40]
+bc.not c0,0,#calc
+large:
+ldw.64 w6,[t0,48]
+ldw.64 w28,[t0,56]
+fmul.f32 w4,w4,w28,c0
+fmul.f32 w5,w5,w28,c0
+bc.not c0,0,#calc
+small:
+ldw.64 w6,[t0,56]
+ldw.64 w28,[t0,48]
+fmul.f32 w4,w4,w28,c0
+fmul.f32 w5,w5,w28,c0
+bc.not c0,0,#calc
+calc:
+fcvt.f64.f32 w4,w4
+fcvt.f64.f32 w5,w5
+fmul.f64 w4,w4,w4,c0
+fmul.f64 w5,w5,w5,c0
+fadd.f64 w4,w4,w5,c0
+fcvt.f32.f64 w3,w4
+fsqrt w3,w5,0,0,c0
+fmul.f32 w20,w6,w5,c0
+bc.not c0,0,#done
+sum:
+fadd.f32 w20,w4,w5,c0
+bc.not c0,0,#done
+inf:
+movew w20,w5
+done:

@@ -1,0 +1,157 @@
+bfextw w0,w2,5,c0,0,31,0
+bfextw w1,w3,5,c0,0,31,0
+ldw.64 w28,[t0,0]
+andw w0,w28,w24,3,c0
+andw w1,w28,w26,3,c0
+ldw.64 w28,[t0,8]
+pcmpw w2,w28,c1,2,0,4
+bc c1,0,#nan2
+pcmpw w3,w28,c1,2,0,4
+bc c1,0,#nan2
+ldw.64 w28,[t0,16]
+pcmpw w2,w28,c1,2,0,2
+bc c1,0,#zero2
+pcmpw w3,w28,c1,2,0,2
+bc c1,0,#half2
+ldw.64 w28,[t0,8]
+pcmpw w3,w28,c1,2,0,2
+bc c1,0,#xinf2
+pcmpw w2,w28,c1,2,0,2
+bc c1,0,#half2
+ldw.64 w28,[t0,24]
+addwu w3,w28,w4,2,0,c0
+pcmpw w4,w2,c1,2,0,1
+bc c1,0,#half2
+fdiv w2,w3,w0,0,0,c0
+bfextw w0,w2,5,c0,0,31,0
+ldw.64 w28,[t0,8]
+pcmpw w2,w28,c1,2,0,4
+bc c1,0,#tiny
+ldw.64 w28,[t0,32]
+pcmpw w2,w28,c1,2,0,6
+bc c1,0,#huge
+ldw.64 w28,[t0,40]
+pcmpw w2,w28,c1,2,0,1
+bc c1,0,#tiny
+ldw.64 w28,[t0,48]
+pcmpw w2,w28,c1,2,0,1
+bc c1,0,#inner
+ldw.64 w28,[t0,56]
+pcmpw w2,w28,c1,2,0,1
+bc c1,0,#reduce0
+ldw.64 w28,[t0,64]
+pcmpw w2,w28,c1,2,0,1
+bc c1,0,#reduce1
+ldw.64 w28,[t0,72]
+pcmpw w2,w28,c1,2,0,1
+bc c1,0,#reduce2
+bc.not c0,0,#reduce3
+reduce0:
+ldw.64 w6,[t0,80]
+ldw.64 w7,[t0,88]
+ldw.64 w28,[t0,96]
+ldw.64 w29,[t0,104]
+fmul.f32 w3,w2,w29,c0
+fsub.f32 w3,w3,w28,c0
+fadd.f32 w4,w29,w2,c0
+bc.not c0,0,#divide
+reduce1:
+ldw.64 w6,[t0,112]
+ldw.64 w7,[t0,120]
+ldw.64 w28,[t0,96]
+ldw.64 w29,[t0,96]
+fsub.f32 w3,w2,w28,c0
+fadd.f32 w4,w2,w28,c0
+bc.not c0,0,#divide
+reduce2:
+ldw.64 w6,[t0,128]
+ldw.64 w7,[t0,136]
+ldw.64 w28,[t0,96]
+ldw.64 w29,[t0,144]
+fsub.f32 w3,w2,w29,c0
+fmul.f32 w4,w29,w2,c0
+fadd.f32 w4,w28,w4,c0
+bc.not c0,0,#divide
+reduce3:
+ldw.64 w6,[t0,152]
+ldw.64 w7,[t0,160]
+ldw.64 w28,[t0,96]
+ldw.64 w29,[t0,168]
+movew w3,w29
+movew w4,w2
+bc.not c0,0,#divide
+divide:
+fdiv w3,w4,w5,0,0,c0
+bc.not c0,0,#poly
+inner:
+movew w5,w0
+poly:
+fmul.f32 w8,w5,w5,c0
+fmul.f32 w9,w8,w8,c0
+ldw.64 w10,[t0,176]
+ldw.64 w11,[t0,184]
+ldw.64 w12,[t0,192]
+ldw.64 w13,[t0,200]
+ldw.64 w14,[t0,208]
+fmul.f32 w14,w9,w14,c0
+fadd.f32 w14,w12,w14,c0
+fmul.f32 w14,w9,w14,c0
+fadd.f32 w14,w10,w14,c0
+fmul.f32 w14,w8,w14,c0
+fmul.f32 w13,w9,w13,c0
+fadd.f32 w13,w11,w13,c0
+fmul.f32 w13,w9,w13,c0
+fadd.f32 w13,w14,w13,c0
+fmul.f32 w13,w5,w13,c0
+ldw.64 w28,[t0,48]
+pcmpw w2,w28,c1,2,0,1
+bc c1,0,#inner_result
+fsub.f32 w13,w13,w7,c0
+fsub.f32 w13,w13,w5,c0
+fsub.f32 w20,w6,w13,c0
+bc.not c0,0,#sign
+inner_result:
+fsub.f32 w20,w5,w13,c0
+bc.not c0,0,#quadrant
+huge:
+ldw.64 w20,[t0,152]
+sign:
+ldw.64 w28,[t0,0]
+andw w0,w28,w3,3,c0
+orw w20,w3,w20,3,c0
+bc.not c0,0,#quadrant
+tiny:
+movew w20,w0
+quadrant:
+ldw.64 w28,[t0,16]
+pcmpw w26,w28,c1,2,0,2
+bc c1,0,#sign2
+ldw.64 w10,[t0,216]
+fsub.f32 w20,w20,w10,c0
+ldw.64 w10,[t0,224]
+fsub.f32 w20,w10,w20,c0
+bc.not c0,0,#sign2
+xinf2:
+pcmpw w2,w28,c1,2,0,2
+bc c1,0,#diagonal2
+zero2:
+ldw.64 w20,[t0,16]
+pcmpw w26,w20,c1,2,0,2
+bc c1,0,#sign2
+ldw.64 w20,[t0,224]
+bc.not c0,0,#sign2
+diagonal2:
+ldw.64 w20,[t0,232]
+ldw.64 w28,[t0,16]
+pcmpw w26,w28,c1,2,0,2
+bc c1,0,#sign2
+ldw.64 w20,[t0,240]
+bc.not c0,0,#sign2
+half2:
+ldw.64 w20,[t0,248]
+sign2:
+xorw w20,w24,w20,3,c0
+bc.not c0,0,#done
+nan2:
+ldw.64 w20,[t2,0]
+done:

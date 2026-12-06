@@ -1,0 +1,2 @@
+fsqrt w0,w20,0,0,c0
+done:

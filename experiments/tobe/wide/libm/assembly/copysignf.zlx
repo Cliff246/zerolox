@@ -1,0 +1,5 @@
+ldw.64 w28,[t0,0]
+andw w1,w28,w2,3,c0
+bfextw w0,w20,5,c0,0,31,0
+orw w20,w2,w20,3,c0
+done:

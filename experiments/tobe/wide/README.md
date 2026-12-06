@@ -175,3 +175,51 @@ Frem uses the nearest-even integer quotient and fmod uses truncation toward
 zero. Both preserve the dividend sign on exact zero. Fmin and fmax prefer a
 numeric operand over one NaN, flag signaling NaNs, canonicalize two NaNs,
 and order −0 below +0.
+
+### Scalar libm problem group
+
+The standard `python -m experiments.tobe.wide.workloads_v2 --cases 512 --json`
+run includes 110 small kernels and 14 scalar libm hand implementations.
+Each libm function counts once. The JSON records instruction bytes, constant
+data bytes, mean retired instructions and the actual number of inputs checked.
+At 512 cases the libm means use the original measurement inputs. At 2,560
+cases all additional libm stress inputs participate in the suite mean. The
+dedicated compiler comparison below always profiles the original 512 inputs.
+
+The libm directory contains the musl 1.2.5 C sources for all 28 functions,
+the value-test driver, the checked W assembly for the 14 ports, and reference
+records from scalar AArch64 and RV64. Both native builds agreed on every
+stored return value, treating NaNs as one class. Signed zero and every other
+binary32 result are checked exactly. These fixtures cover return values;
+errno, exceptions, NaN payloads and alternate rounding modes require their
+own tests. The 14 C functions awaiting W ports remain available for compiler
+correctness testing.
+
+From the repo root, compare a compiled scalar W function with its hand
+implementation (example using the hand sqrtf as a smoke test):
+
+```sh
+python -m experiments.tobe.wide.libm.compare sqrtf experiments/tobe/wide/libm/assembly/sqrtf.zlx
+```
+
+Both executions preload raw arguments in W0/W1 and return binary32 in W20.
+T0 and T2 point to 4096 and 4352. Code starts at zero and falls through at
+the end. Use `--data FILE` for a candidate's own constant pool, as a JSON
+object mapping decimal byte addresses to hex byte strings. The comparison
+checks 2,560 results per implementation before reporting function bytes,
+constant bytes and mean retired instructions. Include any called helpers in
+the candidate image. Caller setup, table alignment gaps and ABI overhead
+are outside this measurement.
+
+The native driver accepts little-endian triples (function ID, x bits, y bits)
+on stdin and returns one binary32 word per triple on stdout. For a scalar
+x86-64 Linux/musl smoke test with Zig:
+
+```sh
+(cd experiments/tobe/wide/libm && zig cc -target x86_64-linux-musl -O2 -ffp-contract=off -fno-vectorize -fno-slp-vectorize -fno-builtin -Dhidden= -Imusl/arch/generic -Imusl/src/internal driver.c musl/src/math/*.c -lm -o /tmp/zlx-libm)
+python -m experiments.tobe.wide.libm /tmp/zlx-libm
+```
+
+Add future C functions to catalog.json with a stable ID, input arity, C
+source path and reference records in ID order. A W assembly body and its
+constant data register the function in the executable W suite.

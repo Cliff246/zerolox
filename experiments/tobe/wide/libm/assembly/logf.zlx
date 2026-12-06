@@ -1,0 +1,63 @@
+bfextw w0,w2,5,c0,0,31,0
+ldw.64 w28,[t0,0]
+pcmpw w2,w28,c1,2,0,2
+bc c1,0,#zero
+ldw.64 w28,[t0,8]
+pcmpw w0,w28,c1,2,0,2
+bc c1,0,#infty
+pcmpw w0,w28,c1,2,0,4
+bc c1,0,#invalid
+ldw.64 w28,[t0,16]
+pcmpw w2,w28,c1,2,0,6
+bc c1,0,#normal
+ldw.64 w28,[t0,24]
+fmul.f32 w2,w2,w28,c0
+ldw.64 w28,[t0,32]
+subwu w2,w28,w2,2,0,c0
+normal:
+ldw.64 w28,[t0,40]
+subwu w2,w28,w4,2,0,c0
+bfextw w4,w5,5,c0,19,4,0
+ldw.64 w28,[t0,48]
+shlw w5,w28,w5,3,c0
+ldw.64 w29,[t0,56]
+addwu w5,w29,w29,2,0,c0
+movez t1,w29
+ldw.64 w5,[t1,0]
+ldw.64 w6,[t1,8]
+ldw.64 w28,[t0,64]
+andw w4,w28,w7,3,c0
+subwu w2,w7,w8,2,0,c0
+fcvt.f64.f32 w8,w8
+bfextw w7,w7,5,c0,23,9,1
+movez t1,w7
+itof.f64.s w7,t1
+ldw.64 w28,[t0,72]
+fmul.f64 w7,w7,w28,c0
+fmul.f64 w8,w8,w5,c0
+ldw.64 w28,[t0,80]
+fsub.f64 w8,w8,w28,c0
+fadd.f64 w7,w6,w7,c0
+ldw.64 w14,[t0,88]
+ldw.64 w15,[t0,96]
+ldw.64 w16,[t0,104]
+fmul.f64 w9,w8,w8,c0
+fmul.f64 w10,w15,w8,c0
+fadd.f64 w10,w10,w16,c0
+fmul.f64 w11,w14,w9,c0
+fadd.f64 w10,w10,w11,c0
+fadd.f64 w8,w7,w8,c0
+fmul.f64 w10,w10,w9,c0
+fadd.f64 w10,w10,w8,c0
+fcvt.f32.f64 w20,w10
+bc.not c0,0,#done
+zero:
+ldw.64 w20,[t0,64]
+bc.not c0,0,#done
+infty:
+ldw.64 w20,[t0,8]
+bc.not c0,0,#done
+invalid:
+ldw.64 w20,[t0,112]
+bc.not c0,0,#done
+done:

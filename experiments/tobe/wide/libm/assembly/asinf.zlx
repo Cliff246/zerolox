@@ -1,0 +1,65 @@
+bfextw w0,w2,5,c0,0,31,0
+ldw.64 w28,[t0,0]
+pcmpw w2,w28,c1,2,0,4
+bc c1,0,#invalid
+pcmpw w2,w28,c1,2,0,2
+bc c1,0,#endpoint
+ldw.64 w28,[t0,8]
+pcmpw w2,w28,c1,2,0,6
+bc c1,0,#outer
+ldw.64 w28,[t0,16]
+pcmpw w2,w28,c1,2,0,1
+bc c1,0,#tiny
+fmul.f32 w3,w0,w0,c0
+bc.not c0,0,#ratio
+outer:
+ldw.64 w28,[t0,0]
+fsub.f32 w3,w28,w2,c0
+ldw.64 w28,[t0,8]
+fmul.f32 w3,w3,w28,c0
+fcvt.f64.f32 w18,w3
+fsqrt w18,w5,1,0,c0
+ratio:
+ldw.64 w8,[t0,24]
+ldw.64 w9,[t0,32]
+ldw.64 w10,[t0,40]
+ldw.64 w11,[t0,48]
+fmul.f32 w12,w3,w10,c0
+fadd.f32 w12,w9,w12,c0
+fmul.f32 w12,w3,w12,c0
+fadd.f32 w12,w8,w12,c0
+fmul.f32 w12,w3,w12,c0
+ldw.64 w13,[t0,0]
+fmul.f32 w14,w3,w11,c0
+fadd.f32 w14,w13,w14,c0
+fdiv w12,w14,w4,0,0,c0
+ldw.64 w28,[t0,8]
+pcmpw w2,w28,c1,2,0,6
+bc c1,0,#outer_result
+fmul.f32 w4,w0,w4,c0
+fadd.f32 w20,w0,w4,c0
+bc.not c0,0,#done
+outer_result:
+fcvt.f64.f32 w4,w4
+fmul.f64 w4,w5,w4,c0
+fadd.f64 w4,w5,w4,c0
+fadd.f64 w4,w4,w4,c0
+ldw.64 w28,[t0,56]
+fsub.f64 w4,w28,w4,c0
+fcvt.f32.f64 w20,w4
+ldw.64 w28,[t0,64]
+andw w0,w28,w9,3,c0
+orw w20,w9,w20,3,c0
+bc.not c0,0,#done
+tiny:
+movew w20,w0
+bc.not c0,0,#done
+invalid:
+ldw.64 w20,[t0,72]
+bc.not c0,0,#done
+endpoint:
+ldw.64 w20,[t0,80]
+ldw.64 w28,[t0,64]
+andw w0,w28,w9,3,c0
+orw w20,w9,w20,3,c0
+done:

@@ -149,6 +149,8 @@ def format_output(plan):
     return ', '.join(out)
 
 def listing(plan):
+    if hasattr(plan, "source"):
+        return plan.source.rstrip()
     pc=0;body=[];targets=set()
     import re
     for code in plan.parts:
@@ -167,7 +169,7 @@ def listing(plan):
 def main():
     print('''# ZLX-3 W/C v2: assembly workload review
 
-All 110 primary programs and the 31 matched decompositions, decoded from
+The primary programs and their matched decompositions use
 the same instruction bytes as the executable suite. This is deliberately
 temporary **review syntax**, destination first for numeric work, C outputs
 as arrows, symbolic relation and truth masks. It is not yet accepted by
