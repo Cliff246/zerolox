@@ -453,8 +453,9 @@ explicit migration rather than silent reinterpretation.
 * Condition compares produce descriptive facts (LT/EQ/GT/UNORDERED).
 * Predicate compares evaluate selected relationships and produce Boolean
   answers directly in P0–P3. Intermediate answers can be retained alongside
-  the final answer: e.g. P0=(a<b), P1=(b<c), P2=(c<d),
-  P3=P0&&P1&&P2. Other forms can expose below/above/inside/outside
+  the final answer: e.g. P1=(a<b), P2=(b<c), P3=(c<d),
+  P0=P1&&P2&&P3. P0 is always the primary result; P1–P3 hold
+  supplementary answers where defined, and unused predicate bits clear. Other forms can expose below/above/inside/outside
   for range checks. Exact output assignments are form-specific and TBD.
 * C-to-C operations test selected facts in one or more C sources, combine
   the resulting Booleans, and produce predicates in a C destination.
@@ -517,3 +518,158 @@ passed, but new encodings and emulator integration are not yet validated.
 W is scalar; evaluate V separately with its two-bit element-size selector
 and lane-specific predicate mapping. Retain or discard these proposals
 according to measured benefit.
+
+## Provisional W bit-manipulation inventory (review queue)
+
+This is a design inventory, not a new encoder or implemented instruction
+set. Reserve no minor opcodes here. The following are **candidate**
+10-bit major opcode labels in a possible W class 0x0B (0x160–0x17F);
+they do not overlap the W v1 bench's 0x120–0x141, but the global opcode
+map and fetch lengths must be checked before assigning them. The numbers
+are review identifiers and may move or collapse into shared forms.
+
+W is one scalar bit string; none of these instructions imply independently
+processed lanes. V should be designed separately using its 2-bit lane
+size selector, reusing semantics where useful.
+
+### Candidate opcode intents
+
+| Candidate | Mnemonic | Intent | Initial parcels |
+|---|---|---|---:|
+| 0x160 | andw | A AND B | 2 |
+| 0x161 | orw | A OR B | 2 |
+| 0x162 | xorw | A XOR B | 2 |
+| 0x163 | notw | Complement A | 2 |
+| 0x164 | andnw | A AND NOT B | 2 |
+| 0x165 | ornw | A OR NOT B | 2 |
+| 0x166 | xnorw | NOT (A XOR B) | 2 |
+| 0x167 | shlw | Logical left shift | 2 |
+| 0x168 | shrw | Logical right shift | 2 |
+| 0x169 | sarw | Arithmetic right shift, sign at selected width | 2 |
+| 0x16A | rolw | Rotate left within selected width | 2 |
+| 0x16B | rorw | Rotate right within selected width | 2 |
+| 0x16C | clzw | Count leading zero bits | 2 |
+| 0x16D | ctzw | Count trailing zero bits | 2 |
+| 0x16E | popcntw | Count set bits | 2 |
+| 0x16F | clsw | Count redundant leading sign bits | 2 |
+| 0x170 | revbitw | Reverse bit positions | 2 |
+| 0x171 | revbytew | Reverse byte order | 2 |
+| 0x172 | bsetw | Set indexed bit | 2 |
+| 0x173 | bclrw | Clear indexed bit | 2 |
+| 0x174 | btogw | Toggle indexed bit | 2 |
+| 0x175 | bgetw | Extract indexed bit as 0/1 | 2 |
+| 0x176 | btstw | Test indexed bit into C.P0, no W result | 2 |
+| 0x177 | masktstw | Test selected bits (any/all/none) into C.P0 | 2 |
+| 0x178 | bfextw | Extract contiguous bit field, zero/sign extension option | 3 |
+| 0x179 | bfinsw | Insert contiguous field into base value | 3 |
+| 0x17A | fshw | Funnel shift across two sources, with direction option | 3 |
+| 0x17B | log3w | Optional arbitrary three-input bitwise Boolean LUT | 3 |
+| 0x17C | clmullow | Carryless/polynomial product low half | 2 |
+| 0x17D | clmulhiw | Carryless/polynomial product high half | 2 |
+| 0x17E | bdepositw | Scatter low source bits into mask-selected positions | 2 |
+| 0x17F | bcompressw | Gather mask-selected bits into consecutive low positions | 2 |
+
+Prioritize logical, shifts/rotates, counts, reversal, bit indexing, bit
+tests and contiguous fields. Funnel shifts and polynomial multiplication
+matter for W's multi-precision/cryptography role. Ternary logic, deposit
+and compress are lower-priority experiments; assess benefit and hardware
+cost before retaining. The first two register-count forms may share
+families with operand complementation/direction options if they fit.
+No need to automatically allocate independent opcodes for every C++
+library function.
+
+### C++ <bit> coverage and derived forms
+
+C++20/23 reference: https://en.cppreference.com/w/cpp/header/bit .
+RISC-V bit manipulation reference:
+https://docs.riscv.org/reference/isa/unpriv/b-st-ext.html .
+
+* rotl/rotr, countl_zero/countr_zero, popcount and byteswap map directly.
+* countl_one/countr_one can complement the input then count; consider
+  a unary complement-input option rather than separate opcodes.
+* has_single_bit can be popcount==1, or a specialized predicate test;
+  bit_width = width - clz (including zero); bit_floor/bit_ceil may be
+  derived from bit_width and shifts. Test before adding dedicated forms.
+  bit_ceil cannot represent the next power of two for all inputs; if
+  implemented as a hardware convenience, specify its overflow behavior.
+* bit_cast is a raw reinterpretation/transfer of equal-sized bits, not
+  numerical conversion; endian is a property, not an arithmetic opcode.
+* Sign extension, zero extension and narrowing belong with the existing
+  sized transfer/conversion machinery; scaled/rounded/saturating shift
+  forms overlap fixed point and arithmetic and should not be duplicated
+  gratuitously.
+
+### Candidate parcel budgets (not final wire placement)
+
+Header is 11 bits; each W ID is 5; C ID is 3. Plain bit strings need
+no signedness selector. Arithmetic right shift/CLS define their sign
+by operation. Compact bit operations can therefore use the full 3-bit
+W width selector (8,16,24,32,48,64,96,128), unlike compact arithmetic
+which also needs signedness. Smaller W implementations reject widths
+larger than their physical register.
+
+| Form | Budget (bits) | Total |
+|---|---|---:|
+| binary W result, uniform width and optional C report | 11+15+3+3 | 32 |
+| unary W result, width, C report | 11+10+3+3 | 27 of 32 |
+| bit/mask test, two W sources, width, C destination | 11+10+3+3 | 27 of 32 |
+| immediate extract, W source/destination, width, C, start7, length8, signed-extension1 | 11+10+3+3+7+8+1 | 43 of 48 |
+| immediate insert, base/source/destination, width, C, start7, length8 | 11+15+3+3+7+8 | 47 of 48 |
+| funnel with two data sources, count register and destination, width, C, direction | 11+20+3+3+1 | 38 of 48 |
+| bitwise LUT3, three sources/destination, width, C, LUT8 | 11+20+3+3+8 | 45 of 48 |
+
+Unary spare bits can cover input complement, result destination
+descriptor or related options after review. Test forms have space for
+any/all/none and inversion. Extended binary forms can have three
+independent unsigned width descriptors (9 bits), optional skip-on-match
+C source/group/mask (3+6), or C reporting. For example header11+W IDs15
++widths9+guard9+C destination3 =47 bits, leaving one spare. Determine
+whether all three width descriptors are worthwhile; uniform sizing
+should be the common compact case. Immediate and register-count shift
+forms need a length-discriminating opcode or subform, not an ambiguous
+choice inside the current 32-bit full-width binary format; explore
+narrow-size immediate compact forms and full-width extended forms.
+
+### Semantics to settle per opcode
+
+* Sized inputs are low bits; output merges into low destination width
+  preserving unrelated upper bits, unless a form explicitly fills or
+  extends the complete destination. Define independent-width zero fill
+  for logical ops if supported.
+* Proposed total bit-string operations: logical shifts by count >= width
+  yield zero, arithmetic right shifts yield the sign fill, rotates reduce
+  count modulo selected width (not a power-of-two mask for 24/48/96).
+  Counts are unsigned, with no implicit truncation to log2(width).
+  Indexed bit operations outside width can return zero (get/test) or
+  leave the value unchanged (set/clear/toggle). Field extraction/insertion
+  clips to the selected width; define zero-length as zero/no change.
+  These are proposals to avoid data-dependent faults, not finalized
+  semantics. Reserved/malformed encodings can still fault.
+* CLZ/CTZ of zero return selected width; CLS excludes the sign bit;
+  byte reversal operates on the selected byte count. Count results are
+  numerical scalars. Funnel boundary behavior and independent source
+  widths need review. BCOMPRESS/BDEPOSIT are scalar bit movement, not V
+  lane compression. Carryless multiplication uses XOR instead of carry
+  propagation and can share product-selection ideas with MUL, but its
+  arithmetic is polynomial, not integer multiplication.
+* Ordinary bitwise operations do not raise numeric overflow or FP
+  exceptions. C output is mainly useful for reporting facts for subsequent
+  branches or conditions. Candidate baseline report is ZERO and NEGATIVE
+  (selected result MSB, where meaningful), optionally relation-to-zero.
+  No claim of carry/overflow for AND/OR/XOR/rotate; define shift-out
+  carry only if an explicit extended multiword form needs it. Decide
+  whether a report clears unused condition bits rather than retaining
+  stale flags. C0 discards a report. Predicate tests produce P0 directly
+  and zero unused P1–P3, preserving the other condition groups.
+* Consider dedicated mask tests without materializing a wide bitwise
+  result: P0 = any(A & M), all = ((A & M) == M), none = !any(A & M).
+  Define zero-mask behavior (any=false, all=true, none=true).
+* Guarded forms use skip-on-match, so C0 always executes. A skipped
+  instruction must preserve the destination and not produce a report.
+  Do not require compound arithmetic-style condition reporting on every
+  bit-manipulation instruction.
+
+Review one family at a time: operand count; compact width/condition
+budget; extended guard or immediate; total edge semantics; test vectors;
+density against R and other ISAs; implementation resources; W vs V
+overlap. Nothing in this section is implemented yet.
