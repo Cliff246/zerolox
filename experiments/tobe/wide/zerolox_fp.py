@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 from enum import IntFlag
 from fractions import Fraction
-from math import inf
+from math import inf, isqrt
 
 
 def round_up(quotient, remainder, divisor, sign, mode):
@@ -232,3 +232,122 @@ def fused_multiply_add(left, right, addend, formats, rounding=0):
         zero_sign = product_sign if product_sign == se else rounding == 2
         bits, flags = df.round_finite(exact < 0 if exact else zero_sign, abs(exact), rounding)
     return bits, classify(df, bits) | flags
+
+
+def divide(left, right, fmt_index, rounding):
+    fmt = FORMATS[fmt_index]
+    sa, ka, a = fmt.unpack(left)
+    sb, kb, b = fmt.unpack(right)
+    sign = sa != sb
+    flags = Status(0)
+    if ka.endswith('nan') or kb.endswith('nan'):
+        bits = canonical_nan(fmt)
+        if 'snan' in (ka, kb):
+            flags = Status.INVALID
+    elif ka == kb and ka in ('zero', 'inf'):
+        bits, flags = canonical_nan(fmt), Status.INVALID
+    elif ka == 'inf' or kb == 'zero':
+        bits = fmt.pack(sign, fmt.exponent_mask)
+        if kb == 'zero' and ka != 'inf':
+            flags = Status.DIVZERO
+    elif kb == 'inf':
+        bits = fmt.pack(sign)
+    else:
+        bits, flags = fmt.round_finite(sign, a / b, rounding)
+    return bits, classify(fmt, bits) | flags
+
+
+def square_root(operand, fmt_index, rounding, *, reciprocal=False):
+    fmt = FORMATS[fmt_index]
+    sign, kind, value = fmt.unpack(operand)
+    flags = Status(0)
+    if kind == 'zero':
+        bits = fmt.pack(sign, fmt.exponent_mask if reciprocal else 0)
+        if reciprocal:
+            flags = Status.DIVZERO
+    elif kind.endswith('nan') or sign:
+        bits = canonical_nan(fmt)
+        if kind == 'snan' or (sign and kind != 'qnan'):
+            flags = Status.INVALID
+    elif kind == 'inf':
+        bits = fmt.pack(False, 0 if reciprocal else fmt.exponent_mask)
+    else:
+        # Every positive finite same-format square root is normal. Scale its
+        # square into significand units and round by an exact midpoint test.
+        if reciprocal:
+            value = 1 / value
+        exponent = value.numerator.bit_length() - value.denominator.bit_length()
+        if value < scale(1, exponent):
+            exponent -= 1
+        quantum = exponent // 2 - fmt.fraction_bits
+        squared = value / scale(1, 2 * quantum)
+        n, d = squared.numerator, squared.denominator
+        root = isqrt(n // d)
+        if root * root * d != n:
+            flags = Status.INEXACT
+            midpoint = (2 * root + 1)**2 * d
+            if rounding == 3 or (rounding == 0 and
+                    (4*n > midpoint or (4*n == midpoint and root % 2))):
+                root += 1
+        bits, _ = fmt.round_finite(False, scale(root, quantum))
+    return bits, classify(fmt, bits) | flags
+
+
+def unary_fp(op, operand, index, rounding):
+    fmt = FORMATS[index]
+    sign_bit = 1 << (fmt.bits - 1)
+    operand &= (1 << fmt.bits) - 1
+    if op == 'frecip':
+        return divide(fmt.pack(False, fmt.bias), operand, index, rounding)
+    if op == 'frsqrt':
+        return square_root(operand, index, rounding, reciprocal=True)
+    flags = Status(0)
+    if op == 'fneg':
+        bits = operand ^ sign_bit
+    elif op == 'fabs':
+        bits = operand & ~sign_bit
+    elif op == 'fround':
+        sign, kind, value = fmt.unpack(operand)
+        bits = operand
+        if kind.endswith('nan'):
+            bits = canonical_nan(fmt)
+            if kind == 'snan':
+                flags = Status.INVALID
+        elif value is not None and value.denominator != 1:
+            magnitude, rem = divmod(value.numerator, value.denominator)
+            magnitude += round_up(magnitude, rem, value.denominator, sign, rounding)
+            bits, _ = fmt.round_finite(sign, Fraction(magnitude))
+            flags = Status.INEXACT
+    else:
+        raise ValueError('unknown unary FP operation')
+    return bits, classify(fmt, bits) | flags
+
+
+def binary_fp(op, left, right, index):
+    fmt = FORMATS[index]
+    mask = (1 << fmt.bits) - 1
+    left, right = left & mask, right & mask
+    sa, ka, a = fmt.unpack(left)
+    sb, kb, b = fmt.unpack(right)
+    flags = Status.INVALID if 'snan' in (ka, kb) else Status(0)
+    if ka.endswith('nan') or kb.endswith('nan'):
+        bits = canonical_nan(fmt)
+        if op in ('fmin', 'fmax') and ka.endswith('nan') != kb.endswith('nan'):
+            bits = right if ka.endswith('nan') else left
+    elif op in ('fmin', 'fmax'):
+        # Magnitude encodings are ordered for all non-NaNs. Complementing
+        # negatives places -0 immediately below +0.
+        key_a = ~left if sa else left
+        key_b = ~right if sb else right
+        take_left = key_a <= key_b if op == 'fmin' else key_a >= key_b
+        bits = left if take_left else right
+    elif ka == 'inf' or kb == 'zero':
+        bits, flags = canonical_nan(fmt), Status.INVALID
+    elif kb == 'inf' or ka == 'zero':
+        bits = left
+    else:
+        quotient = a / b
+        integer = round(quotient) if op == 'frem' else int(quotient)
+        residual = a - integer * b
+        bits, _ = fmt.round_finite(sa ^ (residual < 0), abs(residual))
+    return bits, classify(fmt, bits) | flags

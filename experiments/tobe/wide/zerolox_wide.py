@@ -144,7 +144,7 @@ class WideState:
                 if max(formats) > 1:
                     raise ValueError('reserved FP format')
                 condition = 0
-                rounding = 0
+                rounding = machine.u_rounding
             elif form == 'rounded':
                 formats = (mode & 1, (mode >> 1) & 1, (mode >> 2) & 1)
                 condition = 0

@@ -67,7 +67,7 @@ def floating(op, modes, args):
             formats.append(FP_FORMATS[suffix])
         dest_format, left_format, right_format = formats
         return wide.encode_fp(op, *regs, formats=(left_format, right_format, dest_format),
-                              rounding=rounding or 0)
+                              rounding=rounding)
     if len(modes) > 1 or (modes and modes[0] not in FP_FORMATS):
         raise Error('FP form must be .f32, .f64 or .mix')
     count_args(op, args, 3, 4)

@@ -2,8 +2,8 @@
 from enum import IntFlag
 from experiments.cpus.base import sx
 from .encoding import WIDTHS
-from .encoding_v2 import DRAFT_INTEGER, FORMS, WIDTHS_EXT, GUARD_OPS, decode
-from .zerolox_fp import Status, arithmetic, compare_float, fused_multiply_add, relation
+from .encoding_v2 import BINARY_FP, UNARY_FP, DRAFT_INTEGER, FORMS, WIDTHS_EXT, GUARD_OPS, decode
+from .zerolox_fp import unary_fp, binary_fp, divide, square_root, Status, arithmetic, compare_float, fused_multiply_add, relation
 from .zerolox_wide import WideState, FP_EXCEPTIONS, integer_result
 
 class Condition(IntFlag):
@@ -78,23 +78,59 @@ class WideStateV2(WideState):
                 raise ValueError('v1 overflow C selector removed in v2; read U')
             return super().execute(machine,op,parcels)
         v=decode(op,parcels)
+        if op in ('funary', 'fbinary'):
+            if op == 'funary':
+                if v['action'] >= len(UNARY_FP) or v['rm'] > 4:
+                    raise ValueError('reserved unary FP control')
+                name = UNARY_FP[v['action']]
+                if name == 'fround' and v['rm'] == 4:
+                    raise ValueError('fround requires explicit rounding')
+                rounding = machine.u_rounding if v['rm'] == 4 else v['rm']
+                bits, flags = unary_fp(name, self.registers[v['a']], v['fmt'], rounding)
+            else:
+                bits, flags = binary_fp(BINARY_FP[v['action']], self.registers[v['a']],
+                                        self.registers[v['b']], v['fmt'])
+            self.registers[v['d']] = bits
+            self.write_status(v['c'], flags)
+            machine._u_exceptions |= int(flags & FP_EXCEPTIONS)
+            return
+        if op in ('fdiv', 'fsqrt'):
+            operand = self.registers[v['a']]
+            if op == 'fdiv':
+                bits, flags = divide(operand, self.registers[v['b']], v['fmt'], v['rounding'])
+            else:
+                if parcels[1] & 0xf001:
+                    raise ValueError('reserved fsqrt payload bits')
+                bits, flags = square_root(operand, v['fmt'], v['rounding'])
+            self.registers[v['d']] = bits
+            self.write_status(v['c'], flags)
+            machine._u_exceptions |= int(flags & FP_EXCEPTIONS)
+            return
         if op in DRAFT_INTEGER:
             self.draft_integer(v, *DRAFT_INTEGER[op])
             return
-        if op in ('faddpos', 'fmulpost'):
+        if op in ('faddpos', 'fmulpost', 'faddpost'):
             fmt = v['fmt']
             a, b = (self.registers[v[k]] for k in ('a', 'b'))
-            kind = 'fadd' if op == 'faddpos' else 'fmul'
+            kind = 'fmul' if op == 'fmulpost' else 'fadd'
             raw, flags = arithmetic(kind, a, b, (fmt, fmt, fmt), v['rounding'])
             bound = 0 if op == 'faddpos' else self.registers[v['e']]
             cmp_flags = compare_float(raw, bound, fmt, fmt)
             hit = bool(cmp_flags & v.get('rel', Status.LESS))
             replacement = 0 if op == 'faddpos' else self.registers[v['f']]
-            self.registers[v['d']] = (replacement if hit else raw) & ((1 << (32 << fmt)) - 1)
+            action = v.get('action', 0)
+            if action == 3:
+                raise ValueError('reserved FP POST action')
+            if action == 1:
+                replacement = raw ^ (1 << ((32 << fmt) - 1))
+            elif action == 2:
+                replacement = self.registers[v['d']]
+            if not (hit and action == 2):
+                self.registers[v['d']] = (replacement if hit else raw) & ((1 << (32 << fmt)) - 1)
             self.write_c(v['c'], ((int(flags) & 0xfff) << 4) | int(hit))
             machine._u_exceptions |= int((flags | cmp_flags) & FP_EXCEPTIONS)
             return
-        if op == 'qmul15':
+        if op in ('qmul15', 'qmul15post'):
             product = self.integer_value(v['a'], 16, True) * self.integer_value(v['b'], 16, True)
             whole, rem = divmod(product, 1 << 15)
             rounded = whole + int(rem > 16384 or (rem == 16384 and whole & 1))
@@ -104,16 +140,36 @@ class WideStateV2(WideState):
                 flags |= Status.ZERO if result == 0 else Status.NEGATIVE
             if result != rounded:
                 flags |= Status.SIGNED_OVERFLOW
-            self.write_low(v['d'], result, 65535)
+            # Apply corrections to the already rounded and saturated Q15 result.
+            action = v.get('action')
+            if action == 0:  # Widen signed Q15 to a whole W register.
+                self.registers[v['d']] = result & self.mask
+            else:
+                if action == 1:
+                    result = min(32767, abs(result))
+                elif action == 2:
+                    result = max(0, result)
+                elif action == 3 and result != rounded:
+                    result = self.registers[v['d']]
+                self.write_low(v['d'], result, 65535)
             self.write_status(v['c'], flags)
             return
-        if op in ('fma', 'fmamix'):
+        if op in ('fma', 'fmamix', 'ffused'):
             formats = ((v['fmt'],) * 4 if op == 'fma' else
                        tuple(v[key] for key in ('af', 'bf', 'ef', 'df')))
             if any(fmt > 1 for fmt in formats):
                 raise ValueError('reserved FMA format')
-            operands = (self.registers[v[key]] for key in ('a', 'b', 'e'))
-            bits, flags = fused_multiply_add(*operands, formats, v.get('rounding', 0))
+            a, b, e = (self.registers[v[key]] for key in ('a', 'b', 'e'))
+            signs = v.get('signs', 0)
+            if signs & 2:
+                a ^= 1 << ((32 << formats[0]) - 1)
+            if signs & 1:
+                e ^= 1 << ((32 << formats[2]) - 1)
+            rm = v.get('rm', v.get('rounding', 4))
+            if rm > 4:
+                raise ValueError('reserved fused rounding mode')
+            rounding = machine.u_rounding if rm == 4 else rm
+            bits, flags = fused_multiply_add(a, b, e, formats, rounding)
             self.registers[v['d']] = bits
             self.write_status(v.get('c', 0), flags)
             machine._u_exceptions |= int(flags & FP_EXCEPTIONS)

@@ -15,8 +15,29 @@ class Form:
     def __post_init__(self):
         assert sum(n for _, n in self.fields) <= 16*self.parcels-11
 
+# Provisional 2008 W128 allocations. Paired forms retain the original
+# layout with fmt=0 for binary16 and fmt=1 for binary128.
+RESERVED_FP_2008 = {
+    0x191: 'fadd.f16/f128',
+    0x193: 'fsub.f16/f128',
+    0x195: 'fmul.f16/f128',
+    0x197: 'fma.f16/f128',
+    0x198: 'fdiv.f16/f128',
+    0x199: 'fsqrt.f16/f128',
+    0x19a: 'faddpos.f16/f128',
+    0x19b: 'fmulpost.f16/f128',
+    0x19c: 'pcmp4f.f16/f128',
+    0x19d: 'pchainf.f16/f128',
+    0x19e: 'itof.f16/f128',
+    0x19f: 'ftoi.f16/f128',
+    0x1a3: 'funary.f16/f128',
+    0x1a4: 'fbinary.f16/f128',
+}
+assert RESERVED_FP_2008.keys().isdisjoint(WIDE_OPS)
+
 FORMS = {}
 def form(name, opcode, parcels, **fields):
+    assert opcode not in RESERVED_FP_2008
     assert opcode not in WIDE_OPS and opcode not in {f.opcode for f in FORMS.values()}
     FORMS[name] = Form(opcode, parcels, tuple(fields.items()))
 
@@ -97,14 +118,31 @@ for i, operation in enumerate(('add', 'sub', 'neg', 'abs')):
         form(name, base+i, length, **fields)
         DRAFT_INTEGER[name] = (operation, family)
 form('faddpos', 0x18c, 2, a=5,b=5,d=5,fmt=1,rounding=2,c=3)
-form('fmulpost', 0x18d, 3, a=5,b=5,e=5,f=5,d=5,fmt=1,rounding=2,c=3,rel=4)
+# The original fmulpost encoding leaves its final two action bits zero (replace).
+FP_POST_FIELDS = dict(a=5,b=5,e=5,f=5,d=5,fmt=1,rounding=2,c=3,rel=4,action=2)
+form('fmulpost', 0x18d, 3, **FP_POST_FIELDS)
+form('faddpost', 0x1a5, 3, **FP_POST_FIELDS)
+form('qmul15post', 0x1a6, 2, a=5,b=5,d=5,c=3,action=2)
 form('qmul15', 0x18e, 2, a=5,b=5,d=5,c=3)
+
+form('fdiv', 0x18f, 2, a=5, b=5, d=5, fmt=1, rounding=2, c=3)
+form('fsqrt', 0x190, 2, a=5, d=5, fmt=1, rounding=2, c=3)
+
+FUSED_NAMES = ('fmadd', 'fmsub', 'fnmsub', 'fnmadd')
+UNARY_FP = ('frecip', 'frsqrt', 'fround', 'fneg', 'fabs')
+BINARY_FP = ('frem', 'fmod', 'fmin', 'fmax')
+form('ffused', 0x1a0, 3, a=5, b=5, e=5, d=5, af=2, bf=2, ef=2, df=2,
+     signs=2, c=3, rm=3)
+form('funary', 0x1a1, 2, a=5, d=5, fmt=1, action=3, c=3, rm=3)
+form('fbinary', 0x1a2, 2, a=5, b=5, d=5, fmt=1, action=2, c=3)
 
 V2_OPS = {f.opcode:(name,f.parcels) for name,f in FORMS.items()}
 WIDTHS_EXT = (8,16,24,32,48,64,96,128)
 
 def encode(name, **values):
     f = FORMS[name]
+    if name == 'fmulpost':
+        values.setdefault('action', 0)
     if values.keys() != dict(f.fields).keys():
         raise ValueError(f'{name} requires fields {tuple(dict(f.fields))}')
     payload = offset = 0

@@ -12,7 +12,7 @@ import linker
 import image
 from model import Error
 from values import expr
-from experiments.tobe.wide.encoding_v2 import FORMS, encode as encode_form
+from experiments.tobe.wide.encoding_v2 import FUSED_NAMES, UNARY_FP, BINARY_FP, FORMS, encode as encode_form
 from experiments.tobe.wide.zerolox_reference import Machine, Fault, ZLX3_V2
 from experiments.tobe.wide.zerolox_bench import print_run
 
@@ -22,19 +22,91 @@ SYNTAX='zerolox-wide-source-v2'
 R_TARGET=wide_operands.R_TARGET
 is_register=wide_operands.is_register
 
+def scalar_fp_alias(op):
+    base, dot, suffix = op.partition('.')
+    return base if dot and base in ('fsqrt', 'fdiv') else None
+
+def extended_fp_name(op):
+    base, dot, _ = op.partition('.')
+    return base if dot and base in FUSED_NAMES + UNARY_FP + BINARY_FP else None
+
+
+def extended_fp(record):
+    name, *modes = record['operation'].split('.')
+    rounding = 4
+    if modes and modes[-1] in wide_operands.ROUNDING:
+        rounding = wide_operands.ROUNDING.index(modes.pop())
+    fused = name in FUSED_NAMES
+    if modes == ['mix'] and fused:
+        mixed = True
+    elif modes in (['f32'], ['f64']):
+        mixed = False
+    else:
+        raise Error('expected uniform FP width or fused .mix with typed registers')
+    if name == 'fround' and rounding == 4:
+        raise Error('fround requires an explicit rounding mode')
+    if rounding != 4 and name in BINARY_FP + ('fabs', 'fneg'):
+        raise Error('this operation has no rounding choice')
+    keys = ('d', 'a', 'b', 'e') if fused else (
+        ('d', 'a') if name in UNARY_FP else ('d', 'a', 'b'))
+    args = record['args']
+    n = len(keys)
+    wide_operands.count_args(name, args, n, n + 1)
+    values = {}
+    formats = {}
+    for key, arg in zip(keys, args):
+        reg, _, width = arg.lower().partition(':')
+        values[key] = wide_operands.register(reg, 'w')
+        if mixed and width not in ('f32', 'f64') or not mixed and width:
+            raise Error('only mixed forms take individually typed registers')
+        formats[key + 'f'] = int((width if mixed else modes[0]) == 'f64')
+    c = wide_operands.register(args[n], 'c') if len(args) > n else 0
+    fmt = formats['df']
+    if fused:
+        if name == 'fmadd' and not mixed and not c and rounding == 4:
+            return 'fma', dict(values, fmt=fmt)
+        return 'ffused', dict(values, **formats, signs=FUSED_NAMES.index(name), c=c, rm=rounding)
+    if name in UNARY_FP:
+        return 'funary', dict(values, fmt=fmt, action=UNARY_FP.index(name), c=c, rm=rounding)
+    return 'fbinary', dict(values, fmt=fmt, action=BINARY_FP.index(name), c=c)
+
+
 def accepts(op):
-    return op in FORMS or wide_operands.accepts(op)
+    return op in FORMS or extended_fp_name(op) is not None or scalar_fp_alias(op) is not None or wide_operands.accepts(op)
 
 def instruction_size(record):
     name=record['operation']
+    if extended_fp_name(name):
+        form, _ = extended_fp(record)
+        return FORMS[form].parcels * 2
+    name=scalar_fp_alias(name) or name
     return FORMS[name].parcels*2 if name in FORMS else wide_operands.instruction_size(record)
 
 def encode(record,symbols,pc):
     name=record['operation']
     args=record['args']
+    if extended_fp_name(name):
+        form, values = extended_fp(record)
+        return encode_form(form, **values)
+    base=scalar_fp_alias(name)
+    if base:
+        modes=name.split('.')[1:]
+        rounding=wide_operands.ROUNDING.index(modes.pop()) if modes[-1] in wide_operands.ROUNDING else 0
+        if modes not in (['f32'], ['f64']):
+            raise Error('expected .f32 or .f64 and optional rounding mode')
+        regs=3 if base=='fdiv' else 2
+        wide_operands.count_args(name,args,regs,regs+1)
+        vals=dict(d=wide_operands.register(args[0],'w'),a=wide_operands.register(args[1],'w'),
+                  fmt=int(modes[0]=='f64'),rounding=rounding,
+                  c=wide_operands.register(args[regs],'c') if len(args)>regs else 0)
+        if base=='fdiv':
+            vals['b']=wide_operands.register(args[2],'w')
+        return encode_form(base,**vals)
     if name not in FORMS:
         return wide_operands.encode(record,symbols,pc)
     form=FORMS[name]
+    if name == "fmulpost" and len(args) == len(form.fields)-1:
+        args = [*args, "0"]
     wide_operands.count_args(name,args,len(form.fields))
     vals={}
     for (key,n),raw in zip(form.fields,args):

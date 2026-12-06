@@ -108,7 +108,7 @@ and [T4 design crosswalk](../../../docs/plans/zerolox-w-v2-t4-review.md).
 
 ## Draft operations and workload usage
 
-The local draft profile has 114 forms. Its additional fixed-length majors
+The local draft profile has 116 forms. Its additional fixed-length majors
 are defined in encoding_v2.py with field names in assembler operand order.
 Run the 110 hand-written kernels and print the per-encoding counts:
 
@@ -126,6 +126,8 @@ A zero means the current primary programs never selected that encoding.
 | 188–18b hex | addpostcmp, subpostcmp, negpostcmp, abspostcmp | 3 | One common width/sign. Compare wrapped result to W[e]. On match replace with W[f], negate modulo width, or preserve D (actions 0,1,2). Action 3 reserved. |
 | 18c hex | faddpos | 2 | Round sum, then replace an ordered negative result with +0. Negative zero survives. |
 | 18d hex | fmulpost | 3 | Round product, compare with W[e] using relation mask, substitute W[f] on match. |
+| 18f hex | fdiv | 2 | Scalar W[a] / W[b] to W[d], uniform FP32/FP64, explicit rounding, result status in C. |
+| 190 hex | fsqrt | 2 | Scalar square root of W[a] to W[d], same format and rounding choices. Five unused high payload bits are reserved zero. |
 | 18e hex | qmul15 | 2 | Multiply two signed Q1.15 values, rescale with nearest-even rounding, saturate to signed 16 bits; preserve upper D. |
 
 POST reports pre-correction status plus P0=match. FP POST accrues both
@@ -134,3 +136,42 @@ stored result plus signed overflow on saturation; U is unaffected. The
 read-before-write rule covers aliased W and C operands. Skipped guards
 preserve all architectural destinations. Reserved size codes fault even
 when a guard would skip. Branching POST remains unallocated.
+
+Use destination-first scalar spelling such as `fdiv.f32 w2,w0,w1,c1` or
+`fsqrt.f64.rup w2,w0,c1`. The default is nearest-even and omitted status
+destinations select C0. The raw provisional assembler spelling accepts `fdiv w0,w1,w2,fmt,rounding,c1` and
+`fsqrt w0,w2,fmt,rounding,c1` with numeric fields. Format 0 selects
+FP32, 1 selects FP64. Rounding 0/1/2/3 selects nearest-even, toward zero,
+toward negative infinity, or toward positive infinity. The operation writes
+the rounded result (FP32 clears the high W bits), replaces the selected
+condition register with descriptive status, and accrues exceptions in U.
+C0 suppresses the condition write. NaNs use the existing canonical result
+and signaling-NaN convention. Square root preserves negative zero.
+Division uses the existing tininess-after-rounding rule. Execution latency,
+unit sharing and internal iteration count are implementation choices.
+
+### Scalar FP reconciliation experiment
+
+| Major | Parcels | Assembly examples | Semantics |
+| --- | --- | --- | --- |
+| 0x15e | 2 | `fmadd.f32 w0,w1,w2,w3` | Existing uniform FMA, round with U.rm |
+| 0x1a0 | 3 | `fnmsub.mix.rdn w0:f64,w1:f32,w2:f64,w3:f32,c2` | Four W IDs, four 2-bit widths, two sign controls, C output, rounding selector |
+| 0x1a1 | 2 | `frsqrt.f32 w0,w1,c1`, `fround.f64.rtz w0,w1` | Uniform reciprocal, reciprocal square root, integral round, negate, absolute value |
+| 0x1a2 | 2 | `frem.f64 w0,w1,w2,c1` | Uniform remainder, modulus, minimum, maximum |
+
+The fused signs in mnemonic order fmadd/fmsub/fnmsub/fnmadd give
+AB+E, AB−E, −AB+E, −AB−E. The product and sum are exact before rounding
+once to the destination width. All four support uniform and independently
+typed operands with optional C output. The legacy four-parcel fmamix still
+decodes. The unary and binary groups also accept optional C output.
+Widths are currently f32 and f64. The new rounding field encodes the four
+existing explicit modes as 0–3 and U.rm as 4.
+
+Frecip and frsqrt round the exact reciprocal or reciprocal square root once.
+Fround requires an explicit mode, returns an integral FP value, preserves
+the sign of zero and reports inexact for a changed finite input. Fneg and
+fabs only edit the sign bit, preserving signaling NaNs and their payloads.
+Frem uses the nearest-even integer quotient and fmod uses truncation toward
+zero. Both preserve the dividend sign on exact zero. Fmin and fmax prefer a
+numeric operand over one NaN, flag signaling NaNs, canonicalize two NaNs,
+and order −0 below +0.

@@ -103,3 +103,25 @@ Next milestone: settle numerical family semantics and missing basic
 arithmetic, then prototype generalized guard/POST using T4-derived
 workloads, comparing against ordinary decompositions. Keep opcode counts,
 implemented forms, proposals and workload coverage separate as the ISA grows.
+
+## 2008 W128 uniform floating-point reservations
+
+The 1989 W extension supports f32 and f64. The 2008 W128 extension
+adds f16 and f128 to the uniform forms in line with IEEE 754-2008.
+Fourteen provisional companion majors each use one format bit, with 0 selecting
+f16 and 1 selecting f128. In the fadd/fsub/fmul status companions, mode
+bit 5 selects width alongside the existing rounding and condition fields.
+
+| Majors | Forms in opcode order |
+| --- | --- |
+| 0x191, 0x193, 0x195 | fadd, fsub, fmul |
+| 0x197–0x199 | fma, fdiv, fsqrt |
+| 0x19a–0x19b | faddpos, fmulpost |
+| 0x19c–0x19d | pcmp4f, pchainf |
+| 0x19e–0x19f | itof, ftoi (FP side) |
+| 0x1a3–0x1a4 | scalar unary and binary groups |
+
+These slots remain reserved on ZLX-3. Regular mixed fadd/fsub/fmul already
+carry two bits per operand. Mixed forms with independent one-bit fields need
+a separate design for cross-width combinations. Whole-W select has no FP
+format field.

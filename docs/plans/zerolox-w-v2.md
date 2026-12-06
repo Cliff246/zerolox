@@ -268,7 +268,7 @@ fmamix w0, w1, w2, w3, 0, 0, 1, 1, 0, c1
 ```
 
 FMA computes a*b+e exactly and rounds once to d. Compact FMA uses one FP32/64
-format bit, nearest-even rounding and C0. Mixed FMA has independent four-bit
+format bit, rounding from U.rm and C0. Mixed FMA has independent four-bit
 FP descriptors (0 FP32, 1 FP64, others reserved), existing rounding modes
 and an explicit descriptive C destination. Both accrue exceptions in U,
 canonicalize NaNs and clear unused high destination bits. Zero times infinity

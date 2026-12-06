@@ -43,6 +43,11 @@ end:
         with self.assertRaises(Error):
             v2.build_image(dict(obj, target='zlx3-w-exp-v1'))
 
+    def test_scalar_fp_spelling(self):
+        for alias, raw in [('fdiv.f32 w2,w0,w1', 'fdiv w0,w1,w2,0,0,c0'),
+                           ('fsqrt.f64.rup w3,w1,c7', 'fsqrt w1,w3,1,3,c7')]:
+            self.assertEqual(v2.build_image(v2.assemble(alias)),v2.build_image(v2.assemble(raw)))
+
     def test_bad_fields(self):
         for source in ('pcmpw w0, w1, c8, 0, 0, 1',
                        'pcmpw w0, w1, c1, 4, 0, 1',
@@ -50,3 +55,52 @@ end:
                        'selw w0, w1, w2, c1, overflow',
                        'selw w0, w1, w2, c1, 0x7'):
             with self.assertRaises(Error):v2.build_image(v2.assemble(source))
+
+
+class ScalarFloatReconciliationTest(unittest.TestCase):
+    @staticmethod
+    def execute(source, values, global_rm=0):
+        code = v2.build_image(v2.assemble(source))
+        cpu = Machine(code, ZLX3_V2)
+        cpu.wide.registers[:len(values)] = values
+        cpu.u_rounding = global_rm
+        cpu.run()
+        return cpu.wide.registers[0], cpu.wide.read_c(1), cpu._u_exceptions, len(code)
+
+    def test_fused_signs_and_mixed_status(self):
+        import struct
+        def bits(value, fmt):
+            return int.from_bytes(struct.pack('<' + fmt, value), 'little')
+        for name, expect in [('fmadd', 11), ('fmsub', 1), ('fnmsub', -1), ('fnmadd', -11)]:
+            for width, suffix in [('f32', 'f'), ('f64', 'd')]:
+                args = [bits(i, suffix) for i in (2, 3, 5)]
+                out, flags, _, size = self.execute(name+'.'+width+' w0,w0,w1,w2,c1', args)
+                self.assertEqual((out, size), (bits(expect, suffix), 6))
+                self.assertTrue(flags & (Condition.LESS if expect < 0 else Condition.GREATER))
+            out, _, _, _ = self.execute(name+'.mix w0:f64,w0:f32,w1:f64,w2:f32,c1',
+                [bits(2,'f'), bits(3,'d'), bits(5,'f')])
+            self.assertEqual(out, bits(expect, 'd'))
+        # (1+2^-23)*(1-2^-23)-1 would round to zero if decomposed.
+        out, _, _, _ = self.execute('fmsub.f32 w0,w0,w1,w2', [0x3f800001,0x3f7ffffe,0x3f800000])
+        self.assertEqual(out, bits(-2**-46,'f'))
+        self.assertEqual(self.execute('fmadd.f32 w0,w0,w1,w2', [0,0,0])[3],4)
+
+    def test_binary_and_unary(self):
+        from experiments.tobe.wide.zerolox_fp import Status
+        def run(op, values):
+            args = 'w0,w0' + (',w1' if len(values)==2 else '') + ',c1'
+            return self.execute(op+' '+args, values)
+        for op, value in [('frem', 0xbf800000), ('fmod', 0x40400000)]:
+            self.assertEqual(run(op+'.f32', [0x40e00000,0x40800000])[0],value)
+        for op, zero in [('fmin',0x80000000), ('fmax',0)]:
+            self.assertEqual(run(op+'.f32',[0,0x80000000])[0],zero)
+            self.assertEqual(run(op+'.f32',[0x7f800001,1])[0:3:2],(1,Status.INVALID))
+        for op, value in [('fneg',0xff800123), ('fabs',0x7f800123)]:
+            self.assertEqual(run(op+'.f32',[0x7f800123])[0:3:2],(value,0))
+        self.assertEqual(run('frecip.f32',[0x40000000])[0],0x3f000000)
+        self.assertEqual(run('frsqrt.f32',[0x80000000])[0:3:2],(0xff800000,Status.DIVZERO))
+        self.assertEqual(run('frsqrt.f32.rdn',[0x40000000])[0],0x3f3504f3)
+        self.assertEqual(run('frsqrt.f32.rup',[0x40000000])[0],0x3f3504f4)
+        self.assertEqual(run('fround.f32.rne',[0xbf000000])[0:3:2],(0x80000000,Status.INEXACT))
+        with self.assertRaises(Error):
+            run('fround.f32',[0])

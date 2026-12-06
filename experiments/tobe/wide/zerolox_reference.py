@@ -62,6 +62,7 @@ class Machine:
         self.frontend = MemoryFrontend(image, base, self.memory)
         self.registers = [0] * 32
         self.wide = WideStateV2(profile.wide_bits) if profile.wide_bits else None
+        self.u_rounding = 0  # Per-thread default for FP forms without a rounding field.
         self._u_exceptions = 0  # Accrued FP exceptions for this thread.
         self.pc = base
         self.retired = 0

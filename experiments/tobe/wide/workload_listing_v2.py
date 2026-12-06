@@ -5,7 +5,7 @@ Every instruction is decoded from the bytes that the workload runs.
 Run python -m experiments.tobe.wide.workload_listing_v2 > listing.md
 """
 from .workloads_v2 import PROBLEMS, inputs
-from .encoding_v2 import FORMS, V2_OPS, decode, WIDTHS_EXT, GUARD_OPS
+from .encoding_v2 import FUSED_NAMES, UNARY_FP, BINARY_FP, FORMS, V2_OPS, decode, WIDTHS_EXT, GUARD_OPS
 from .encoding import WIDE_OPS, TRANSFERS, FP_FORMS, ROUNDED_MIX
 from experiments.cpus.base import sx
 import random
@@ -29,6 +29,19 @@ def iwidth(v,compact=False):
     return ('s' if v.get('signed') else 'u')+str(((8,16,32,64) if compact else WIDTHS_EXT)[v['width']])
 
 def render_new(op,v,pc):
+    if op in ('ffused', 'funary', 'fbinary'):
+        if op == 'ffused':
+            name = FUSED_NAMES[v['signs']]
+            args = [f'w{v[k]}:f{32 << v[k+"f"]}' for k in ('d','a','b','e')]
+            width = '.mix'
+        else:
+            names = UNARY_FP if op == 'funary' else BINARY_FP
+            name = names[v['action']]
+            width = f'.f{32 << v["fmt"]}'
+            args = [w(v[k]) for k in ('d','a','b') if k in v]
+        rm = v.get('rm', 4)
+        suffix = '' if rm == 4 else '.' + ('rne','rtz','rdn','rup')[rm]
+        return name + width + suffix + ' ' + ', '.join(args) + flag(v['c'])
     if op in FORMS and (FORMS[op].opcode >= 0x180 or 0x15a <= FORMS[op].opcode <= 0x15f):
         return op+' '+', '.join(w(x) if k in ('a','b','d','e','f') else
                                 c(x) if k in ('c','cs') else str(x) for k,x in v.items())
@@ -85,12 +98,13 @@ def old(op,opcode,parcels,pc):
     if op in ('fadd','fsub','fmul'):
         form='rounded' if opcode==ROUNDED_MIX[op] else FP_FORMS[opcode-0x120][1]
         if form=='mixed':
-            formats=(mode&3,(mode>>2)&3,(mode>>4)&3);cnd=0;rounding=0
+            formats=(mode&3,(mode>>2)&3,(mode>>4)&3);cnd=0;rounding=None
         elif form=='rounded':
             formats=(mode&1,(mode>>1)&1,(mode>>2)&1);cnd=0;rounding=(mode>>3)&3
         else:formats=(form,)*3;cnd=mode&7;rounding=(mode>>3)&3
         fa,fb,fd=(32,64)[formats[0]],(32,64)[formats[1]],(32,64)[formats[2]]
-        return f'{op}.{"rne rtz rdn rup".split()[rounding]} w{d}:f{fd}, w{a}:f{fa}, w{b}:f{fb}'+flag(cnd)
+        suffix = ".mix" if rounding is None else "." + "rne rtz rdn rup".split()[rounding]
+        return f'{op}{suffix} w{d}:f{fd}, w{a}:f{fa}, w{b}:f{fb}'+flag(cnd)
     if op in ('addw','subw','absw','adcw','sbbw','negw','cmpw'):
         mode=parcels[2]|((second&1)<<16)
         aw,bw,dw=map(chunk,(mode&15,(mode>>4)&15,(mode>>8)&15))

@@ -1,0 +1,411 @@
+ZEROLOX W — OPERATION REFERENCE
+Revision 0.2 | 2026-12-06 | ZLX-3 W64 | 99 encoded forms
+93 on W/C v2 (a661e19), plus 6 on the POST/FMA experiment (3e9a427).
+The proposed forms follow the numbered inventory. The design notes follow them.
+
+HOW TO READ THE PSEUDOCODE
+Each heading gives opcode, mnemonic and length in 16-bit parcels. M denotes
+a minor opcode. A/B/E/F are source values; D is the destination. Arguments
+in the equations are semantic roles. Use the wire inventory for assembler
+operand order. Sources, including old(D), are sampled before writeback.
+R = 32-bit scalar, W = 64-bit scalar, C = 16-bit condition word. C0 reads
+zero and discards writes. U.exc accumulates FP exceptions even with C0.
+C = status(z) replaces the whole word and clears the predicate nibble.
+pred(p, x, y, z) writes P0..P3 in order, zero-fills missing predicates and
+preserves upper C bits. LUT indexes its truth table with the first input
+as bit 0. hit(C,s) tests any masked bit of one selected four-bit group.
+branch(t) takes PC + signed displacement in parcels times 2 if t XOR invert.
+select(t) writes the entire W value A if t XOR invert, otherwise B.
+
+
+INTEGER ARITHMETIC
+------------------
+Sized operands select independent low/high chunks and share signedness.
+store(z) wraps or saturates to the destination chunk, preserves its other
+bits, and writes C status. Carry/borrow and signed overflow independently
+test unsigned and signed intermediate results. Uniform forms use one width,
+low chunks and wrapping. The u suffix here means uniform.
+0x129  addw  [3p]
+    store(A + B)
+0x142  addwu  [2p]
+    store(A + B)
+0x12A  subw  [3p]
+    store(A - B)
+0x143  subwu  [2p]
+    store(A - B)
+0x12B  negw  [3p]
+    store(-A)
+0x144  negwu  [2p]
+    store(-A)
+0x12C  absw  [3p]
+    store(abs(A))
+0x145  abswu  [2p]
+    store(abs(A))
+0x12D  cmpw  [3p]
+    C = relation(A,B)  // LT, EQ or GT
+0x146  cmpwu  [2p]
+    C = relation(A,B)  // LT, EQ or GT
+0x12E  adcw  [3p]
+    store(A + B + Cin.CARRY)
+0x12F  sbbw  [3p]
+    store(A - B - Cin.CARRY)
+
+FLOATING POINT AND CONVERSION
+-----------------------------
+FP arithmetic rounds once to the destination format, zeroes unused upper W
+bits, and accrues exceptions in U. rm = nearest-even, toward zero, down,
+or up. An encoded rounding mode overrides the thread default U.rm. Forms
+without a rounding field read U.rm (initially nearest-even). A descriptive C output is explicit only where shown.
+0x120  fadd [mixed]  [2p]
+    D = round_df(A_af + B_bf, U.rm)
+0x121  fadd [f32]  [2p]
+    D = round_f32(A + B, rm); C = status(D)
+0x122  fadd [f64]  [2p]
+    D = round_f64(A + B, rm); C = status(D)
+0x13A  fadd [mixed, explicit rounding]  [2p]
+    D = round_df(A_af + B_bf, rm)
+0x123  fsub [mixed]  [2p]
+    D = round_df(A_af - B_bf, U.rm)
+0x124  fsub [f32]  [2p]
+    D = round_f32(A - B, rm); C = status(D)
+0x125  fsub [f64]  [2p]
+    D = round_f64(A - B, rm); C = status(D)
+0x13B  fsub [mixed, explicit rounding]  [2p]
+    D = round_df(A_af - B_bf, rm)
+0x126  fmul [mixed]  [2p]
+    D = round_df(A_af * B_bf, U.rm)
+0x127  fmul [f32]  [2p]
+    D = round_f32(A * B, rm); C = status(D)
+0x128  fmul [f64]  [2p]
+    D = round_f64(A * B, rm); C = status(D)
+0x13C  fmul [mixed, explicit rounding]  [2p]
+    D = round_df(A_af * B_bf, rm)
+0x15E  fma  [2p]
+    D = round_fmt(exact(A * B + E), U.rm)  // FP32 or FP64
+0x15F  fmamix  [4p]
+    D = round_df(exact(A_af * B_bf + E_ef), rm); C = status(D)
+0x13D  itof  [2p]
+    W[d] = round_fmt(signed_or_unsigned_32(R[a]), rm)
+0x13E  ftoi  [2p]
+    R[d] = convert_to_i32_or_u32(W[a], rm); clamp overflow; NaN -> upper bound; accrue INVALID on invalid conversion
+0x13F  fcvt  [2p]
+    W[d] = round_df(decode_af(W[a]), rm)
+0x140  fcmp  [2p]
+    C = operand classification plus relation(A,B) filtered by relation mask; accrue unfiltered FP exceptions
+0x141  fcmpm  [3p]
+    C = architectural_compare_status(A,B) & mask16; accrue unfiltered FP exceptions
+
+PREDICATES AND BOOLEAN COMBINATIONS
+-----------------------------------
+q(A,B,r) tests whether the operand relation is in mask r. FP includes
+unordered and evaluates both comparisons in a compound form. FP comparisons
+accrue signaling-NaN invalid even when C0 discards the predicate.
+0x147  pcmpw  [2p]
+    pred(q(A,B,rel))  // shared integer width/sign
+0x149  pcmpwx  [3p]
+    pred(q(A,B,rel))  // independently typed integers
+0x148  pcmpf  [2p]
+    pred(q(A,B,rel))  // independent FP formats
+0x14A  pcmp3w  [3p]
+    x=q(A,B,r1); y=q(adjacent ? B : A,E,r2); pred(LUT(x,y),x,y)
+0x14C  pcmp4w  [3p]
+    x=q(A,B,r1); y=q(E,F,r2); pred(LUT(x,y),x,y)
+0x14E  pcmpcw  [3p]
+    x=q(A,B,rel); y=hit(Cs,selector); pred(LUT(x,y),x,y)
+0x157  pchainw  [3p]
+    x=q(A,B,rel); y=q(B,E,rel); z=q(E,F,rel); pred(x AND y AND z,x,y,z)
+0x14B  pcmp3f  [3p]
+    x=q(A,B,r1); y=q(adjacent ? B : A,E,r2); pred(LUT(x,y),x,y)
+0x14D  pcmp4f  [3p]
+    x=q(A,B,r1); y=q(E,F,r2); pred(LUT(x,y),x,y)
+0x14F  pcmpcf  [3p]
+    x=q(A,B,rel); y=hit(Cs,selector); pred(LUT(x,y),x,y)
+0x158  pchainf  [3p]
+    x=q(A,B,rel); y=q(B,E,rel); z=q(E,F,rel); pred(x AND y AND z,x,y,z)
+0x151  pbool2m  [3p]
+    x=hit(Ca,sa); y=hit(Cb,sb); pred(LUT(x,y),x,y)
+0x150  pbool3  [3p]
+    x=Ca[i]; y=Cb[j]; z=Ce[k]; pred(LUT(x,y,z),x,y,z)
+
+SELECT AND BRANCH
+-----------------
+0x131  selw  [2p]
+    D = named_test(C) ? A : B   // EQ, !EQ, LT, GT, UN, carry, signed overflow
+0x152  selp  [2p]
+    select(C.P[bit])
+0x153  selm  [3p]
+    select(hit(C,selector))
+0x154  selpat  [3p]
+    select((C & care4) == (expected & care4))
+0x130  bc  [2p]
+    branch(C[bit])
+0x134  bcm  [3p]
+    branch((C & mask16) != 0)
+0x155  bcmg  [3p]
+    branch(hit(C,selector))
+0x156  bcpat  [3p]
+    branch((C & care4) == (expected & care4))
+
+BIT OPERATIONS AND GUARD
+------------------------
+Here w is the data width. A, B, E are low-w-bit values unless used as a
+count/index, which reads the full source register. Ordinary bit results
+write low w bits of D, preserve upper bits, and report signed relation to
+zero plus ZERO/NEGATIVE in C. Tests instead write pred(...).
+0x160  andw  [2p]
+    D.low[w] = A & B
+0x161  orw  [2p]
+    D.low[w] = A | B
+0x162  xorw  [2p]
+    D.low[w] = A ^ B
+0x163  notw  [2p]
+    D.low[w] = ~A
+0x164  andnw  [2p]
+    D.low[w] = A & ~B
+0x165  ornw  [2p]
+    D.low[w] = A | ~B
+0x166  xnorw  [2p]
+    D.low[w] = ~(A ^ B)
+0x167  shlw  [2p]
+    D.low[w] = A << count; zero if count >= w
+0x168  shrw  [2p]
+    D.low[w] = unsigned(A) >> count; zero if count >= w
+0x169  sarw  [2p]
+    D.low[w] = signed(A) >> min(count,w)
+0x16A  rolw  [2p]
+    D.low[w] = rotate_left(A,count % w)
+0x16B  rorw  [2p]
+    D.low[w] = rotate_right(A,count % w)
+0x16C  clzw  [2p]
+    D.low[w] = count_leading_zeros(A); w for zero
+0x16D  ctzw  [2p]
+    D.low[w] = count_trailing_zeros(A); w for zero
+0x16E  popcntw  [2p]
+    D.low[w] = number_of_set_bits(A)
+0x16F  clsw  [2p]
+    D.low[w] = count_leading_bits_equal_to_sign(A) - 1
+0x170  revbitw  [2p]
+    D.low[w] = reverse_order_of_w_bits(A)
+0x171  revbytew  [2p]
+    D.low[w] = reverse_order_of_bytes(A)
+0x172  bsetw  [2p]
+    D.low[w] = A | bit(index)
+0x173  bclrw  [2p]
+    D.low[w] = A & ~bit(index)
+0x174  btogw  [2p]
+    D.low[w] = A ^ bit(index)
+0x175  bgetw  [2p]
+    D.low[w] = (A & bit(index)) != 0
+0x178  bfextw  [3p]
+    D.low[w] = extract A[start +: length], optionally sign-extend
+0x179  bfinsw  [3p]
+    D.low[w] = replace A[start +: length] with low bits of B
+0x17A  fshw  [3p]
+    D.low[w] = n=E_count % w; left: (A<<n)|(B>>(w-n)); right: (A>>n)|(B<<(w-n))
+0x17B  log3w  [3p]
+    D.low[w] = each result bit i = LUT(A[i],B[i],E[i])
+0x17C  clmullow  [2p]
+    D.low[w] = low_w_bits(carryless_product(A,B))
+0x17D  clmulhiw  [2p]
+    D.low[w] = high_w_bits(carryless_product(A,B))
+0x17E  bdepositw  [2p]
+    D.low[w] = scatter successive low bits of A into positions selected by B
+0x17F  bcompressw  [2p]
+    D.low[w] = gather bits of A selected by B into consecutive low positions
+bit(index) is zero outside the width. Bit-field lengths clip at the upper edge.
+0x176  btstw  [2p]
+    pred((A & bit(index)) != 0)
+0x177  masktstw  [2p]
+    pred(any / all / none of B are set in A), according to test mode
+0x159  bitguardw  [3p]
+    if !hit(Cs,selector): execute selected binary bit op and write D,C; otherwise preserve both
+
+INTEGER RANGE POST — LOCAL PROTOTYPE
+------------------------------------
+Compute exact typed z and hit = outside_range(z,destination_type). Write
+pre-correction descriptive status for the wrapped result; P0=hit; P1..P3=0.
+Keep upper destination bits. This is a writeback choice. PC falls through.
+0x15A  addkeepw  [2p]
+    z = A + B; D.low[w] = hit ? low_w(old(D)) : low_w(z)  // uniform
+0x15B  subkeepw  [2p]
+    z = A - B; D.low[w] = hit ? low_w(old(D)) : low_w(z)  // uniform
+0x15C  addpostx  [3p]
+    z = A + B; D.low[w] = hit ? low_w(E) : low_w(z)  // independent A/B/D types
+0x15D  subpostx  [3p]
+    z = A - B; D.low[w] = hit ? low_w(E) : low_w(z)  // independent A/B/D types
+
+MEMORY, TRANSFERS AND CONDITION STATE
+-------------------------------------
+0x132  ldw  [2p]
+    W[d] = zero_extend(load_le(R[base] + offset, size))
+0x133  stw  [2p]
+    store_le(R[base] + offset, low_size_bits(W[src]))
+M0x016  movew  [1p]
+    W[d] = W[a]
+M0x017  movez  [1p]
+    R[d] = low32(W[a])
+M0x018  movein  [1p]
+    W[d] = zero_extend(R[a])
+0x135  cclr  [1p]
+    C[d] = 0
+0x138  cmov  [2p]
+    C[d]=C[s], R[d]=zero_extend(C[s]), or C[d]=low16(R[s]), by direction
+0x136  cpush  [1p]
+    store_le16(SP-2,C[s]); SP = SP-2
+0x137  cpop  [1p]
+    C[d] = load_le16(SP); SP = SP+2; C0 discards the value
+0x139  rdexc  [1p]
+    R[d] = U.exc  // read leaves sticky flags intact
+
+PROPOSED FORMS — WORKED PSEUDOCODE, NO ASSIGNED OPCODES
+3p integer guard, sized add example
+    if old(Cs).P[i] XOR invert:
+        z = typed(A,ad) + typed(B,bd)
+        write_size(D,dd,z); Cd = arithmetic_status(z)
+    otherwise preserve D and Cd
+
+4p integer guard, sized subtract example
+    if hit(old(Cs),input_selector) XOR invert:
+        z = typed(A,ad) - typed(B,bd)
+        flags = arithmetic_status(z); write_size(D,dd,z)
+        Cd = descriptive(flags); Cd.P0 = hit(Cd,result_selector)
+    A skipped operation preserves D, Cd and U.
+
+3p integer compare POST, shared-size example
+    raw = wrap_w(A + B); flags = status_before_correction
+    match = relation(raw,bound) intersects relation_mask
+    if !match: D.low[w] = raw
+    else: replace -> low_w(E); negate -> low_w(-raw); preserve -> old(D.low[w])
+    Fourth action reserved. Negating minimum and P0 writeback need decisions.
+
+2p FP POST candidate — fixed example to budget
+    raw = round_fmt(A+B); if raw < +0: D=+0 else: D=raw
+    Ordered less-than leaves NaN and -0 on the fall-through path.
+3p FP POST candidate — example with a bound and replacement
+    raw = round_fmt(A*B); if relation(raw,bound) in mask: D=E else: D=raw
+    Rounding, C/U effects, and operand fit still require a field budget.
+Q candidate — scale-specific example
+    exact = signed16(A) * signed16(B)       // 15+15 fractional bits
+    D = saturate_i16(round_shift(exact,15)) // restore 15 fractional bits
+    Scale source and rounding policy remain open.
+
+DESIGN NOTES AND PARCEL BUDGETS (previous revision)
+READ THIS FIRST
+A form answers three questions. What numerical operation runs? What controls
+execution or writeback? Which operands and modes must fit in the parcels?
+Example: a mixed-size integer add guarded by C2.CARRY, producing C3.P0,
+is one four-parcel candidate. Changing C2 to C4 costs no new opcode.
+
+Four numerical families        Integer / floating point / bit manipulation / Q
+Four instruction classes       Regular / condition / guard / POST
+Two independent properties     Uniform or mixed size / ordinary or fused math
+
+Keep arithmetic in the primary opcode where that makes the layout simpler.
+The first opcode fixes instruction length and whether it can branch.
+Any branch-capable POST gets its own opcode. TSFX is the written order of
+each 16-bit parcel. Allocate available register slots F, S, T in fetch order,
+sources first. One major opcode and its tag consume 11 bits in P1.
+
+PROVENANCE AND STATUS
+BASE     W/C v2 branch a661e19: 93 encoded forms. W is 32 x 64 bits.
+PROTO    Experiment 3e9a427: 99 forms including four integer range POSTs,
+         compact FMA and mixed FMA. The six additions are on the local
+         experiment branch. Earlier W v1 is retired.
+DRAFT    A layout or semantic choice under discussion. No opcode assigned
+         by this document. Spare bits describe capacity, not commitments.
+OPEN     A question to resolve before building the corresponding form.
+
+THE SIX LAYOUTS ON THE PENCIL LIST
+                        Working meaning                                State
+3 parcels, INT guard    Sized operands, single-predicate guard         DRAFT
+4 parcels, INT guard    Sized operands, C group input and P0 output     DRAFT
+3 parcels, INT POST     Shared size, compare against explicit bound    DRAFT
+2 parcels, INT POST     Shared size, fixed preserve-on-range-failure   PROTO
+2 parcels, FP POST      Compact correction; select a common kernel     OPEN
+3 parcels, FP POST      Choose trigger, formats, rounding, C outputs   OPEN
+
+Also in PROTO: three-parcel mixed integer range POST. Its fallback register
+occupies a different role from a comparison bound. Keep its entry separate
+from the proposed shared-size compare POST above.
+Also in BASE: bitguardw, a three-parcel skip-on-group-hit bitwise form.
+FP guards and branching POST remain open. No slot count has been set for Q.
+
+NUMERICAL FAMILIES
+Integer. Uniform has one 2-bit width (8/16/32/64) and a shared sign bit.
+Mixed guards can retain independent 4-bit operand descriptors. Check the
+specific form: the mixed POST prototype uses 3 width bits plus signedness;
+older sized arithmetic uses 4-bit chunk selectors and a shared sign.
+For the shared-size compare POST all arithmetic and bound operands share
+one descriptor. Same-size add, sub, neg, abs are the first candidates.
+Carry-in for adc/sbb needs an actual source field or an agreed implicit C.
+
+Floating point. Compact FMA uses one FP32/FP64 bit. A proposed 2-bit format
+can name four precisions; W64 currently executes FP32/64. Uniform versus
+mixed describes whether operands share a format. Fusion describes rounding:
+ordinary FMA computes a*b+e with one final rounding. It belongs in REGULAR.
+PROTO fmamix is four parcels with four 4-bit format descriptors. Shrinking
+each to two bits would yield a three-parcel candidate, not a current encoding.
+
+Bit manipulation. BASE uses 3-bit width selectors on its bit-string forms.
+A 4-bit selector is a candidate where an additional distinction earns it.
+Bitwise, shift/rotate, field and bit-test operations already provide cases.
+
+Q / fixed point. First specify where the binary point comes from. Example:
+two signed values with 15 fractional bits produce an exact product with
+30 fractional bits. Returning to 15 requires a 15-bit rescale, a rounding
+choice and a destination range policy. Decide which scales are implicit
+before spending bits on descriptors or assigning Q opcodes.
+
+CONDITIONS, GUARDS AND POST
+C0 discards writes and reads zero. Each writable 16-bit C contains P0..P3,
+LT/EQ/GT/UN, ZERO/NEG/CARRY/SIGNED_OVERFLOW, and NAN/INF/SUBNORMAL/INEXACT.
+P0 is the main predicate; P1..P3 carry form-specific secondary results.
+Standalone predicate producers preserve the upper 12 bits and clear unused
+predicate bits. Descriptive writers replace C. Sticky FP exceptions live
+in U. A combined status-and-predicate writer must define both parts.
+
+GUARD reads incoming C before execution. Four-parcel proposal: on a miss,
+preserve Wd, Cd and U. On a hit, compute Wd, write descriptive status to Cd,
+and set Cd.P0 from a selected group of the newly produced status. Clear
+unused supplementary predicates. If Cs == Cd, sample old Cs first.
+Open: give the output selector a defined domain (e.g. descriptive groups
+only), and specify reserved fields and zero-mask behavior.
+
+POST computes first, then tests a result and chooses writeback. Track:
+  Trigger    Range failure / compare to a bound / selected result status.
+  Action     T4 has replace, negate, preserve; fourth code is available.
+  No match   Write the normal result.
+  Branch     Separate opcode if transferring control is possible.
+T4 compare POST has a 4-bit relation mask, giving 16 trigger combinations.
+PROTO addkeepw/subkeepw preserve on range failure. addpostx/subpostx
+substitute an explicit W operand on range failure. All four report the
+match in P0 and describe the wrapped pre-correction value. The two spare
+bits in mixed range POST currently encode zero. A selectable action field
+is proposed. Decide negate-at-minimum and FP zero/NaN behavior before
+generalizing the T4 actions.
+
+PARCEL BUDGETS TO REFINE
+Two / three / four major parcels leave 21 / 37 / 53 payload bits.
+  INT guard, 3p: three W IDs 15 + sizes 12 + Cs 3 + predicate/polarity 3
+                 + Cd 3 = 36/37.
+  INT guard, 4p: W IDs 15 + sizes 12 + Cs 3 + input group/mask 6
+                 + polarity 1 + Cd 3 + result group/mask 6 = 46/53.
+  INT compare POST, 3p: a,b,d,bound,replacement 25 + shared size/sign 3
+                 + Cd 3 + relation mask 4 + action 2 = 37/37.
+  INT range POST, 2p: W IDs 15 + shared size/sign 3 + Cd 3 = 21/21.
+  INT range POST, mixed 3p: four W IDs 20 + descriptors 12 + Cd 3 = 35/37.
+
+NEXT REVISION
+1. Pick one real FP POST kernel. Write the arithmetic, trigger and corrected
+   value in one line. Then budget its compact and extended layouts.
+2. Set the four-parcel guard's C write rule and valid output selectors.
+3. Decide which compare POST actions have defined semantics across integer
+   and FP. Keep opcode totals provisional until the field maps settle.
+Later compare each candidate with its shortest ordinary sequence for equal
+observable outputs, including live C/U state. Record bytes, parcels and
+retired operations separately from modeled cycles and micro-ops.
+
+Emulator check for this revision: 19 focused assembler, W/C and POST/FMA
+tests passed on 3e9a427. The assembler smoke test encodes and steps all
+62 entries in the v2 additions table. The other 37 forms are inherited.
+Draft rows above are design notes and have no execution results.
