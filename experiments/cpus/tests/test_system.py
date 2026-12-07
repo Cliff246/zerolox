@@ -132,7 +132,7 @@ class SystemTests(unittest.TestCase):
                     if not (x==-2**31 and y==-1): expected['div']=q
                 for op,result in expected.items():
                     c.pc=0x2000; c.registers[4:6]=[a,b]
-                    c.system(op+suffix,6,4,5)
+                    c.system(op if op=='mul' else op+suffix,6,4,5)
                     self.assertEqual(c.registers[6],result&MASK,(op,suffix,a,b))
                     self.assertEqual(c.pc,0x2002)
 
@@ -147,7 +147,14 @@ class SystemTests(unittest.TestCase):
             self.assertEqual(c.k[K.EPC],0x2000)
             self.assertEqual(c.registers[6],123)
         c=self.cpu(); c.registers[4:6]=[MASK,2]
-        c.system('mulu',4,4,5); self.assertEqual(c.registers[4],MASK-1)
+        c.system('mul',4,4,5); self.assertEqual(c.registers[4],MASK-1)
         c.system('mul',0,4,5); self.assertEqual(c.registers[0],0)
         c.registers[4:6]=[0x80000000,MASK]
         c.system('rem',4,4,5); self.assertEqual(c.registers[4],0)
+
+    def test_removed_unsigned_low_multiply(self):
+        c=self.cpu(); c.k[K.STATUS]=1
+        c.registers[4:7]=[MASK,2,123]
+        c.system_ops[c.pc]=('mulu',6,4,5); c.step()
+        self.assertEqual(c.k[K.CAUSE],Cause.ILLEGAL)
+        self.assertEqual(c.registers[6],123)
