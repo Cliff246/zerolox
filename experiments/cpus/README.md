@@ -86,11 +86,40 @@ existing last-even-address saturation for backwards-compatible tests.
 
 ### ZLX-2 R32 arithmetic
 
-Symbolic three-register forms `mul/mulu`, `mulhi/mulhiu`, `div/divu`,
-`rem/remu` execute in either privilege mode. Products select either low or high
-32 bits of the full 64-bit product; low multiply is identical for both
-signednesses. Signed quotient truncates toward zero (remainder has dividend
+Seven symbolic three-register forms: `mul`, `mulhi/mulhiu`, `div/divu`,
+`rem/remu` execute in either privilege mode. `mul` returns the product modulo
+2^32, independent of signedness; there is no separate `mulu`. High multiply
+selects the high 32 bits of the signed or unsigned 64-bit product. Signed quotient truncates toward zero (remainder has dividend
 sign). Provisional arithmetic faults: divide/remainder by zero and signed
 quotient overflow (INT_MIN / -1) trap without modifying the destination;
 INT_MIN % -1 returns zero. No binary opcode allocation or arithmetic timing
 is committed. Randomized differential tests cover both signednesses.
+
+### ZLX-2 paging probe (standalone experiment)
+
+The functional system backend still uses base/limit protection. This separate
+probe explores a compact MMU without assigning architectural registers or
+opcodes or changing ZLX-1. It assumes 20-bit byte addresses on both sides
+of translation, 4 KiB pages, a 16-bit external bus and 32-bit cache interface
+(provisional bus assumptions, not modeled timings), and 256 KiB of installed
+RAM. A flat page table occupies 512 bytes: 256 two-byte little-endian PTEs,
+with an 8-bit physical frame number, valid bit 15, writable bit 14, and other
+bits reserved. Unmapped pages, absent RAM, and out-of-range addresses fault.
+Multi-byte stores validate every byte before committing any data.
+
+The FIFO translation cache compares hardware refill (one PTE read per miss)
+with an abstract software refill trap performing the same lookup. The trace
+contains 12,288 references, including two repeatedly accessed pages.
+
+| Total working-set pages | 4 entries | 8 entries | 16 entries |
+| --- | ---: | ---: | ---: |
+| 6 | 6,828 | 6 | 6 |
+| 14 | 6,828 | 5,268 | 14 |
+
+The counts are misses/PTE reads; software refill also takes one trap per
+miss. They are not measured execution times or transistor costs. No integrated
+MMU, page execution permission, DMA, or cache coherence is claimed here.
+
+Run `python3 -m unittest experiments.cpus.tests.test_paging_probe -v` for
+the assertions, or `python3 experiments/cpus/tests/test_paging_probe.py` for
+the trace counts.
