@@ -57,3 +57,40 @@ behavior. Zerolox binary frontend follows the earlier reference translator;
 not exhaustively validated against the C emulator. No real cache, stack unit,
 multicycle numerical units, or asymmetric P/C implementation is modeled yet.
 Results are only cycle-accurate for these defined reference timing rules.
+
+## ZLX-2 system-control reference
+
+`backends/system.py` is a functional, single-threaded architectural experiment
+using the existing Zerolox binary frontend for ordinary operations. System
+operations are symbolic two-byte fixtures at chosen PCs, not allocated opcodes.
+Run `python3 -m unittest experiments.cpus.tests.test_system -v`.
+
+Provisional operations: syscall, sercall, brk, eret, getk, setk, wait, irqack,
+sync, cache (clean, dirty, invalidate, flush, fill), publish. K register indices
+are test-local. Cache operations are privileged for this experiment; invalidate
+can discard dirty data, flush writes it back. Cache is optional, write-back,
+FIFO replacement, configurable 8/16/32/64-byte lines, no latency claims.
+Memory checks use physical base and exclusive limit, not address translation.
+Trap vectors are base + 4*cause; synchronous faults save faulting PC, explicit
+calls save next PC; external IRQ and timer save the interrupted PC.
+The KSP register exchanges with R2 on user-to-kernel entry/return.
+Nested exceptions halt rather than overwrite the single trap frame.
+Timer is counted in functional steps, not hardware clocks.
+The three aligned pages around PC exclude instruction publication even in
+kernel mode; ordinary data stores remain legal. The separate instruction
+view is an abstract visibility model rather than hardware storage.
+Publication is kernel-mediated provisionally. No TLB, SMP, hardware aliasing,
+DMA, or precise cache timings. SystemFrontend saturates to UINT32_MAX and
+then checks instruction alignment; the legacy timing frontend retains its
+existing last-even-address saturation for backwards-compatible tests.
+
+### ZLX-2 R32 arithmetic
+
+Symbolic three-register forms `mul/mulu`, `mulhi/mulhiu`, `div/divu`,
+`rem/remu` execute in either privilege mode. Products select either low or high
+32 bits of the full 64-bit product; low multiply is identical for both
+signednesses. Signed quotient truncates toward zero (remainder has dividend
+sign). Provisional arithmetic faults: divide/remainder by zero and signed
+quotient overflow (INT_MIN / -1) trap without modifying the destination;
+INT_MIN % -1 returns zero. No binary opcode allocation or arithmetic timing
+is committed. Randomized differential tests cover both signednesses.
