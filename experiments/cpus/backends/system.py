@@ -133,10 +133,10 @@ class SystemCPU:
         if op in ('syscall','sercall','brk'):
             self.trap({'syscall':Cause.SYSCALL,'sercall':Cause.SERCALL,'brk':Cause.BREAK}[op],resume=nextpc)
             return
-        if op in ('mul','mulu','mulhi','mulhiu','div','divu','rem','remu'):
+        if op in ('mul','mulhi','mulhiu','div','divu','rem','remu'):
             dst,src1,src2=args
             a,b=self.registers[src1]&MASK,self.registers[src2]&MASK
-            if not op.endswith('u'): a,b=sx(a,32),sx(b,32)
+            if op != 'mul' and not op.endswith('u'): a,b=sx(a,32),sx(b,32)
             if op.startswith('mul'):
                 value=a*b
                 if op.startswith('mulhi'): value >>= 32
