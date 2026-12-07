@@ -32,7 +32,7 @@ class ZeroloxFrontend:
         f=self.parcel(pc); a=(f>>6)&31; b=(f>>1)&31
         if f&1:
             op=f>>11; w=(f>>9)&3; imm8=(f>>1)&255; imm10=(f>>1)&1023; mag=(f>>6)&7
-            q=Builder(pc,2); target=lambda x,n:q.imm(clamp_pc(pc+2*sx(x,n)))
+            q=Builder(pc,2); target=lambda x,n:q.imm(self.clamp_pc(pc+2*sx(x,n)))
             if op==0: q.mv(R(a),R(b))
             elif op==1: q.emit(O.ADD,AC,R(a),R(b))
             elif op==2: q.emit(O.ADD,R(a),AC,R(b))
@@ -60,7 +60,7 @@ class ZeroloxFrontend:
                 q.emit(O.ADD,it,it,q.imm(-1 if w&1 else 1)); q.jump(target(imm8,8),c)
             elif op in (25,26):
                 if op==26: self.push(q,RP,2)
-                q.mv(RP,q.imm(clamp_pc(pc+2))); q.jump(target(imm10,10))
+                q.mv(RP,q.imm(self.clamp_pc(pc+2))); q.jump(target(imm10,10))
             else: raise NotImplementedError(f'minor {op}')
             return q.finish()
         cls=f>>11; reg=R(b)
@@ -103,7 +103,7 @@ class ZeroloxFrontend:
                 if imm11==32: q.mv(field_f,reg)
                 else:
                     t=q.tmp(); sh=q.imm(32-imm11); q.emit(O.SLL,t,reg,sh); q.emit(O.SRA,field_f,t,sh)
-        elif name in BR: q.jump(q.imm(clamp_pc(pc+2*sx(imm11,11))),q.cond(BR[name],reg,field_f))
+        elif name in BR: q.jump(q.imm(self.clamp_pc(pc+2*sx(imm11,11))),q.cond(BR[name],reg,field_f))
         elif name=='addpc': q.emit(O.ADD,reg,AC,q.imm(pc))
         elif name.startswith(('push','pop')):
             push=name.startswith('push')
@@ -127,12 +127,12 @@ class ZeroloxFrontend:
                     q.ld(reg,SP,0,w); q.emit(O.ADD,SP,SP,q.imm(1<<w))
         elif name in ('b21','blink21','bcall21'):
             if name=='bcall21': self.push(q,RP,2)
-            if name!='b21': q.mv(RP,q.imm(clamp_pc(pc+4)))
-            q.jump(q.imm(clamp_pc(pc+2*sx((b<<16)|s,21))))
+            if name!='b21': q.mv(RP,q.imm(self.clamp_pc(pc+4)))
+            q.jump(q.imm(self.clamp_pc(pc+2*sx((b<<16)|s,21))))
         elif name in ('j','jlink','jcall','jret'):
             t=q.tmp(); q.mv(t,RP if name=='jret' else reg)
             if name=='jcall': self.push(q,RP,2)
-            if name in ('jlink','jcall'): q.mv(RP,q.imm(clamp_pc(pc+2)))
+            if name in ('jlink','jcall'): q.mv(RP,q.imm(self.clamp_pc(pc+2)))
             if name=='jret':
                 if reg in (RP,SP): raise ValueError('conflicting jret destination')
                 q.ld(RP,SP,0,2); q.emit(O.ADD,SP,SP,q.imm(4)); q.mv(reg,AC)
