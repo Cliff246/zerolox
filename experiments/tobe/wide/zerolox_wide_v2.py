@@ -11,17 +11,16 @@ class Condition(IntFlag):
     LESS=16; EQUAL=32; GREATER=64; UNORDERED=128
     ZERO=256; NEGATIVE=512; CARRY=1024; SIGNED_OVERFLOW=2048
     NAN=4096; INF=8192; SUBNORMAL=16384; INEXACT=32768
-    # Contextual aliases; not independent bits. FP numeric producers reserve P0
-    # for POST and reuse P1/P2 and the integer carry/overflow positions.
-    FP_INVALID=P1; FP_DIVZERO=P2
+    # Contextual aliases are restricted to the descriptive upper 12 bits.
+    # All four predicate bits have a common meaning in every context.
+    FP_INVALID=ZERO; FP_DIVZERO=NEGATIVE
     FP_OVERFLOW=CARRY; FP_UNDERFLOW=SIGNED_OVERFLOW
     Q_SATURATED=SIGNED_OVERFLOW; Q_INEXACT=INEXACT
 
 
 def fp_condition(flags):
     common = flags & (Status.LESS | Status.EQUAL | Status.GREATER |
-                      Status.UNORDERED | Status.ZERO | Status.NEGATIVE |
-                      Status.NAN | Status.INF | Status.SUBNORMAL | Status.INEXACT)
+                      Status.UNORDERED | Status.NAN | Status.INF | Status.SUBNORMAL | Status.INEXACT)
     result = Condition(int(common) << 4)
     for src, dst in ((Status.INVALID, Condition.FP_INVALID),
                      (Status.DIVZERO, Condition.FP_DIVZERO),

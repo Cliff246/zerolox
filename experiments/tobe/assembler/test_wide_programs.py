@@ -87,8 +87,8 @@ class WideFrontend(unittest.TestCase):
         cpu.wide.registers[27:32] = [0x7ff8000000000000, 0x7ff0000000000000,
                                      0x7ff0000000000001, 0, 0xbf800000]
         cpu.run()
-        self.assertEqual(cpu.wide.read_c(1), C.LESS | C.NEGATIVE | C.ZERO)
-        self.assertEqual(cpu.wide.read_c(2), C.NEGATIVE | C.ZERO)
+        self.assertEqual(cpu.wide.read_c(1), C.LESS)
+        self.assertEqual(cpu.wide.read_c(2), 0)
         self.assertEqual(cpu.wide.read_c(3), C.UNORDERED | C.NAN)
         self.assertEqual(cpu.wide.read_c(4), C.UNORDERED)
         self.assertEqual(cpu.wide.read_c(5), C.UNORDERED | C.NAN)
@@ -118,7 +118,7 @@ class WideFrontend(unittest.TestCase):
         cpu.wide.registers[6:8] = [0xbf800000, 0xb3800000]
         cpu.run()
         self.assertEqual(cpu.wide.registers[3:6], [0x3f800000, 0x3f800001, 0xbf800001])
-        self.assertEqual(cpu.wide.read_c(1), C.LESS | C.NEGATIVE | C.INEXACT)
+        self.assertEqual(cpu.wide.read_c(1), C.LESS | C.INEXACT)
 
     def test_conversions_and_sticky_exceptions(self):
         source = (

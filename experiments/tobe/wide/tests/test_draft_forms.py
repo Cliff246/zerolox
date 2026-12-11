@@ -123,7 +123,7 @@ class DraftForms(unittest.TestCase):
             cpu.step()
             self.assertEqual(cpu.wide.registers[0],bits)
             self.assertEqual(bool(cpu.wide.read_c(1)&C.P0),match)
-            if match:self.assertTrue(cpu.wide.read_c(1)&C.NEGATIVE)
+            if match:self.assertTrue(cpu.wide.read_c(1)&C.LESS)
             if left==0x7f800001:self.assertTrue(cpu._u_exceptions&Status.INVALID)
         cpu = machine('fmulpost',[0x40000000,0x40400000,0x7f800001,0xff],a=0,b=1,
                       e=2,f=3,d=3,fmt=0,rounding=0,c=1,rel=8)

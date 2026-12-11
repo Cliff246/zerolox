@@ -94,8 +94,8 @@ end:
         for source, a, b, expected in (
             ('fdiv.f32 w2,w0,w1,c1', 0x3f800000, 0, C.GREATER|C.INF|C.FP_DIVZERO),
             ('fmul.f32 w2,w0,w1,c1', 0x7f7fffff, 0x40000000, C.GREATER|C.INF|C.FP_OVERFLOW|C.INEXACT),
-            ('fmul.f32 w2,w0,w1,c1', 1, 0x3f000000, C.EQUAL|C.ZERO|C.FP_UNDERFLOW|C.INEXACT),
-            ('fcmpw.f32 w0,w1,c1', 0x7f800001, 0, C.NAN|C.UNORDERED|C.ZERO|C.FP_INVALID),
+            ('fmul.f32 w2,w0,w1,c1', 1, 0x3f000000, C.EQUAL|C.FP_UNDERFLOW|C.INEXACT),
+            ('fcmpw.f32 w0,w1,c1', 0x7f800001, 0, C.NAN|C.UNORDERED|C.FP_INVALID),
             ('qcmpw w0,w1,c1', 0xffff, 0, C.LESS),
             ('qmul15 w0,w1,w2,c1', 1, 16384, C.EQUAL|C.ZERO|C.Q_INEXACT),
             ('qmul15 w0,w1,w2,c1', 0x8000, 0x8000, C.GREATER|C.Q_SATURATED),
@@ -118,6 +118,28 @@ end:
         self.assertEqual(cpu.wide.registers[3],0x7f7fffff)
         self.assertEqual(cpu.wide.read_c(1),C.EQUAL|C.ZERO)
         self.assertEqual(cpu._u_exceptions,Status.OVERFLOW|Status.INEXACT)
+
+    def test_predicates_from_local_and_cross_context_flags(self):
+        C = Condition
+        src = """
+            fmul.f32 w2,w0,w1,c1
+            addwu w3,w4,w5,0,0,c2
+            pbool3 c1,10,c2,10,c1,8,c1,0xfe
+            selp w0,w1,w6,c1,0,0
+        """
+        cpu = Machine(v2.build_image(v2.assemble(src)), ZLX3_V2)
+        cpu.wide.registers[:5] = [0x7f7fffff,0x40000000,0,255,1]
+        cpu.step()
+        self.assertEqual(int(cpu.wide.read_c(1)) & 15,0)
+        old=cpu.wide.read_c(1)
+        cpu.step()
+        self.assertEqual(int(cpu.wide.read_c(2)) & 15,0)
+        cpu.step()
+        # P0 = any(overflow, integer carry, invalid), P1/P2/P3 are inputs.
+        self.assertEqual(cpu.wide.read_c(1),old|C.P0|C.P1|C.P2)
+        self.assertEqual(cpu.wide.read_c(2),C.EQUAL|C.ZERO|C.CARRY)
+        cpu.step()
+        self.assertEqual(cpu.wide.registers[6],0x7f7fffff)
 
     def test_bad_fields(self):
         for source in ('pcmpw w0, w1, c8, 0, 0, 1',

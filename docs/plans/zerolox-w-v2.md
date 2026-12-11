@@ -14,16 +14,16 @@ hardware context tag. C0 remains a zero/sink.
 
 | Bit | Predicate / integer | Floating point | Fixed point (Q1.15) |
 |---:|---|---|---|
-| 0 | P0 / POST decision | POST decision | POST decision (reserved for producers without one) |
-| 1 | P1 | Invalid operation | Reserved |
-| 2 | P2 | Divide by zero | Reserved |
-| 3 | P3 | Reserved | Reserved |
+| 0 | P0 / POST decision | P0 / POST decision | P0 / POST decision |
+| 1 | P1 | P1 | P1 |
+| 2 | P2 | P2 | P2 |
+| 3 | P3 | P3 | P3 |
 | 4 | LT | LT | LT |
 | 5 | EQ | EQ | EQ |
 | 6 | GT | GT | GT |
 | 7 | Unordered / no result | Unordered | Reserved |
-| 8 | Zero | Zero | Zero |
-| 9 | Negative | Negative | Negative |
+| 8 | Zero | Invalid operation | Zero |
+| 9 | Negative | Divide by zero | Negative |
 | 10 | Carry / borrow | Overflow | Carry / borrow (reserved by current Q producers) |
 | 11 | Signed overflow | Underflow | Saturation |
 | 12 | Reserved | NaN | Reserved |
@@ -31,13 +31,22 @@ hardware context tag. C0 remains a zero/sink.
 | 14 | Reserved | Subnormal | Reserved |
 | 15 | Reserved | Inexact | Inexact (discarded fractional bits) |
 
-Predicate-producing comparisons replace bits 0–3 and preserve bits 4–15;
-they do not preserve FP exceptions occupying that nibble. Descriptive
-producers replace all C bits; software allocates another C if the old
+P0–P3 always designate predicates; no descriptive flag aliases these bits.
+Predicate-producing comparisons and Boolean operations replace bits 0–3
+and preserve bits 4–15. In-place Boolean operations (e.g. pbool3 with
+source and destination C1) may derive predicates from that register's
+descriptive flags and preserve those flags. Different source C registers
+may have different numeric contexts; operand selectors address raw bits.
+Descriptive producers replace all C bits (clearing P0–P3 unless explicitly
+produced); software allocates another C if the old
 record is live. FP POST uses P0 for the correction decision, with
 operation-local exceptions from calculation and comparison. Predicate-only
 FP comparisons retain their original predicate layout and accrue FP
 exceptions in U. U remains sticky; C records only the current operation.
+The FP layout omits independent ZERO and NEGATIVE classification bits to
+fit the five exceptions and three classifications. For arithmetic results,
+EQ and LT indicate zero and negative nonzero, respectively; signed zero
+and operand-wise zero/sign classification require inspecting the W values.
 Mixed FP operations without a C destination continue to report via U.
 Masked `fcmpm` applies its raw mask to the FP layout.
 `selw` selector 7 again selects FP overflow (bit 10).
