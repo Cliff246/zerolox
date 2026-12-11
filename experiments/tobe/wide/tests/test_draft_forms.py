@@ -129,7 +129,7 @@ class DraftForms(unittest.TestCase):
                       e=2,f=3,d=3,fmt=0,rounding=0,c=1,rel=8)
         cpu.step()
         self.assertEqual(cpu.wide.registers[3],0xff)
-        self.assertEqual(cpu.wide.read_c(1),C.P0|C.GREATER)
+        self.assertEqual(cpu.wide.read_c(1),C.P0|C.GREATER|C.FP_INVALID)
         self.assertTrue(cpu._u_exceptions&Status.INVALID)
 
     def test_q15(self):

@@ -154,7 +154,7 @@ class WideState:
             bits, flags = arithmetic(op, self.registers[left],
                                      self.registers[right], formats, rounding)
             self.registers[dest] = bits
-            self.write_status(condition, flags)
+            self.write_fp_status(condition, flags)
             machine._u_exceptions |= int(flags & FP_EXCEPTIONS)
         elif op in FP_CONVERSIONS:
             if right or mode >> 4:

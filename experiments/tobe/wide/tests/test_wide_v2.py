@@ -119,7 +119,7 @@ class V2Test(unittest.TestCase):
         code=encode_fp('fmul',3,1,2,formats=(32,)*3,condition=1)
         cpu=Machine(code,ZLX3_V2)
         cpu.wide.registers[1:3]=[0x7f7fffff,0x40000000];cpu.run()
-        self.assertEqual(cpu.wide.read_c(1),C.GREATER|C.INF|C.INEXACT)
+        self.assertEqual(cpu.wide.read_c(1),C.GREATER|C.INF|C.INEXACT|C.FP_OVERFLOW)
         self.assertEqual(cpu._u_exceptions,Status.OVERFLOW|Status.INEXACT)
         code=encode_fp_compare('fcmpm',1,2,1,formats=(32,32),option=int(C.UNORDERED))
         cpu=Machine(code,ZLX3_V2)

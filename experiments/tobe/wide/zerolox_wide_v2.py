@@ -11,6 +11,25 @@ class Condition(IntFlag):
     LESS=16; EQUAL=32; GREATER=64; UNORDERED=128
     ZERO=256; NEGATIVE=512; CARRY=1024; SIGNED_OVERFLOW=2048
     NAN=4096; INF=8192; SUBNORMAL=16384; INEXACT=32768
+    # Contextual aliases; not independent bits. FP numeric producers reserve P0
+    # for POST and reuse P1/P2 and the integer carry/overflow positions.
+    FP_INVALID=P1; FP_DIVZERO=P2
+    FP_OVERFLOW=CARRY; FP_UNDERFLOW=SIGNED_OVERFLOW
+    Q_SATURATED=SIGNED_OVERFLOW; Q_INEXACT=INEXACT
+
+
+def fp_condition(flags):
+    common = flags & (Status.LESS | Status.EQUAL | Status.GREATER |
+                      Status.UNORDERED | Status.ZERO | Status.NEGATIVE |
+                      Status.NAN | Status.INF | Status.SUBNORMAL | Status.INEXACT)
+    result = Condition(int(common) << 4)
+    for src, dst in ((Status.INVALID, Condition.FP_INVALID),
+                     (Status.DIVZERO, Condition.FP_DIVZERO),
+                     (Status.OVERFLOW, Condition.FP_OVERFLOW),
+                     (Status.UNDERFLOW, Condition.FP_UNDERFLOW)):
+        if flags & src:
+            result |= dst
+    return result
 
 def group_hit(flags, selector):
     return bool((flags >> (4*(selector>>4))) & (selector & 15))
@@ -35,7 +54,15 @@ class WideStateV2(WideState):
 
     def write_status(self, index, flags):
         # A descriptive writer replaces condition groups, clearing predicates.
-        self.write_c(index, (int(flags) & 0xfff)<<4)
+        self.write_c(index, (int(flags) & 0xff)<<4)
+
+    def write_fp_status(self, index, flags):
+        self.write_c(index, fp_condition(flags))
+
+    def write_q_status(self, index, flags):
+        # Fixed-point flags use the integer relation/sign positions, with
+        # signed overflow interpreted as saturation, plus discarded fraction.
+        self.write_c(index, (int(flags) & 0x8f7) << 4)
 
     def read_status(self, index):
         return Status(int(self.read_c(index))>>4)
@@ -43,9 +70,9 @@ class WideStateV2(WideState):
     def compare_status(self, condition, flags, option, mask, full=False):
         # fcmpm masks architectural v2 C bits; U still receives original flags.
         if full:
-            self.write_c(condition, ((int(flags)&0xfff)<<4) & mask)
+            self.write_c(condition, fp_condition(flags) & mask)
         else:
-            self.write_status(condition, flags & mask)
+            self.write_fp_status(condition, flags & (mask | FP_EXCEPTIONS))
 
     def predicates(self, c, primary, *extras):
         value = int(primary) | sum(int(b)<<(i+1) for i,b in enumerate(extras))
@@ -75,7 +102,13 @@ class WideStateV2(WideState):
     def execute(self,machine,op,parcels):
         if op not in FORMS:
             if op=='selw' and (parcels[1]>>13)==7:
-                raise ValueError('v1 overflow C selector removed in v2; read U')
+                # Selector 7 explicitly interprets the producer as FP.
+                a = parcels[0] >> 1 & 31
+                b = parcels[1] >> 1 & 31
+                d = parcels[1] >> 6 & 31
+                c = ((parcels[1] >> 11) << 1 | (parcels[1] & 1)) & 7
+                self.registers[d] = self.registers[a if self.read_c(c) & Condition.FP_OVERFLOW else b]
+                return None
             return super().execute(machine,op,parcels)
         v=decode(op,parcels)
         if op in ('funary', 'fbinary'):
@@ -91,7 +124,7 @@ class WideStateV2(WideState):
                 bits, flags = binary_fp(BINARY_FP[v['action']], self.registers[v['a']],
                                         self.registers[v['b']], v['fmt'])
             self.registers[v['d']] = bits
-            self.write_status(v['c'], flags)
+            self.write_fp_status(v['c'], flags)
             machine._u_exceptions |= int(flags & FP_EXCEPTIONS)
             return
         if op in ('fdiv', 'fsqrt'):
@@ -103,7 +136,7 @@ class WideStateV2(WideState):
                     raise ValueError('reserved fsqrt payload bits')
                 bits, flags = square_root(operand, v['fmt'], v['rounding'])
             self.registers[v['d']] = bits
-            self.write_status(v['c'], flags)
+            self.write_fp_status(v['c'], flags)
             machine._u_exceptions |= int(flags & FP_EXCEPTIONS)
             return
         if op in DRAFT_INTEGER:
@@ -127,8 +160,14 @@ class WideStateV2(WideState):
                 replacement = self.registers[v['d']]
             if not (hit and action == 2):
                 self.registers[v['d']] = (replacement if hit else raw) & ((1 << (32 << fmt)) - 1)
-            self.write_c(v['c'], ((int(flags) & 0xfff) << 4) | int(hit))
+            self.write_c(v['c'], fp_condition(flags | (cmp_flags & FP_EXCEPTIONS)) | int(hit))
             machine._u_exceptions |= int((flags | cmp_flags) & FP_EXCEPTIONS)
+            return
+        if op == 'qcmpw':
+            # Current fixed-point family is signed Q1.15. Equal binary points
+            # make comparison identical to signed 16-bit integer comparison.
+            a, b = (self.integer_value(v[k], 16, True) for k in ('a', 'b'))
+            self.write_q_status(v['c'], relation(a, b))
             return
         if op in ('qmul15', 'qmul15post'):
             product = self.integer_value(v['a'], 16, True) * self.integer_value(v['b'], 16, True)
@@ -140,6 +179,8 @@ class WideStateV2(WideState):
                 flags |= Status.ZERO if result == 0 else Status.NEGATIVE
             if result != rounded:
                 flags |= Status.SIGNED_OVERFLOW
+            if rem:
+                flags |= Status.INEXACT
             # Apply corrections to the already rounded and saturated Q15 result.
             action = v.get('action')
             if action == 0:  # Widen signed Q15 to a whole W register.
@@ -152,7 +193,7 @@ class WideStateV2(WideState):
                 elif action == 3 and result != rounded:
                     result = self.registers[v['d']]
                 self.write_low(v['d'], result, 65535)
-            self.write_status(v['c'], flags)
+            self.write_q_status(v['c'], flags)
             return
         if op in ('fma', 'fmamix', 'ffused'):
             formats = ((v['fmt'],) * 4 if op == 'fma' else
@@ -171,7 +212,7 @@ class WideStateV2(WideState):
             rounding = machine.u_rounding if rm == 4 else rm
             bits, flags = fused_multiply_add(a, b, e, formats, rounding)
             self.registers[v['d']] = bits
-            self.write_status(v.get('c', 0), flags)
+            self.write_fp_status(v.get('c', 0), flags)
             machine._u_exceptions |= int(flags & FP_EXCEPTIONS)
             return
         c=v['c']

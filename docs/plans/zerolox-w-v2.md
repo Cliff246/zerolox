@@ -8,27 +8,50 @@ object version is distinct from v1. W is scalar, 32 x 64 bits; C is 8 x
 
 ## Condition layout and behavior
 
-| Group | Bits | Fields |
-|---|---|---|
-| 0 | 0–3 | P0 (primary), P1/P2/P3 supplementary |
-| 1 | 4–7 | LT EQ GT UNORDERED |
-| 2 | 8–11 | ZERO NEGATIVE CARRY/BORROW SIGNED_OVERFLOW |
-| 3 | 12–15 | NAN INF SUBNORMAL INEXACT |
+C is a raw, untagged 16-bit operation-specific record. The producing
+instruction defines the layout; consumers select physical bits without a
+hardware context tag. C0 remains a zero/sink.
 
-Predicate writes replace the low nibble (unused results zero) and preserve
-the upper groups. Descriptive producers replace all C bits. FP exceptions
-remain sticky in U using the v1 bench bit positions; INEXACT also appears
-in C. Carry/borrow reads the new C bit. Raw C branch/move/stack addresses
-the v2 layout; fcmpm masks the new architectural C bits. Old selw test 7
-(FP overflow) faults in v2; use U for that test. The existing v1 binaries
-must not be run as v2 without migrating raw condition masks.
+| Bit | Predicate / integer | Floating point | Fixed point (Q1.15) |
+|---:|---|---|---|
+| 0 | P0 / POST decision | POST decision | POST decision (reserved for producers without one) |
+| 1 | P1 | Invalid operation | Reserved |
+| 2 | P2 | Divide by zero | Reserved |
+| 3 | P3 | Reserved | Reserved |
+| 4 | LT | LT | LT |
+| 5 | EQ | EQ | EQ |
+| 6 | GT | GT | GT |
+| 7 | Unordered / no result | Unordered | Reserved |
+| 8 | Zero | Zero | Zero |
+| 9 | Negative | Negative | Negative |
+| 10 | Carry / borrow | Overflow | Carry / borrow (reserved by current Q producers) |
+| 11 | Signed overflow | Underflow | Saturation |
+| 12 | Reserved | NaN | Reserved |
+| 13 | Reserved | Infinity | Reserved |
+| 14 | Reserved | Subnormal | Reserved |
+| 15 | Reserved | Inexact | Inexact (discarded fractional bits) |
+
+Predicate-producing comparisons replace bits 0–3 and preserve bits 4–15;
+they do not preserve FP exceptions occupying that nibble. Descriptive
+producers replace all C bits; software allocates another C if the old
+record is live. FP POST uses P0 for the correction decision, with
+operation-local exceptions from calculation and comparison. Predicate-only
+FP comparisons retain their original predicate layout and accrue FP
+exceptions in U. U remains sticky; C records only the current operation.
+Mixed FP operations without a C destination continue to report via U.
+Masked `fcmpm` applies its raw mask to the FP layout.
+`selw` selector 7 again selects FP overflow (bit 10).
+`fcmpw` is an assembler alias of `fcmp` (mixed or uniform FP32/FP64);
+`qcmpw a,b,c` compares signed Q1.15 low halves; `cmpw` remains integer.
+Raw C masks must be interpreted according to their producing operation;
+old binaries assuming the prior FP layout need migration.
 
 ## Allocation
 
-34 retained major forms + 96 added major forms = 130; plus 3 retained
-transfer minors = 133 encoded instruction forms. Fourteen additional W128
+34 retained major forms + 97 added major forms = 131; plus 3 retained
+transfer minors = 134 encoded instruction forms. Fourteen additional W128
 FP majors are reserved, not counted as active. New allocations are
-provisional and local to the experiment. Added forms have 50 two-parcel,
+provisional and local to the experiment. Added forms have 51 two-parcel,
 37 three-parcel and 9 four-parcel encodings. The existing R decode/ISA is not changed.
 
 New headers are opcode10 / F5 / major-tag0. Payload starts in P1.F,
@@ -186,6 +209,7 @@ signed parcel counts in the wire encoding.
 | 0x1b0 | mulhigc | 4 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, sel:6, invert:1, c:3, outsel:6, sat:1 | 6 |
 | 0x1b1 | divgc | 4 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, sel:6, invert:1, c:3, outsel:6, sat:1 | 6 |
 | 0x1b2 | remgc | 4 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, sel:6, invert:1, c:3, outsel:6, sat:1 | 6 |
+| 0x1b3 | qcmpw | 2 | a:5, b:5, c:3 | 8 |
 
 ### Uniform integer multiplication (later experimental allocation)
 

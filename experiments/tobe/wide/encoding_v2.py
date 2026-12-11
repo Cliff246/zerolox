@@ -139,6 +139,7 @@ for i, operation in enumerate(('mullo', 'mulhi', 'div', 'rem')):
         DRAFT_INTEGER[name] = (operation, family)
 
 form('qmul15', 0x18e, 2, a=5,b=5,d=5,c=3)
+form('qcmpw', 0x1b3, 2, a=5,b=5,c=3)
 
 form('fdiv', 0x18f, 2, a=5, b=5, d=5, fmt=1, rounding=2, c=3)
 form('fsqrt', 0x190, 2, a=5, d=5, fmt=1, rounding=2, c=3)

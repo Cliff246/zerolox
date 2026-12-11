@@ -41,7 +41,7 @@ class WidePrograms(unittest.TestCase):
         actual = tuple(cpu.read_r(i) for i in (24,25,26,27))
         exceptions = Status.OVERFLOW | Status.INEXACT
         self.assertEqual(actual, (1, 0x3f800000,
-                                 C.GREATER | C.INF | C.INEXACT, exceptions))
+                                 C.GREATER | C.INF | C.INEXACT | C.FP_OVERFLOW, exceptions))
         self.assertEqual(cpu.wide.read_c(1), 0)
 
     def test_mixed_fp(self):

@@ -86,12 +86,44 @@ end:
                            ('fsqrt.f64.rup w3,w1,c7', 'fsqrt w1,w3,1,3,c7')]:
             self.assertEqual(v2.build_image(v2.assemble(alias)),v2.build_image(v2.assemble(raw)))
 
+    def test_contextual_condition_sets(self):
+        from experiments.tobe.wide.zerolox_fp import Status
+        C = Condition
+        build = lambda src: v2.build_image(v2.assemble(src))
+        self.assertEqual(build('fcmpw.f64 w0,w1,c1'), build('fcmp.f64 w0,w1,c1'))
+        for source, a, b, expected in (
+            ('fdiv.f32 w2,w0,w1,c1', 0x3f800000, 0, C.GREATER|C.INF|C.FP_DIVZERO),
+            ('fmul.f32 w2,w0,w1,c1', 0x7f7fffff, 0x40000000, C.GREATER|C.INF|C.FP_OVERFLOW|C.INEXACT),
+            ('fmul.f32 w2,w0,w1,c1', 1, 0x3f000000, C.EQUAL|C.ZERO|C.FP_UNDERFLOW|C.INEXACT),
+            ('fcmpw.f32 w0,w1,c1', 0x7f800001, 0, C.NAN|C.UNORDERED|C.ZERO|C.FP_INVALID),
+            ('qcmpw w0,w1,c1', 0xffff, 0, C.LESS),
+            ('qmul15 w0,w1,w2,c1', 1, 16384, C.EQUAL|C.ZERO|C.Q_INEXACT),
+            ('qmul15 w0,w1,w2,c1', 0x8000, 0x8000, C.GREATER|C.Q_SATURATED),
+        ):
+            with self.subTest(source=source, a=a, b=b):
+                cpu=Machine(build(source),ZLX3_V2)
+                cpu.wide.registers[:2]=[a,b]
+                cpu.wide.write_c(1,0xffff)
+                cpu.step()
+                self.assertEqual(cpu.wide.read_c(1),expected)
+                if source.startswith('q'):
+                    self.assertEqual(cpu._u_exceptions,0)
+        cpu=Machine(build("""
+            fmul.f32 w2,w0,w1,c1
+            selw w3,w0,w1,c1,overflow
+            addwu w4,w4,w4,0,0,c1
+        """),ZLX3_V2)
+        cpu.wide.registers[:2]=[0x7f7fffff,0x40000000]
+        cpu.run()
+        self.assertEqual(cpu.wide.registers[3],0x7f7fffff)
+        self.assertEqual(cpu.wide.read_c(1),C.EQUAL|C.ZERO)
+        self.assertEqual(cpu._u_exceptions,Status.OVERFLOW|Status.INEXACT)
+
     def test_bad_fields(self):
         for source in ('pcmpw w0, w1, c8, 0, 0, 1',
                        'pcmpw w0, w1, c1, 4, 0, 1',
                        'bcpat c1, 1, 1, 0, 3',
-                       'selw w0, w1, w2, c1, overflow',
-                       'selw w0, w1, w2, c1, 0x7'):
+                       'selw w0, w1, w2, c1, 0x8'):
             with self.assertRaises(Error):v2.build_image(v2.assemble(source))
 
 

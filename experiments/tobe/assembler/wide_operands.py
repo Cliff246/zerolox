@@ -199,8 +199,6 @@ def encode(record, symbols, pc):
             test = SELECT_CODES.get(args[4].lower())
             if test is None:
                 test = expr(args[4], symbols, pc)
-            if test == 7:
-                raise Error('FP overflow lives in U')
             return wide.encode_select(*(register(a, 'w') for a in args[:3]),
                                       register(args[3], 'c'), test)
         if op in C_STATE_OPS:

@@ -71,11 +71,17 @@ def extended_fp(record):
     return 'fbinary', dict(values, fmt=fmt, action=BINARY_FP.index(name), c=c)
 
 
+def fp_compare_alias(op):
+    return 'fcmp' + op[5:] if op.split('.')[0] == 'fcmpw' else op
+
 def accepts(op):
+    op = fp_compare_alias(op)
     return op in FORMS or extended_fp_name(op) is not None or scalar_fp_alias(op) is not None or wide_operands.accepts(op)
 
 def instruction_size(record):
-    name=record['operation']
+    name=fp_compare_alias(record['operation'])
+    if name != record['operation']:
+        record = dict(record, operation=name)
     if extended_fp_name(name):
         form, _ = extended_fp(record)
         return FORMS[form].parcels * 2
@@ -83,7 +89,9 @@ def instruction_size(record):
     return FORMS[name].parcels*2 if name in FORMS else wide_operands.instruction_size(record)
 
 def encode(record,symbols,pc):
-    name=record['operation']
+    name=fp_compare_alias(record['operation'])
+    if name != record['operation']:
+        record = dict(record, operation=name)
     args=record['args']
     if extended_fp_name(name):
         form, values = extended_fp(record)

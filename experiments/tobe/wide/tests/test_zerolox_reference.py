@@ -2,7 +2,7 @@ import unittest
 
 from experiments.cpus.frontends.zerolox import family, major, minor, raw
 from ..zerolox_fp import Status
-from ..zerolox_wide_v2 import Condition as C
+from ..zerolox_wide_v2 import Condition as C, fp_condition
 from ..zerolox_wide import FP_EXCEPTIONS
 from ..zerolox_reference import Fault, Machine, ZLX1, ZLX3_V2
 from experiments.tobe.assembler.wide import (
@@ -63,7 +63,7 @@ class ReferenceTest(unittest.TestCase):
         self.assertEqual(cpu.wide.registers[3:5], [0x7f800000] * 2)
         self.assertEqual(cpu.wide.read_c(0), 0)
         self.assertEqual(cpu.wide.read_c(7),
-                         C.GREATER | C.INF | C.INEXACT)
+                         C.GREATER | C.INF | C.INEXACT | C.FP_OVERFLOW)
         self.assertEqual((cpu.read_r(8), cpu.read_r(9)), (0, 0x7f800000))
         self.assertEqual((cpu.retired, cpu.parcels), (4, 7))
         self.assertEqual([entry[0] for entry in cpu.trace], [0, 4, 8, 14])
@@ -97,7 +97,7 @@ class ReferenceTest(unittest.TestCase):
                 code = encode_fp(op, 0, 1, 2, condition=1)
                 cpu = self.wide_machine(code, {0: (1 << 64) - 1, 1: a, 2: b}).run()
                 self.assertEqual(cpu.wide.registers[0], expected)
-                self.assertEqual(cpu.wide.read_status(1), flags & 0xfff)
+                self.assertEqual(cpu.wide.read_c(1), fp_condition(flags))
                 self.assertEqual(cpu._u_exceptions, flags & FP_EXCEPTIONS)
 
     def test_integer_saturation_subword_and_status(self):

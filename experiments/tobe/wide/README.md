@@ -131,8 +131,11 @@ A zero means the current primary programs never selected that encoding.
 | 18e hex | qmul15 | 2 | Multiply two signed Q1.15 values, rescale with nearest-even rounding, saturate to signed 16 bits; preserve upper D. |
 
 POST reports pre-correction status plus P0=match. FP POST accrues both
-arithmetic and comparison exceptions in U. For Q multiply, C describes the
-stored result plus signed overflow on saturation; U is unaffected. The
+arithmetic and comparison exceptions in C (operation-local) and U (sticky).
+For Q multiply, C describes the rounded/saturated pre-correction result,
+saturation and discarded fractional bits; U is unaffected.
+The contextual 16-bit layouts and compare spellings are defined in
+[the W/C v2 inventory](../../../docs/plans/zerolox-w-v2.md). The
 read-before-write rule covers aliased W and C operands. Skipped guards
 preserve all architectural destinations. Reserved size codes fault even
 when a guard would skip. Branching POST remains unallocated.
