@@ -110,8 +110,8 @@ form('fmamix', 0x15f, 4, a=5, b=5, e=5, d=5, af=4, bf=4, ef=4, df=4,
 DRAFT_INTEGER = {}
 for i, operation in enumerate(('add', 'sub', 'neg', 'abs')):
     for family, base, length, fields in (
-        ('gp', 0x180, 3, dict(a=5,b=5,d=5,ad=4,bd=4,dd=4,cs=3,bit=2,invert=1,c=3)),
-        ('gc', 0x184, 4, dict(a=5,b=5,d=5,ad=4,bd=4,dd=4,cs=3,sel=6,invert=1,c=3,outsel=6)),
+        ('gp', 0x180, 3, dict(a=5,b=5,d=5,ad=4,bd=4,dd=4,cs=3,bit=2,invert=1,c=3,sat=1)),
+        ('gc', 0x184, 4, dict(a=5,b=5,d=5,ad=4,bd=4,dd=4,cs=3,sel=6,invert=1,c=3,outsel=6,sat=1)),
         ('postcmp', 0x188, 3, dict(a=5,b=5,e=5,f=5,d=5,width=2,signed=1,c=3,rel=4,action=2)),
     ):
         name = operation + family
@@ -158,6 +158,8 @@ def encode(name, **values):
     f = FORMS[name]
     if name == 'fmulpost':
         values.setdefault('action', 0)
+    if 'sat' in dict(f.fields):
+        values.setdefault('sat', 0)
     if values.keys() != dict(f.fields).keys():
         raise ValueError(f'{name} requires fields {tuple(dict(f.fields))}')
     payload = offset = 0

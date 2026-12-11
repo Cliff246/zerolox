@@ -152,14 +152,14 @@ signed parcel counts in the wire encoding.
 | 0x17d | clmulhiw | 2 | a:5, b:5, d:5, width:3, c:3 | 0 |
 | 0x17e | bdepositw | 2 | a:5, b:5, d:5, width:3, c:3 | 0 |
 | 0x17f | bcompressw | 2 | a:5, b:5, d:5, width:3, c:3 | 0 |
-| 0x180 | addgp | 3 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, bit:2, invert:1, c:3 | 1 |
-| 0x181 | subgp | 3 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, bit:2, invert:1, c:3 | 1 |
-| 0x182 | neggp | 3 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, bit:2, invert:1, c:3 | 1 |
-| 0x183 | absgp | 3 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, bit:2, invert:1, c:3 | 1 |
-| 0x184 | addgc | 4 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, sel:6, invert:1, c:3, outsel:6 | 7 |
-| 0x185 | subgc | 4 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, sel:6, invert:1, c:3, outsel:6 | 7 |
-| 0x186 | neggc | 4 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, sel:6, invert:1, c:3, outsel:6 | 7 |
-| 0x187 | absgc | 4 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, sel:6, invert:1, c:3, outsel:6 | 7 |
+| 0x180 | addgp | 3 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, bit:2, invert:1, c:3, sat:1 | 0 |
+| 0x181 | subgp | 3 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, bit:2, invert:1, c:3, sat:1 | 0 |
+| 0x182 | neggp | 3 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, bit:2, invert:1, c:3, sat:1 | 0 |
+| 0x183 | absgp | 3 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, bit:2, invert:1, c:3, sat:1 | 0 |
+| 0x184 | addgc | 4 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, sel:6, invert:1, c:3, outsel:6, sat:1 | 6 |
+| 0x185 | subgc | 4 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, sel:6, invert:1, c:3, outsel:6, sat:1 | 6 |
+| 0x186 | neggc | 4 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, sel:6, invert:1, c:3, outsel:6, sat:1 | 6 |
+| 0x187 | absgc | 4 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, sel:6, invert:1, c:3, outsel:6, sat:1 | 6 |
 | 0x188 | addpostcmp | 3 | a:5, b:5, e:5, f:5, d:5, width:2, signed:1, c:3, rel:4, action:2 | 0 |
 | 0x189 | subpostcmp | 3 | a:5, b:5, e:5, f:5, d:5, width:2, signed:1, c:3, rel:4, action:2 | 0 |
 | 0x18a | negpostcmp | 3 | a:5, b:5, e:5, f:5, d:5, width:2, signed:1, c:3, rel:4, action:2 | 0 |
@@ -178,14 +178,14 @@ signed parcel counts in the wire encoding.
 | 0x1a8 | mulhiwu | 2 | a:5, b:5, d:5, width:2, signed:1, c:3 | 0 |
 | 0x1a9 | divwu | 2 | a:5, b:5, d:5, width:2, signed:1, c:3 | 0 |
 | 0x1aa | remwu | 2 | a:5, b:5, d:5, width:2, signed:1, c:3 | 0 |
-| 0x1ab | mullogp | 3 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, bit:2, invert:1, c:3 | 1 |
-| 0x1ac | mulhigp | 3 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, bit:2, invert:1, c:3 | 1 |
-| 0x1ad | divgp | 3 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, bit:2, invert:1, c:3 | 1 |
-| 0x1ae | remgp | 3 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, bit:2, invert:1, c:3 | 1 |
-| 0x1af | mullogc | 4 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, sel:6, invert:1, c:3, outsel:6 | 7 |
-| 0x1b0 | mulhigc | 4 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, sel:6, invert:1, c:3, outsel:6 | 7 |
-| 0x1b1 | divgc | 4 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, sel:6, invert:1, c:3, outsel:6 | 7 |
-| 0x1b2 | remgc | 4 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, sel:6, invert:1, c:3, outsel:6 | 7 |
+| 0x1ab | mullogp | 3 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, bit:2, invert:1, c:3, sat:1 | 0 |
+| 0x1ac | mulhigp | 3 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, bit:2, invert:1, c:3, sat:1 | 0 |
+| 0x1ad | divgp | 3 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, bit:2, invert:1, c:3, sat:1 | 0 |
+| 0x1ae | remgp | 3 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, bit:2, invert:1, c:3, sat:1 | 0 |
+| 0x1af | mullogc | 4 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, sel:6, invert:1, c:3, outsel:6, sat:1 | 6 |
+| 0x1b0 | mulhigc | 4 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, sel:6, invert:1, c:3, outsel:6, sat:1 | 6 |
+| 0x1b1 | divgc | 4 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, sel:6, invert:1, c:3, outsel:6, sat:1 | 6 |
+| 0x1b2 | remgc | 4 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, sel:6, invert:1, c:3, outsel:6, sat:1 | 6 |
 
 ### Uniform integer multiplication (later experimental allocation)
 
@@ -224,7 +224,21 @@ select the UNORDERED result to produce P0. Mixed multiplication partitions
 its product at the destination width: low bits [0,N), high bits [N,2N).
 Operand descriptors independently select sizes and signed interpretations;
 flags retain the existing independent unsigned/signed projections against
-the destination width. No new decoder layout or mode fields are added.
+the destination width. No new decoder layout is added.
+
+### Saturating mixed guards
+
+All integer GP/GC forms append a one-bit `sat` modifier. The GP payload
+is now 37/37 bits; GC is 47/53. Old binary and assembly encodings default
+to `sat=0` (wrap). At `sat=1`, clamp the exact typed numerical result to
+the independently signed destination range before writing its low chunk.
+For MULHI, the result before clamping is the exact product arithmetically
+shifted by the destination width. Carry and signed overflow retain their
+pre-clamp unsigned/signed projections; relation, zero and negative describe
+the actual stored result. With mixed types the projections need not equal
+the typed range-failure test. GC evaluates its output selector on these
+fresh flags. A false guard preserves all state; zero divisor retains its
+UNORDERED/no-write behavior even with saturation enabled. No new majors.
 
 ## Semantics of new forms
 

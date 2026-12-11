@@ -105,7 +105,7 @@ def encode(record,symbols,pc):
     if name not in FORMS:
         return wide_operands.encode(record,symbols,pc)
     form=FORMS[name]
-    if name == "fmulpost" and len(args) == len(form.fields)-1:
+    if (name == "fmulpost" or "sat" in dict(form.fields)) and len(args) == len(form.fields)-1:
         args = [*args, "0"]
     wide_operands.count_args(name,args,len(form.fields))
     vals={}

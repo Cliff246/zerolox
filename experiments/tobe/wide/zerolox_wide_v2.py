@@ -286,7 +286,8 @@ class WideStateV2(WideState):
         signed = calc(sa, sb)
         exact = calc(sa if signs[0] else a, sb if signs[1] else b)
         # A mixed product is partitioned at the destination chunk width.
-        raw = (exact >> (dw if operation == 'mulhi' else 0)) & mask
+        selected = exact >> (dw if operation == 'mulhi' else 0)
+        raw = self.narrow_integer(selected, dw, signs[2], v.get('sat', 0))
         value = sx(raw, dw) if signs[2] else raw
         flags = relation(value, 0)
         if value == 0:
@@ -317,6 +318,14 @@ class WideStateV2(WideState):
     def write_low(self, dest, value, mask):
         self.registers[dest] = (self.registers[dest] & ~mask) | (value & mask)
 
+    @staticmethod
+    def narrow_integer(exact, width, signed, saturating):
+        mask = (1 << width) - 1
+        if saturating:
+            low, high = (-(1 << (width-1)), (1 << (width-1))-1) if signed else (0, mask)
+            exact = min(high, max(low, exact))
+        return exact & mask
+
     def typed_result(self, v, operation, widths, signs):
         aw, bw, dw = widths
         a = self.integer_value(v['a'], aw, False)
@@ -329,7 +338,7 @@ class WideStateV2(WideState):
         limit = 1 << (dw - 1)
         low, high = (-limit, limit - 1) if signs[2] else (0, mask)
         hit = not low <= exact <= high
-        wrapped = exact & mask
+        wrapped = self.narrow_integer(exact, dw, signs[2], v.get('sat', 0))
         value = sx(wrapped, dw) if signs[2] else wrapped
         flags = relation(value, 0)
         if value == 0:

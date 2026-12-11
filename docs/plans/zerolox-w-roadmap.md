@@ -16,7 +16,7 @@ See [the exact wire inventory](zerolox-w-v2.md).
 
 | Family | Implemented | Outstanding |
 |---|---|---|
-| Integer | Uniform add/sub/neg/abs/compare, multiply low/high, divide/remainder; mixed predicate and condition guards for add/sub/neg/abs and the four product/division operations; sized ADC/SBB | Typed MOV/conversion, saturation policy for mixed forms, carry-in guard if useful, POST coverage |
+| Integer | Uniform add/sub/neg/abs/compare, multiply low/high, divide/remainder; mixed predicate and condition guards for add/sub/neg/abs and the four product/division operations; sized ADC/SBB | Typed MOV/conversion, carry-in guard if useful, POST coverage |
 | FP | FP32/64 add/sub/mul/div/sqrt, fused multiply-add signs, reciprocal/rsqrt/round/neg/abs/min/max/rem/mod, conversion and comparison | Guarded FP, broader POST, mixed formats for applicable operations |
 | Bitwise | 32 scalar forms and binary bit guard | Workload-driven gaps, e.g. dynamic extract/insert; not compulsory |
 | Fixed point | Q15 multiply and compact Q15 POST | General scale/rounding and accumulation rules |
@@ -26,6 +26,7 @@ See [the exact wire inventory](zerolox-w-v2.md).
 - Two-parcel uniform arithmetic, optional C output (C0 discards).
 - Three-parcel mixed predicate guard is also the unconditional mixed
   arithmetic form: C0 with inverted predicate makes execution unconditional.
+  All integer GP/GC forms now carry a wrap/saturate bit.
   Do not introduce a redundant mixed regular encoding.
 - Four-parcel mixed condition guard reads a C group and can produce P0
   from fresh descriptive conditions. Skipped guards preserve D, C and U.

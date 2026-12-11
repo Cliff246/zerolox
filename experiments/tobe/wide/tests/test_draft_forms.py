@@ -62,6 +62,48 @@ class DraftForms(unittest.TestCase):
                              C.UNORDERED|(C.P0 if family=='gc' else 0))
             self.assertEqual(cpu._u_exceptions,0)
 
+    def test_guarded_saturation(self):
+        # op, input A/B, independent descriptors, clamped result, wrapped result.
+        cases = [('add',127,1,8,8,8,127,128),
+                 ('sub',0,1,0,0,0,0,255),
+                 ('neg',128,0,8,0,8,127,128),
+                 ('abs',128,0,8,0,8,127,128),
+                 ('mullo',200,2,0,0,0,255,144),
+                 ('mulhi',65535,65535,1,1,0,255,0),
+                 ('div',128,255,8,8,8,127,128),
+                 ('rem',500,1000,1,1,0,255,244),
+                 ('add',249,3,8,0,0,0,252),
+                 ('add',250,20,0,0,8,127,14)]
+        # 65535^2 >> 8 has low byte zero.
+        for op,x,y,ad,bd,dd,clamped,wrapped in cases:
+            for family,sat,skip in product(('gp','gc'),(0,1),(0,1)):
+                control = dict(bit=0) if family=='gp' else dict(sel=0x01,outsel=0x21)
+                cpu = machine(op+family,[x,y,0xdeadbeef00],a=0,
+                              b=0 if op in ('neg','abs') else 1,d=2,
+                              ad=ad,bd=bd,dd=dd,c=1,cs=1,invert=skip,sat=sat,**control)
+                cpu.wide.write_c(1,C.P0)
+                cpu.step()
+                expected = 0 if skip else clamped if sat else wrapped
+                self.assertEqual(cpu.wide.registers[2],0xdeadbeef00|expected,
+                                 (op,family,sat,skip))
+                if skip:
+                    self.assertEqual(cpu.wide.read_c(1),C.P0)
+                else:
+                    flags=cpu.wide.read_c(1)
+                    self.assertEqual(bool(flags&C.ZERO), expected==0)
+                    self.assertEqual(bool(flags&C.NEGATIVE),bool(dd&8 and expected&128))
+                    self.assertEqual(bool(flags&C.P0),family=='gc' and expected==0)
+        # Signed overflow is determined before clamping; relation describes output.
+        cpu=machine('addgp',[127,1,0],a=0,b=1,d=2,ad=8,bd=8,dd=8,
+                    cs=0,bit=0,invert=1,c=1,sat=1)
+        cpu.step()
+        self.assertEqual(cpu.wide.read_c(1),C.GREATER|C.SIGNED_OVERFLOW)
+        # Saturation does not mask an invalid divisor or affect U.
+        cpu=machine('divgp',[1,0,55],a=0,b=1,d=2,ad=8,bd=8,dd=8,
+                    cs=0,bit=0,invert=1,c=1,sat=1)
+        cpu.step()
+        self.assertEqual((cpu.wide.registers[2],cpu.wide.read_c(1),cpu._u_exceptions),(55,C.UNORDERED,0))
+
     def test_compare_post_actions(self):
         for op, raw in [('add',0x80),('sub',0x7e),('neg',0x81),('abs',0x7f)]:
             for action, rel in product(range(3),(0,7)):

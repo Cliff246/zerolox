@@ -7,7 +7,27 @@ ISA independent of Zerolox, not a fixed encoding to inherit.
 The saved rich-condition run reports 92,084 cases, zero mismatches
 against native C. It is a historical saved result, not a new run.
 
-## Design connections
+## December 11 follow-up: current W branch audit
+
+The original nine T4 kernels are now expressible as W sequences; exact
+single-instruction coverage is not identical. Affine upper/lower
+correction and threshold-preserve, conditional negation, compare-swap,
+compound interval predicates and FP min/max NaN/zero semantics have W
+counterparts. MOV-POST is still absent, so a second standalone bound
+correction needs compare/select. FP two-path arithmetic and guarded
+reciprocal still need branch equivalents until FP guards exist. General
+fixed-point rescale/rounding remains a sequence; Q15 multiply is a special
+case. Integer product/division GP/GC and saturation are implemented.
+
+In the rich-condition extension, five of nine kernels have the required
+local primitives (negative, classify, zero_nan, checked, int_flags).
+Two_conditions can use branches, but still lacks native FP guards. Three require local FP exception discrimination beyond the
+current C status (overflow, div_errors, tiny_inexact). Sticky U is not a
+substitute for per-operation status without isolation. This is a semantic
+inspection, not a new differential kernel run. No change to the intentional
+C/U split is proposed implicitly.
+
+## Design connections (historical crosswalk)
 
 | Concept | T4 | Provisional W/C v2 |
 |---|---|---|

@@ -47,6 +47,17 @@ class V2AssemblerTest(unittest.TestCase):
         self.assertEqual(cpu.wide.registers[2:6], [254,255,65515,65535])
         self.assertEqual(cpu.wide.read_c(4),Condition.LESS|Condition.NEGATIVE|Condition.P0)
 
+    def test_guard_saturation_assembler_compatibility(self):
+        old='addgp w0,w1,w2,8,8,8,c0,0,1,c1'
+        build=lambda src:v2.build_image(v2.assemble(src))
+        self.assertEqual(build(old),build(old+',0'))
+        self.assertNotEqual(build(old),build(old+',1'))
+        cpu=Machine(build(old+',1'),ZLX3_V2)
+        cpu.wide.registers[:3]=[127,1,0xbb00]
+        cpu.step()
+        self.assertEqual(cpu.wide.registers[2],0xbb7f)
+        self.assertEqual(cpu.wide.read_c(1),Condition.GREATER|Condition.SIGNED_OVERFLOW)
+
     def test_program(self):
         source="""
 get t0, 7
