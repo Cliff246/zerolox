@@ -30,6 +30,11 @@ Temp W/C counts are allocated IDs, not peak live registers. Counts include
 encoded branches and software-loop instructions; dynamic retired ranges
 are measured across the test inputs. There is no cycle/uop timing model.
 
+The later W integer arithmetic revision replaces the multiplication and
+quotient/remainder primary software loops with native uniform instructions;
+the old loops remain executable baselines. The following historical run
+predates those changes and the later scalar libm ports.
+
 ## Measured run (1024 cases per problem)
 
 - 110 problems; 112,640 primary and 29,696 baseline input executions.

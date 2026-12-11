@@ -6,69 +6,42 @@ reference for implemented experimental behavior.
 
 ## Count today
 
-The current experimental inventory has **99 encoded forms** (96 major
-forms and three transfer minors), excluding the base R ISA. Count each
-encoding once, not each precision, mask, rounding mode or signedness
-value as a separate opcode.
-
-| Family | Implemented forms | Notes |
-|---|---:|---|
-| W integer arithmetic and descriptive compares | 12 | 7 sized and 5 compact; includes two compare forms |
-| Scalar bit strings | 33 | 32 operations including two C-only bit tests; plus guarded binary bit form |
-| FP arithmetic and descriptive compares | 16 | 14 arithmetic encodings, 2 compare encodings |
-| Numerical conversions | 3 | R integer ↔ W FP, W FP precision conversion |
-| Compound predicate/Boolean forms | 13 | 11 numerical predicate forms, 2 C Boolean forms |
-| Branch/select consumers | 8 | 3 retained, 5 added |
-| W/C/U memory, state and transfers | 10 | 2 memory, 5 C/U state, 3 transfer minors |
-| Explicit fixed-point arithmetic | 0 | Planned, not implemented |
-| Fixed integer POST | 4 | Add/subtract with preserve or substitute on range failure |
-| General POST | 0 | Planned, not implemented |
-| **Total** | **99** | |
-
-See [the exact wire inventory](zerolox-w-v2.md) for individual opcodes.
+The current experimental inventory has **133 active encoded forms** (130
+major forms and three transfer minors), excluding the base R ISA. Fourteen
+W128 FP majors are reserved separately. Count encodings once, not each
+precision, mask, rounding mode or signedness value as a separate opcode.
+See [the exact wire inventory](zerolox-w-v2.md).
 
 ## Four numerical families
 
-Separate semantics from wire forms. Uniform and mixed forms stay distinct;
-saturation and rounding are numerical-result semantics, not a second
-programmable ALU.
-
-| Family | Uniform | Mixed | Result processing | Status |
-|---|---|---|---|---|
-| Integer | Shared width/sign | Independent width/sign per operand | Wrap or saturation | Compact + sized shared-sign forms implemented; independently signed arithmetic still planned |
-| FP | Shared format | Independent formats | Round once to destination format | FP32/64 add/sub/mul, FMA and conversions implemented; FP16/128 reserved for W128 |
-| Bitwise | Shared scalar bit-string width | Independent widths only where useful | Bit-field/shift/rotate semantics; partial writes | 32 candidate ops plus guarded form implemented provisionally |
-| Fixed point | Shared fractional scale | Independent fractional scales | Widen intermediate, rescale, round, wrap or saturate | Explicit arithmetic family still planned |
-
-Common arithmetic gaps: integer multiply (including product selection),
-division/remainder; FP divide and sqrt; mixed integer conversion and
-width/sign rules; fixed-point multiply/accumulate and rounded rescale.
-Numerical min/max/clamp/median and fused combinations are workload
-candidates, not automatically allocated opcodes.
+| Family | Implemented | Outstanding |
+|---|---|---|
+| Integer | Uniform add/sub/neg/abs/compare, multiply low/high, divide/remainder; mixed predicate and condition guards for add/sub/neg/abs and the four product/division operations; sized ADC/SBB | Typed MOV/conversion, saturation policy for mixed forms, carry-in guard if useful, POST coverage |
+| FP | FP32/64 add/sub/mul/div/sqrt, fused multiply-add signs, reciprocal/rsqrt/round/neg/abs/min/max/rem/mod, conversion and comparison | Guarded FP, broader POST, mixed formats for applicable operations |
+| Bitwise | 32 scalar forms and binary bit guard | Workload-driven gaps, e.g. dynamic extract/insert; not compulsory |
+| Fixed point | Q15 multiply and compact Q15 POST | General scale/rounding and accumulation rules |
 
 ## Orthogonal instruction forms
 
-- Normal compact and extended arithmetic.
-- Optional descriptive C report; C0 discards.
-- Guarded execution: skipped operation preserves destinations and C/U.
-  Experimental bit guard exists; generalized arithmetic and guarded
-  condition production are not implemented.
-- POST: compute normal numerical result (including wrap/saturation/
-  rounding), generate descriptive conditions, evaluate one predicate,
-  choose one fixed correction; report before correction. Branch on
-  POST match is an optional longer form.
-- POST proposed sizes: common fixed 2-parcel encodings, extended 3-parcel,
-  general 4-parcel, branch-capable 5-parcel (up to 8 parcels supported by
-  ISA). Four fixed integer POST forms are implemented provisionally.
-- Proposed correction set: keep, preserve destination, replace with
-  independent source, use comparison bound, zero, negate, absolute;
-  reserve final action. Decide NEG/ABS overflow and FP signed-zero policy.
-  The fixed integer forms write match to P0. Decide its use for general POST, conversion of corrected result and local
-  FP exception consumption before freezing semantics.
-
-Ordinary saturation remains a compact numerical mode; arbitrary-bound
-POST clamping is additional. Comparisons, standalone selection, and
-standalone abs/neg are not redundant.
+- Two-parcel uniform arithmetic, optional C output (C0 discards).
+- Three-parcel mixed predicate guard is also the unconditional mixed
+  arithmetic form: C0 with inverted predicate makes execution unconditional.
+  Do not introduce a redundant mixed regular encoding.
+- Four-parcel mixed condition guard reads a C group and can produce P0
+  from fresh descriptive conditions. Skipped guards preserve D, C and U.
+- POST computes the operation, generates conditions, then applies a
+  correction before writeback. Comparison masks can test the computed
+  result against an explicit bound; status-based triggers can test fresh
+  arithmetic status. Publish pre-correction status and P0=match.
+- Implemented integer POST: fixed add/sub range forms and uniform
+  comparison POST for add/sub/neg/abs. Scalar FP add/mul and Q15 POST exist.
+- Still needed: MOV-POST, product/division POST and status-triggered POST;
+  mixed comparison POST only where justified by workload/parcel budget.
+  The original T4 MOV-POST covers integer min/max and clamping without
+  separate numerical majors. Retain existing ABS; no new dedicated
+  MIN/MAX/CLAMP is assumed. Branching POST remains open, not a priority.
+- Keep operation and instruction length in the major opcode. Reuse field
+  layouts rather than adding a bespoke decode path for each intrinsic.
 
 ## V inheritance
 
@@ -99,9 +72,9 @@ Already available: [110 executable workloads](zerolox-w-v2-workloads.md),
 mismatch; 61 encoded forms covered by its primary programs. Existing
 encoding and emulator tests cover additional forms.
 
-Next milestone: settle numerical family semantics and missing basic
-arithmetic, then prototype generalized guard/POST using T4-derived
-workloads, comparing against ordinary decompositions. Keep opcode counts,
+Next milestone: finish FP guard and integer POST coverage, settle typed MOV
+and fixed-point semantics, and measure general forms against T4-derived
+workloads and ordinary decompositions. Keep opcode counts,
 implemented forms, proposals and workload coverage separate as the ISA grows.
 
 ## 2008 W128 uniform floating-point reservations

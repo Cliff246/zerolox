@@ -123,6 +123,21 @@ FP_POST_FIELDS = dict(a=5,b=5,e=5,f=5,d=5,fmt=1,rounding=2,c=3,rel=4,action=2)
 form('fmulpost', 0x18d, 3, **FP_POST_FIELDS)
 form('faddpost', 0x1a5, 3, **FP_POST_FIELDS)
 form('qmul15post', 0x1a6, 2, a=5,b=5,d=5,c=3,action=2)
+# Uniform integer product halves use the same layout as addwu/subwu.
+form('mullowu', 0x1a7, 2, a=5,b=5,d=5,width=2,signed=1,c=3)
+form('mulhiwu', 0x1a8, 2, a=5,b=5,d=5,width=2,signed=1,c=3)
+form('divwu', 0x1a9, 2, a=5,b=5,d=5,width=2,signed=1,c=3)
+form('remwu', 0x1aa, 2, a=5,b=5,d=5,width=2,signed=1,c=3)
+
+# Extend the existing mixed guard layouts, without adding format selectors.
+for i, operation in enumerate(('mullo', 'mulhi', 'div', 'rem')):
+    for family, base, template in (('gp', 0x1ab, 'addgp'),
+                                   ('gc', 0x1af, 'addgc')):
+        name = operation + family
+        layout = FORMS[template]
+        form(name, base+i, layout.parcels, **dict(layout.fields))
+        DRAFT_INTEGER[name] = (operation, family)
+
 form('qmul15', 0x18e, 2, a=5,b=5,d=5,c=3)
 
 form('fdiv', 0x18f, 2, a=5, b=5, d=5, fmt=1, rounding=2, c=3)

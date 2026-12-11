@@ -392,8 +392,10 @@ def multiply():
     p.emit('pcmpw',a=b,b=zero,c=c,width=3,signed=0,rel=NE)
     p.raw(encode_branch(c,0,loop-p.bytes))
     return p.return_w(d)
-problem('Gap probes','software W64 multiplication',2,multiply,lambda a,b:a*b&M,
-        opportunity='integer multiply; low/high product forms')
+def native_multiply():
+    p=Plan();return p.return_w(p.alu('mullow',0,1))
+problem('Gap probes','W64 multiplication',2,native_multiply,lambda a,b:a*b&M,
+        baseline=multiply)
 
 def division():
     # Restoring unsigned long division. The old remainder's high bit is
@@ -421,8 +423,10 @@ def division():
     p.emit('pcmpw',a=i,b=zero,c=c,width=3,signed=0,rel=NE)
     p.raw(encode_branch(c,0,loop-p.bytes))
     return p.return_w(q,r)
-problem('Gap probes','software W64 quotient and remainder',2,division,divmod,
-        'nonzero_divisor',opportunity='integer DIV/REM or dual-result DIVREM')
+def native_division():
+    p=Plan();return p.return_w(p.alu('divw',0,1),p.alu('remw',0,1))
+problem('Gap probes','W64 quotient and remainder',2,native_division,divmod,
+        'nonzero_divisor',baseline=division,opportunity='optional dual-result DIVREM')
 
 def dynamic_extract(p):
     mask=p.alu('subw',p.bit('shlw',p.const(1),2),p.const(1))

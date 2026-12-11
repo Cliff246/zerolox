@@ -177,6 +177,13 @@ class WideStateV2(WideState):
         c=v['c']
         if op in ('addkeepw', 'subkeepw', 'addpostx', 'subpostx'):
             self.integer_post(op, v)
+        elif op in ('mullowu','mulhiwu','divwu','remwu'):
+            operation = op[:-2]
+            raw, mask, flags = self.product_division_result(
+                v, operation, [WIDTHS[v['width']]] * 3, [v['signed']] * 3)
+            if raw is not None:
+                self.write_low(v['d'], raw, mask)
+            self.write_status(c, flags)
         elif op in ('addwu','subwu','negwu','abswu','cmpwu'):
             short=op[:-1]
             a,b,d,w,s=(v[k] for k in ('a','b','d','width','signed'))
@@ -255,6 +262,43 @@ class WideStateV2(WideState):
         else:
             self.bitop(op,v)
 
+    def product_division_result(self, v, operation, widths, signs):
+        aw, bw, dw = widths
+        a = self.integer_value(v['a'], aw, False)
+        b = self.integer_value(v['b'], bw, False)
+        sa, sb = sx(a, aw), sx(b, bw)
+        mask = (1 << dw) - 1
+        limit = 1 << (dw - 1)
+        if operation in ('div', 'rem') and b == 0:
+            # No numerical result: preserve D and report UNORDERED in C.
+            return None, mask, Status.UNORDERED
+
+        def calc(x, y):
+            if operation in ('mullo', 'mulhi'):
+                return x * y
+            # Integer-only truncation toward zero, even for 128-bit operands.
+            q = abs(x) // abs(y)
+            if (x < 0) != (y < 0):
+                q = -q
+            return q if operation == 'div' else x - q*y
+
+        unsigned = calc(a, b)
+        signed = calc(sa, sb)
+        exact = calc(sa if signs[0] else a, sb if signs[1] else b)
+        # A mixed product is partitioned at the destination chunk width.
+        raw = (exact >> (dw if operation == 'mulhi' else 0)) & mask
+        value = sx(raw, dw) if signs[2] else raw
+        flags = relation(value, 0)
+        if value == 0:
+            flags |= Status.ZERO
+        if value < 0:
+            flags |= Status.NEGATIVE
+        if not 0 <= unsigned <= mask:
+            flags |= Status.CARRY
+        if not -limit <= signed < limit:
+            flags |= Status.SIGNED_OVERFLOW
+        return raw, mask, flags
+
     def integer_post(self, op, v):
         if 'width' in v:
             widths = [WIDTHS[v['width']]] * 3
@@ -315,7 +359,10 @@ class WideStateV2(WideState):
                     else group_hit(source, v['sel']))
             if test == bool(v['invert']):
                 return
-        raw, mask, flags, _ = self.typed_result(v, operation, widths, signs)
+        if operation in ('mullo', 'mulhi', 'div', 'rem'):
+            raw, mask, flags = self.product_division_result(v, operation, widths, signs)
+        else:
+            raw, mask, flags, _ = self.typed_result(v, operation, widths, signs)
         status = int(flags) << 4
         hit = False
         if family == 'postcmp':
@@ -326,7 +373,8 @@ class WideStateV2(WideState):
                 raw = (self.registers[v['f']], -raw, self.registers[v['d']])[v['action']]
         elif family == 'gc':
             hit = group_hit(status, v['outsel'])
-        self.write_low(v['d'], raw, mask)
+        if raw is not None:
+            self.write_low(v['d'], raw, mask)
         self.write_c(v['c'], status | int(hit))
 
     def bitop(self,op,v):

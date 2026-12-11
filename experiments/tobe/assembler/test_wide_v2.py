@@ -20,6 +20,33 @@ class V2AssemblerTest(unittest.TestCase):
             self.assertEqual(int.from_bytes(code[:2],'little')>>6,form.opcode)
             Machine(code,ZLX3_V2,memory_size=64).step()
 
+    def test_uniform_multiply(self):
+        code = v2.build_image(v2.assemble("""
+            mullowu w0,w1,w2,0,1,c1
+            mulhiwu w0,w1,w3,0,1,c2
+            mulhiwu w0,w1,w4,0,0,c3
+        """))
+        self.assertEqual(len(code), 12)
+        cpu = Machine(code, ZLX3_V2)
+        cpu.wide.registers[:2] = [0xfe, 3]
+        cpu.run()
+        self.assertEqual(cpu.wide.registers[2:5], [0xfa, 0xff, 2])
+        self.assertEqual(cpu.wide.read_c(1), Condition.LESS|Condition.NEGATIVE|Condition.CARRY)
+
+    def test_divide_remainder_and_guards(self):
+        code = v2.build_image(v2.assemble("""
+            divwu w0,w1,w2,0,1,c1
+            remwu w0,w1,w3,0,1,c2
+            mullogp w0,w1,w4,8,0,9,c0,0,1,c3
+            remgc w0,w1,w5,8,0,9,c0,0,1,c4,34
+        """))
+        self.assertEqual(len(code), 22)
+        cpu = Machine(code,ZLX3_V2)
+        cpu.wide.registers[:2] = [249,3]
+        cpu.run()
+        self.assertEqual(cpu.wide.registers[2:6], [254,255,65515,65535])
+        self.assertEqual(cpu.wide.read_c(4),Condition.LESS|Condition.NEGATIVE|Condition.P0)
+
     def test_program(self):
         source="""
 get t0, 7

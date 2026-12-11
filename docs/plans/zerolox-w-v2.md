@@ -25,10 +25,11 @@ must not be run as v2 without migrating raw condition masks.
 
 ## Allocation
 
-34 retained major forms + 62 added major forms = 96; plus 3 retained
-transfer minors = 99 encoded instruction forms. New allocations are
-provisional and local to the experiment. New forms have 39 two-parcel,
-22 three-parcel and one four-parcel encodings. The existing R decode/ISA is not changed.
+34 retained major forms + 96 added major forms = 130; plus 3 retained
+transfer minors = 133 encoded instruction forms. Fourteen additional W128
+FP majors are reserved, not counted as active. New allocations are
+provisional and local to the experiment. Added forms have 50 two-parcel,
+37 three-parcel and 9 four-parcel encodings. The existing R decode/ISA is not changed.
 
 New headers are opcode10 / F5 / major-tag0. Payload starts in P1.F,
 then proceeds through P2 and P3 F/S/T/X (bits 1–15, then bit 0), low
@@ -113,12 +114,12 @@ signed parcel counts in the wire encoding.
 | 0x157 | pchainw | 3 | a:5, b:5, e:5, f:5, c:3, width:3, signed:1, rel:3 | 7 |
 | 0x158 | pchainf | 3 | a:5, b:5, e:5, f:5, c:3, fmt:1, rel:4 | 9 |
 | 0x159 | bitguardw | 3 | a:5, b:5, d:5, width:3, c:3, cs:3, sel:6, op:5 | 2 |
-| 0x15a | addkeepw | 2 | a:5,b:5,d:5,width:2,signed:1,c:3 | 0 |
-| 0x15b | subkeepw | 2 | a:5,b:5,d:5,width:2,signed:1,c:3 | 0 |
-| 0x15c | addpostx | 3 | a:5,b:5,e:5,d:5,ad:4,bd:4,dd:4,c:3 | 2 |
-| 0x15d | subpostx | 3 | a:5,b:5,e:5,d:5,ad:4,bd:4,dd:4,c:3 | 2 |
-| 0x15e | fma | 2 | a:5,b:5,e:5,d:5,fmt:1 | 0 |
-| 0x15f | fmamix | 4 | a:5,b:5,e:5,d:5,af:4,bf:4,ef:4,df:4,rounding:2,c:3 | 12 |
+| 0x15a | addkeepw | 2 | a:5, b:5, d:5, width:2, signed:1, c:3 | 0 |
+| 0x15b | subkeepw | 2 | a:5, b:5, d:5, width:2, signed:1, c:3 | 0 |
+| 0x15c | addpostx | 3 | a:5, b:5, e:5, d:5, ad:4, bd:4, dd:4, c:3 | 2 |
+| 0x15d | subpostx | 3 | a:5, b:5, e:5, d:5, ad:4, bd:4, dd:4, c:3 | 2 |
+| 0x15e | fma | 2 | a:5, b:5, e:5, d:5, fmt:1 | 0 |
+| 0x15f | fmamix | 4 | a:5, b:5, e:5, d:5, af:4, bf:4, ef:4, df:4, rounding:2, c:3 | 12 |
 | 0x160 | andw | 2 | a:5, b:5, d:5, width:3, c:3 | 0 |
 | 0x161 | orw | 2 | a:5, b:5, d:5, width:3, c:3 | 0 |
 | 0x162 | xorw | 2 | a:5, b:5, d:5, width:3, c:3 | 0 |
@@ -151,6 +152,79 @@ signed parcel counts in the wire encoding.
 | 0x17d | clmulhiw | 2 | a:5, b:5, d:5, width:3, c:3 | 0 |
 | 0x17e | bdepositw | 2 | a:5, b:5, d:5, width:3, c:3 | 0 |
 | 0x17f | bcompressw | 2 | a:5, b:5, d:5, width:3, c:3 | 0 |
+| 0x180 | addgp | 3 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, bit:2, invert:1, c:3 | 1 |
+| 0x181 | subgp | 3 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, bit:2, invert:1, c:3 | 1 |
+| 0x182 | neggp | 3 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, bit:2, invert:1, c:3 | 1 |
+| 0x183 | absgp | 3 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, bit:2, invert:1, c:3 | 1 |
+| 0x184 | addgc | 4 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, sel:6, invert:1, c:3, outsel:6 | 7 |
+| 0x185 | subgc | 4 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, sel:6, invert:1, c:3, outsel:6 | 7 |
+| 0x186 | neggc | 4 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, sel:6, invert:1, c:3, outsel:6 | 7 |
+| 0x187 | absgc | 4 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, sel:6, invert:1, c:3, outsel:6 | 7 |
+| 0x188 | addpostcmp | 3 | a:5, b:5, e:5, f:5, d:5, width:2, signed:1, c:3, rel:4, action:2 | 0 |
+| 0x189 | subpostcmp | 3 | a:5, b:5, e:5, f:5, d:5, width:2, signed:1, c:3, rel:4, action:2 | 0 |
+| 0x18a | negpostcmp | 3 | a:5, b:5, e:5, f:5, d:5, width:2, signed:1, c:3, rel:4, action:2 | 0 |
+| 0x18b | abspostcmp | 3 | a:5, b:5, e:5, f:5, d:5, width:2, signed:1, c:3, rel:4, action:2 | 0 |
+| 0x18c | faddpos | 2 | a:5, b:5, d:5, fmt:1, rounding:2, c:3 | 0 |
+| 0x18d | fmulpost | 3 | a:5, b:5, e:5, f:5, d:5, fmt:1, rounding:2, c:3, rel:4, action:2 | 0 |
+| 0x18e | qmul15 | 2 | a:5, b:5, d:5, c:3 | 3 |
+| 0x18f | fdiv | 2 | a:5, b:5, d:5, fmt:1, rounding:2, c:3 | 0 |
+| 0x190 | fsqrt | 2 | a:5, d:5, fmt:1, rounding:2, c:3 | 5 |
+| 0x1a0 | ffused | 3 | a:5, b:5, e:5, d:5, af:2, bf:2, ef:2, df:2, signs:2, c:3, rm:3 | 1 |
+| 0x1a1 | funary | 2 | a:5, d:5, fmt:1, action:3, c:3, rm:3 | 1 |
+| 0x1a2 | fbinary | 2 | a:5, b:5, d:5, fmt:1, action:2, c:3 | 0 |
+| 0x1a5 | faddpost | 3 | a:5, b:5, e:5, f:5, d:5, fmt:1, rounding:2, c:3, rel:4, action:2 | 0 |
+| 0x1a6 | qmul15post | 2 | a:5, b:5, d:5, c:3, action:2 | 1 |
+| 0x1a7 | mullowu | 2 | a:5, b:5, d:5, width:2, signed:1, c:3 | 0 |
+| 0x1a8 | mulhiwu | 2 | a:5, b:5, d:5, width:2, signed:1, c:3 | 0 |
+| 0x1a9 | divwu | 2 | a:5, b:5, d:5, width:2, signed:1, c:3 | 0 |
+| 0x1aa | remwu | 2 | a:5, b:5, d:5, width:2, signed:1, c:3 | 0 |
+| 0x1ab | mullogp | 3 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, bit:2, invert:1, c:3 | 1 |
+| 0x1ac | mulhigp | 3 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, bit:2, invert:1, c:3 | 1 |
+| 0x1ad | divgp | 3 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, bit:2, invert:1, c:3 | 1 |
+| 0x1ae | remgp | 3 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, bit:2, invert:1, c:3 | 1 |
+| 0x1af | mullogc | 4 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, sel:6, invert:1, c:3, outsel:6 | 7 |
+| 0x1b0 | mulhigc | 4 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, sel:6, invert:1, c:3, outsel:6 | 7 |
+| 0x1b1 | divgc | 4 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, sel:6, invert:1, c:3, outsel:6 | 7 |
+| 0x1b2 | remgc | 4 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, sel:6, invert:1, c:3, outsel:6 | 7 |
+
+### Uniform integer multiplication (later experimental allocation)
+
+| Opcode | Operation | Parcels | Payload fields | Spare bits |
+|---|---|---:|---|---:|
+| 0x1a7 | mullowu | 2 | a:5, b:5, d:5, width:2, signed:1, c:3 | 0 |
+| 0x1a8 | mulhiwu | 2 | a:5, b:5, d:5, width:2, signed:1, c:3 | 0 |
+
+Both have the exact uniform arithmetic layout. N is 8/16/32/64, and
+inputs are interpreted as N-bit signed or unsigned integers. Compute the
+exact 2N-bit product, select its low or high N bits, and write only the
+low N bits of D; preserve the remainder of D. The low bit pattern is
+independent of signedness, but its descriptive flags are not. The high
+half depends on signedness. Relation, ZERO and NEG describe the selected
+half in the selected interpretation. CARRY and SIGNED_OVERFLOW report
+whether the full unsigned and signed products respectively fit into N
+bits, independently of which half is returned. C0 discards the report;
+no U exceptions are generated. Inputs are sampled before writeback.
+The two opcodes are provisional; no new operand layout is introduced.
+
+### Uniform division/remainder and mixed guards (later allocation)
+
+| Opcode | Operation | Parcels | Layout |
+|---|---|---:|---|
+| 0x1a9 | divwu | 2 | uniform arithmetic |
+| 0x1aa | remwu | 2 | uniform arithmetic |
+| 0x1ab–0x1ae | mullogp, mulhigp, divgp, remgp | 3 | identical to addgp |
+| 0x1af–0x1b2 | mullogc, mulhigc, divgc, remgc | 4 | identical to addgc |
+
+DIV truncates toward zero; REM equals A minus quotient times B. Signed
+minimum divided by -1 wraps and reports signed overflow; remainder is
+zero. Divide/remainder by zero preserve D and report UNORDERED in C
+(provisional policy); no U exception is generated. A skipped guard
+preserves D, C and U even for zero divisors. Executed group guards can
+select the UNORDERED result to produce P0. Mixed multiplication partitions
+its product at the destination width: low bits [0,N), high bits [N,2N).
+Operand descriptors independently select sizes and signed interpretations;
+flags retain the existing independent unsigned/signed projections against
+the destination width. No new decoder layout or mode fields are added.
 
 ## Semantics of new forms
 

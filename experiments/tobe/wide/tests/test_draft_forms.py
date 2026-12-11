@@ -34,6 +34,34 @@ class DraftForms(unittest.TestCase):
                     self.assertEqual(cpu.wide.read_c(1) & (C.GREATER|C.NEGATIVE|C.LESS|C.P0),
                                      status | (C.P0 if family=='gc' and expected<0 else 0))
 
+    def test_guarded_product_division(self):
+        # Mixed signed and unsigned sources and independent destination size.
+        for op, result in [('mullo', -21), ('mulhi', -1), ('div', -2), ('rem', -1)]:
+            for family, invert in product(('gp','gc'), (0,1)):
+                control = dict(bit=1) if family=='gp' else dict(sel=0x24,outsel=0x22)
+                cpu = machine(op+family, [249,3,0xbeef0000], a=0,b=1,d=2,
+                              ad=8,bd=0,dd=9,c=1,cs=1,invert=invert,**control)
+                old = C.P1|C.CARRY
+                cpu.wide.write_c(1,old)
+                cpu.step()
+                if invert:
+                    self.assertEqual(cpu.wide.registers[2],0xbeef0000)
+                    self.assertEqual(cpu.wide.read_c(1),old)
+                else:
+                    self.assertEqual(cpu.wide.registers[2],0xbeef0000|(result&65535))
+                    self.assertEqual(cpu.wide.read_c(1), C.NEGATIVE|C.LESS|
+                                     (C.P0 if family=='gc' else 0))
+        for op, family, invert in product(('div','rem'), ('gp','gc'), (0,1)):
+            control = dict(bit=0) if family=='gp' else dict(sel=0x01,outsel=0x18)
+            cpu = machine(op+family, [42,0,0xabcd], a=0,b=1,d=2,ad=8,bd=0,dd=9,
+                          c=1,cs=1,invert=invert,**control)
+            cpu.wide.write_c(1,C.P0)
+            cpu.step()
+            self.assertEqual(cpu.wide.registers[2],0xabcd)
+            self.assertEqual(cpu.wide.read_c(1), C.P0 if invert else
+                             C.UNORDERED|(C.P0 if family=='gc' else 0))
+            self.assertEqual(cpu._u_exceptions,0)
+
     def test_compare_post_actions(self):
         for op, raw in [('add',0x80),('sub',0x7e),('neg',0x81),('abs',0x7f)]:
             for action, rel in product(range(3),(0,7)):

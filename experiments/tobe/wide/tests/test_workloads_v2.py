@@ -8,7 +8,11 @@ class WorkloadCorpusTest(unittest.TestCase):
         self.assertEqual(len({p.name for p in PROBLEMS}),len(PROBLEMS))
         result=run_suite(cases=64)
         self.assertEqual(result['checked_inputs'],64 * len(PROBLEMS))
-        self.assertEqual(result['baseline_inputs'],1984)
+        self.assertEqual(result['baseline_inputs'],2112)
+        rows={row['name']:row for row in result['rows']}
+        for name, expected in [('W64 multiplication', (4,34)),
+                               ('W64 quotient and remainder', (8,66))]:
+            self.assertEqual((rows[name]['bytes'],rows[name]['baseline_bytes']),expected)
         for row in result['rows']:
             self.assertGreater(row['bytes'],0)
             if row['baseline_bytes'] is not None:

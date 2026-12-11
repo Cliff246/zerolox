@@ -43,6 +43,78 @@ class V2Test(unittest.TestCase):
                     self.assertEqual(compact.wide.registers,other.wide.registers)
                     self.assertEqual(compact.wide.conditions,other.wide.conditions)
 
+    def test_uniform_product_halves(self):
+        rng = random.Random(149)
+        for w, width in enumerate((8, 16, 32, 64)):
+            n = 1 << width
+            mask = n - 1
+            sign = n >> 1
+            edges = (0, 1, 2, sign-1, sign, sign+1, mask-1, mask)
+            pairs = list(itertools.product(edges, repeat=2))
+            pairs += [(rng.randrange(n), rng.randrange(n)) for _ in range(256)]
+            for a, b in pairs:
+                sa, sb = (x-n if x >= sign else x for x in (a, b))
+                unsigned, signed = a*b, sa*sb
+                for s, product in enumerate((unsigned, signed)):
+                    for high, op in enumerate(('mullowu', 'mulhiwu')):
+                        with self.subTest(width=width, signed=s, high=high, a=a, b=b):
+                            dest = rng.choice((0, 1, 2))
+                            regs = [(rng.getrandbits(64)&~mask)|a,
+                                    (rng.getrandbits(64)&~mask)|b, rng.getrandbits(64)]
+                            cpu = self.run_form(op, regs, flags=0xffff, a=0, b=1,
+                                                d=dest, width=w, signed=s, c=1)
+                            raw = ((product % (n*n)) // (n if high else 1)) % n
+                            value = raw-n if s and raw >= sign else raw
+                            expected = C.LESS|C.NEGATIVE if value < 0 else (
+                                C.EQUAL|C.ZERO if value == 0 else C.GREATER)
+                            if unsigned >= n:
+                                expected |= C.CARRY
+                            if not -sign <= signed < sign:
+                                expected |= C.SIGNED_OVERFLOW
+                            self.assertEqual(cpu.wide.registers[dest], (regs[dest]&~mask)|raw)
+                            self.assertEqual(cpu.wide.read_c(1), expected)
+                            self.assertEqual(cpu._u_exceptions, 0)
+        cpu = self.run_form('mulhiwu', [255, 2, 0x123400], a=0, b=1, d=2,
+                            width=0, signed=1, c=0)
+        self.assertEqual(cpu.wide.registers[2], 0x1234ff)
+        self.assertEqual(cpu.wide.read_c(0), 0)
+
+    def test_uniform_divide_remainder(self):
+        rng = random.Random(171)
+        for w, width in enumerate((8, 16, 32, 64)):
+            n = 1 << width
+            mask = n - 1
+            sign = n >> 1
+            edges = (0, 1, 2, sign-1, sign, sign+1, mask-1, mask)
+            pairs = list(itertools.product(edges, repeat=2))
+            pairs += [(rng.randrange(n), rng.randrange(n)) for _ in range(256)]
+            for a, b in pairs:
+                sa, sb = (x-n if x >= sign else x for x in (a,b))
+                for signed in (0, 1):
+                    x, y = (sa,sb) if signed else (a,b)
+                    for op in ('divwu','remwu'):
+                        dest = rng.choice((0,1,2))
+                        regs = [(rng.getrandbits(64)&~mask)|a,
+                                (rng.getrandbits(64)&~mask)|b, rng.getrandbits(64)]
+                        cpu = self.run_form(op, regs, flags=0xffff, a=0,b=1,d=dest,
+                                            width=w,signed=signed,c=1)
+                        if b == 0:
+                            self.assertEqual(cpu.wide.registers, regs + [0]*29)
+                            self.assertEqual(cpu.wide.read_c(1), C.UNORDERED)
+                        else:
+                            q = x//y
+                            if x*y < 0 and x % y:
+                                q += 1
+                            raw = (q if op=='divwu' else x-q*y) & mask
+                            value = raw-n if signed and raw >= sign else raw
+                            expected = C.LESS|C.NEGATIVE if value < 0 else (
+                                C.EQUAL|C.ZERO if value == 0 else C.GREATER)
+                            if op=='divwu' and sa==-sign and sb==-1:
+                                expected |= C.SIGNED_OVERFLOW
+                            self.assertEqual(cpu.wide.registers[dest], (regs[dest]&~mask)|raw)
+                            self.assertEqual(cpu.wide.read_c(1), expected)
+                        self.assertEqual(cpu._u_exceptions, 0)
+
     def test_status_and_u(self):
         code=encode_fp('fmul',3,1,2,formats=(32,)*3,condition=1)
         cpu=Machine(code,ZLX3_V2)
