@@ -57,11 +57,11 @@ old binaries assuming the prior FP layout need migration.
 
 ## Allocation
 
-34 retained major forms + 111 added major forms = 145; plus 3 retained
-transfer minors = 148 encoded instruction forms. Fourteen additional W128
+34 retained major forms + 114 added major forms = 148; plus 3 retained
+transfer minors = 151 encoded instruction forms. Fourteen additional W128
 FP majors are reserved, not counted as active. New allocations are
 provisional and local to the experiment. Added forms have 51 two-parcel,
-44 three-parcel and 16 four-parcel encodings. The existing R decode/ISA is not changed.
+47 three-parcel and 16 four-parcel encodings. The existing R decode/ISA is not changed.
 
 New headers are opcode10 / F5 / major-tag0. Payload starts in P1.F,
 then proceeds through P2 and P3 F/S/T/X (bits 1–15, then bit 0), low
@@ -233,6 +233,9 @@ signed parcel counts in the wire encoding.
 | 0x1bf | fsqrtgc | 4 | a:5, b:5, d:5, af:2, bf:2, df:2, rm:3, cs:3, sel:6, invert:1, c:3, outsel:6 | 10 |
 | 0x1c0 | frecipgc | 4 | a:5, b:5, d:5, af:2, bf:2, df:2, rm:3, cs:3, sel:6, invert:1, c:3, outsel:6 | 10 |
 | 0x1c1 | frsqrtgc | 4 | a:5, b:5, d:5, af:2, bf:2, df:2, rm:3, cs:3, sel:6, invert:1, c:3, outsel:6 | 10 |
+| 0x1c2 | movpostw | 3 | a:5, e:5, f:5, d:5, type:4, c:3, mode:1, sel:6, action:2 | 1 |
+| 0x1c3 | fmovpost | 3 | a:5, e:5, f:5, d:5, type:4, c:3, mode:1, sel:6, action:2 | 1 |
+| 0x1c4 | qmovpost | 3 | a:5, e:5, f:5, d:5, type:4, c:3, mode:1, sel:6, action:2 | 1 |
 
 ### Mixed floating-point guards
 
@@ -263,6 +266,42 @@ fdivgc w0,w1,w2,0,1,0,4,c1,1,0,c2,47
 FMA guards remain unallocated. The mixed implementation supports
 normal, subnormal, zero, infinity, NaN, overflow and underflow
 destinations without intermediate conversion/rounding.
+
+### General MOV-POST
+
+Three majors share a six-byte layout: `movpostw` (integer), `fmovpost`
+(FP), `qmovpost` (fixed point). A, E, F and D are the primary source,
+comparison bound, replacement and destination. Integer type is a
+three-bit extended width plus bit 3 signedness; 96/128 fault on W64.
+FP type 0/1 selects FP32/64; other codes reserved. Q type 0 selects
+signed Q1.15 (other scales deferred). Operands have the same type;
+no conversion happens.
+
+Mode 0 tests the relation of the moved value to E against the low
+four bits of `sel` (upper bits reserved zero). Mode 1 reserves E=0
+and tests the freshly generated descriptive C using the usual six-bit
+group selector. Action 0 replaces with F, 1 negates, 2 preserves
+old D, 3 faults. Read all sources before any write. Integer negate
+wraps at its width; Q1.15 negate saturates (including -32768).
+Integer/Q write only the low selected width; FP writes the entire W
+with unused upper bits cleared, except preserve leaves all of D
+unchanged. FP MOV/negate are bit copies/sign flips and do not raise
+exceptions by themselves. An actual comparison reports signaling-NaN
+invalid to C and U. C records the original value's descriptive flags
+and P0=match, with P1–P3 clear; the correction itself does not replace
+those descriptive flags. C0 discards status.
+
+```asm
+# Signed 32-bit minimum of W0 and W1:
+movpostw w0,w1,w1,w2,11,c1,0,4,0
+# FP64 fallback on NaN (status group 3, NaN bit):
+fmovpost w0,w0,w1,w2,1,c1,1,49,0
+# Signed Q1.15 maximum:
+qmovpost w0,w1,w1,w2,0,c1,0,1,0
+```
+
+The original T4 affine clip is now expressible with MUL, ADD-POST,
+and MOV-POST. General status POST for arithmetic remains separate.
 
 ### Uniform integer multiplication (later experimental allocation)
 

@@ -6,7 +6,7 @@ reference for implemented experimental behavior.
 
 ## Count today
 
-The current experimental inventory has **148 active encoded forms** (145
+The current experimental inventory has **151 active encoded forms** (148
 major forms and three transfer minors), excluding the base R ISA. Fourteen
 W128 FP majors are reserved separately. Count encodings once, not each
 precision, mask, rounding mode or signedness value as a separate opcode.
@@ -38,7 +38,9 @@ See [the exact wire inventory](zerolox-w-v2.md).
   arithmetic status. Publish pre-correction status and P0=match.
 - Implemented integer POST: fixed add/sub range forms and uniform
   comparison POST for add/sub/neg/abs. Scalar FP add/mul and Q15 POST exist.
-- Still needed: MOV-POST, product/division POST and status-triggered POST;
+- Implemented typed MOV-POST across integer, FP and Q1.15, supporting
+  comparison or freshly generated status triggers.
+- Still needed: product/division POST and general arithmetic status-triggered POST;
   mixed comparison POST only where justified by workload/parcel budget.
   The original T4 MOV-POST covers integer min/max and clamping without
   separate numerical majors. Retain existing ABS; no new dedicated

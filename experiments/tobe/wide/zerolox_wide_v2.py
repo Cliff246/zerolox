@@ -2,8 +2,8 @@
 from enum import IntFlag
 from experiments.cpus.base import sx
 from .encoding import WIDTHS
-from .encoding_v2 import BINARY_FP, UNARY_FP, DRAFT_INTEGER, FORMS, WIDTHS_EXT, GUARD_OPS, FP_GUARDS, decode
-from .zerolox_fp import unary_fp, binary_fp, divide, square_root, Status, arithmetic, compare_float, fused_multiply_add, relation, divide_mixed, square_root_mixed, reciprocal_mixed
+from .encoding_v2 import BINARY_FP, UNARY_FP, DRAFT_INTEGER, FORMS, WIDTHS_EXT, GUARD_OPS, FP_GUARDS, MOV_POST, decode
+from .zerolox_fp import unary_fp, binary_fp, divide, square_root, Status, arithmetic, compare_float, fused_multiply_add, relation, divide_mixed, square_root_mixed, reciprocal_mixed, FORMATS, classify
 from .zerolox_wide import WideState, FP_EXCEPTIONS, integer_result
 
 class Condition(IntFlag):
@@ -137,6 +137,9 @@ class WideStateV2(WideState):
             self.registers[v['d']] = bits
             self.write_fp_status(v['c'], flags)
             machine._u_exceptions |= int(flags & FP_EXCEPTIONS)
+            return
+        if op in MOV_POST:
+            self.mov_post(machine, op, v)
             return
         if op in FP_GUARDS:
             self.fp_guard(machine, v, *FP_GUARDS[op])
@@ -304,6 +307,57 @@ class WideStateV2(WideState):
                 self.bitop(GUARD_OPS[v['op']],v)
         else:
             self.bitop(op,v)
+
+    def mov_post(self, machine, op, v):
+        mode, selector, action, kind = (v[k] for k in ('mode','sel','action','type'))
+        if action == 3 or (mode == 0 and selector > 15) or (mode == 1 and v['e']):
+            raise ValueError('reserved MOV-POST control')
+        a, e, f = (self.registers[v[k]] for k in ('a','e','f'))
+        if op == 'fmovpost':
+            if kind > 1:
+                raise ValueError('reserved FP MOV-POST format')
+            fmt = FORMATS[kind]
+            mask = (1 << fmt.bits)-1
+            raw = a & mask
+            flags = classify(fmt, raw)
+            compared = compare_float(raw, e, kind, kind) if mode == 0 else Status(0)
+            # A raw move or sign flip is not an arithmetic exception;
+            # an actual comparison may signal invalid for a signaling NaN.
+            flags |= compared & FP_EXCEPTIONS
+            status = fp_condition(flags)
+            negative = raw ^ (1 << (fmt.bits-1))
+        else:
+            if op == 'qmovpost':
+                if kind != 0:
+                    raise ValueError('reserved fixed-point MOV-POST format')
+                width, signed = 16, True
+            else:
+                width, signed = self.width(kind & 7), bool(kind & 8)
+            mask = (1 << width)-1
+            raw = a & mask
+            value = sx(raw,width) if signed else raw
+            bound = sx(e & mask,width) if signed else e & mask
+            compared = relation(value,bound) if mode == 0 else Status(0)
+            flags = relation(value,0)
+            if value == 0:
+                flags |= Status.ZERO
+            if value < 0:
+                flags |= Status.NEGATIVE
+            status = Condition(int(flags) << 4)
+            negative = -value
+            if op == 'qmovpost':
+                # Follow the existing saturating Q1.15 arithmetic policy.
+                negative = min(32767, max(-32768, negative))
+        hit = group_hit(status,selector) if mode else bool(compared & selector)
+        if not (hit and action == 2):
+            result = (f if action == 0 else negative) if hit else raw
+            if op == 'fmovpost':
+                self.registers[v['d']] = result & mask
+            else:
+                self.write_low(v['d'],result,mask)
+        self.write_c(v['c'],status | int(hit))
+        if op == 'fmovpost':
+            machine._u_exceptions |= int(flags & FP_EXCEPTIONS)
 
     def fp_guard(self, machine, v, operation, family):
         # Validate the encoding even if the runtime guard would skip.

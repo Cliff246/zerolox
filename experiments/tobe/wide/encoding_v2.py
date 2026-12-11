@@ -141,6 +141,13 @@ for i, operation in enumerate(('mullo', 'mulhi', 'div', 'rem')):
 form('qmul15', 0x18e, 2, a=5,b=5,d=5,c=3)
 form('qcmpw', 0x1b3, 2, a=5,b=5,c=3)
 
+# MOV-POST shares one layout across numeric contexts. Mode 0 compares A
+# with E; mode 1 tests fresh descriptive flags, with E reserved zero.
+MOV_POST = ('movpostw', 'fmovpost', 'qmovpost')
+for i, name in enumerate(MOV_POST):
+    form(name, 0x1c2+i, 3, a=5,e=5,f=5,d=5,type=4,c=3,mode=1,sel=6,action=2)
+
+
 # Same operand/control layout for all seven operations. Unary forms reserve
 # B and BF as zero. Formats 0/1 are FP32/64; 2/3 reserved for W128.
 FP_GUARDS = {}

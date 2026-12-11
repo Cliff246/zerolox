@@ -35,8 +35,9 @@ Mixed FP GP/GC cover add/sub/mul/div/sqrt/recip/rsqrt, suppressing
 all architectural writes and FP exceptions on a skipped guard.
 The T4 two-path arithmetic and guarded reciprocal now have direct
 W forms; the overflow, div_errors and tiny_inexact kernels can use
-local C flags. Remaining gaps are MOV-POST, general status-triggered
-POST, and generalized fixed-point rescale/rounding. The tables below
+local C flags. Typed MOV-POST now supports integer, FP and Q1.15 comparison or
+status triggers. Remaining gaps are general arithmetic status-triggered
+POST and generalized fixed-point rescale/rounding. The tables below
 describe the historical design review rather than the latest inventory.
 
 ## Design connections (historical crosswalk)
