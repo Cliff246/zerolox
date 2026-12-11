@@ -6,7 +6,7 @@ reference for implemented experimental behavior.
 
 ## Count today
 
-The current experimental inventory has **133 active encoded forms** (130
+The current experimental inventory has **148 active encoded forms** (145
 major forms and three transfer minors), excluding the base R ISA. Fourteen
 W128 FP majors are reserved separately. Count encodings once, not each
 precision, mask, rounding mode or signedness value as a separate opcode.
@@ -17,9 +17,9 @@ See [the exact wire inventory](zerolox-w-v2.md).
 | Family | Implemented | Outstanding |
 |---|---|---|
 | Integer | Uniform add/sub/neg/abs/compare, multiply low/high, divide/remainder; mixed predicate and condition guards for add/sub/neg/abs and the four product/division operations; sized ADC/SBB | Typed MOV/conversion, carry-in guard if useful, POST coverage |
-| FP | FP32/64 add/sub/mul/div/sqrt, fused multiply-add signs, reciprocal/rsqrt/round/neg/abs/min/max/rem/mod, conversion and comparison | Guarded FP, broader POST, mixed formats for applicable operations |
+| FP | FP32/64 add/sub/mul/div/sqrt, fused multiply-add signs, reciprocal/rsqrt/round/neg/abs/min/max/rem/mod, conversion and comparison; mixed GP/GC add/sub/mul/div/sqrt/recip/rsqrt | Broader POST, optional FMA guards and mixed formats for remaining applicable operations |
 | Bitwise | 32 scalar forms and binary bit guard | Workload-driven gaps, e.g. dynamic extract/insert; not compulsory |
-| Fixed point | Q15 multiply and compact Q15 POST | General scale/rounding and accumulation rules |
+| Fixed point | Q15 multiply, compact Q15 POST and Q15 comparison | General scale/rounding and accumulation rules |
 
 ## Orthogonal instruction forms
 
@@ -30,6 +30,8 @@ See [the exact wire inventory](zerolox-w-v2.md).
   Do not introduce a redundant mixed regular encoding.
 - Four-parcel mixed condition guard reads a C group and can produce P0
   from fresh descriptive conditions. Skipped guards preserve D, C and U.
+  Both GP and GC now support seven FP operations, sharing the same layout
+  with independent source/destination FP formats and U.rm or explicit rounding.
 - POST computes the operation, generates conditions, then applies a
   correction before writeback. Comparison masks can test the computed
   result against an explicit bound; status-based triggers can test fresh
@@ -73,7 +75,7 @@ Already available: [110 executable workloads](zerolox-w-v2-workloads.md),
 mismatch; 61 encoded forms covered by its primary programs. Existing
 encoding and emulator tests cover additional forms.
 
-Next milestone: finish FP guard and integer POST coverage, settle typed MOV
+Next milestone: finish integer and FP POST coverage, settle typed MOV
 and fixed-point semantics, and measure general forms against T4-derived
 workloads and ordinary decompositions. Keep opcode counts,
 implemented forms, proposals and workload coverage separate as the ISA grows.

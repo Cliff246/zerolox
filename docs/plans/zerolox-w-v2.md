@@ -57,11 +57,11 @@ old binaries assuming the prior FP layout need migration.
 
 ## Allocation
 
-34 retained major forms + 97 added major forms = 131; plus 3 retained
-transfer minors = 134 encoded instruction forms. Fourteen additional W128
+34 retained major forms + 111 added major forms = 145; plus 3 retained
+transfer minors = 148 encoded instruction forms. Fourteen additional W128
 FP majors are reserved, not counted as active. New allocations are
 provisional and local to the experiment. Added forms have 51 two-parcel,
-37 three-parcel and 9 four-parcel encodings. The existing R decode/ISA is not changed.
+44 three-parcel and 16 four-parcel encodings. The existing R decode/ISA is not changed.
 
 New headers are opcode10 / F5 / major-tag0. Payload starts in P1.F,
 then proceeds through P2 and P3 F/S/T/X (bits 1–15, then bit 0), low
@@ -219,6 +219,50 @@ signed parcel counts in the wire encoding.
 | 0x1b1 | divgc | 4 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, sel:6, invert:1, c:3, outsel:6, sat:1 | 6 |
 | 0x1b2 | remgc | 4 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, sel:6, invert:1, c:3, outsel:6, sat:1 | 6 |
 | 0x1b3 | qcmpw | 2 | a:5, b:5, c:3 | 8 |
+| 0x1b4 | faddgp | 3 | a:5, b:5, d:5, af:2, bf:2, df:2, rm:3, cs:3, bit:2, invert:1, c:3 | 4 |
+| 0x1b5 | fsubgp | 3 | a:5, b:5, d:5, af:2, bf:2, df:2, rm:3, cs:3, bit:2, invert:1, c:3 | 4 |
+| 0x1b6 | fmulgp | 3 | a:5, b:5, d:5, af:2, bf:2, df:2, rm:3, cs:3, bit:2, invert:1, c:3 | 4 |
+| 0x1b7 | fdivgp | 3 | a:5, b:5, d:5, af:2, bf:2, df:2, rm:3, cs:3, bit:2, invert:1, c:3 | 4 |
+| 0x1b8 | fsqrtgp | 3 | a:5, b:5, d:5, af:2, bf:2, df:2, rm:3, cs:3, bit:2, invert:1, c:3 | 4 |
+| 0x1b9 | frecipgp | 3 | a:5, b:5, d:5, af:2, bf:2, df:2, rm:3, cs:3, bit:2, invert:1, c:3 | 4 |
+| 0x1ba | frsqrtgp | 3 | a:5, b:5, d:5, af:2, bf:2, df:2, rm:3, cs:3, bit:2, invert:1, c:3 | 4 |
+| 0x1bb | faddgc | 4 | a:5, b:5, d:5, af:2, bf:2, df:2, rm:3, cs:3, sel:6, invert:1, c:3, outsel:6 | 10 |
+| 0x1bc | fsubgc | 4 | a:5, b:5, d:5, af:2, bf:2, df:2, rm:3, cs:3, sel:6, invert:1, c:3, outsel:6 | 10 |
+| 0x1bd | fmulgc | 4 | a:5, b:5, d:5, af:2, bf:2, df:2, rm:3, cs:3, sel:6, invert:1, c:3, outsel:6 | 10 |
+| 0x1be | fdivgc | 4 | a:5, b:5, d:5, af:2, bf:2, df:2, rm:3, cs:3, sel:6, invert:1, c:3, outsel:6 | 10 |
+| 0x1bf | fsqrtgc | 4 | a:5, b:5, d:5, af:2, bf:2, df:2, rm:3, cs:3, sel:6, invert:1, c:3, outsel:6 | 10 |
+| 0x1c0 | frecipgc | 4 | a:5, b:5, d:5, af:2, bf:2, df:2, rm:3, cs:3, sel:6, invert:1, c:3, outsel:6 | 10 |
+| 0x1c1 | frsqrtgc | 4 | a:5, b:5, d:5, af:2, bf:2, df:2, rm:3, cs:3, sel:6, invert:1, c:3, outsel:6 | 10 |
+
+### Mixed floating-point guards
+
+FADD, FSUB, FMUL, FDIV, FSQRT, FRECIP and FRSQRT have the same
+three-parcel GP and four-parcel GC field layout. Format fields 0/1
+select FP32/64; 2/3 are reserved on W64 for future W128 formats.
+Unary forms reserve B and BF as zero. Rounding 0–3 is explicit;
+4 selects U.rm; 5–7 are reserved. Validate all reserved fields
+before evaluating the guard. GP tests a single P bit; GC tests a
+six-bit group selector. Both use inversion and explicit Cs/Cd.
+Inverted C0 allows unconditional mixed execution. On a miss preserve
+D, Cd and U. On a hit, compute at exact source precisions and round
+once to destination precision; write D and contextual FP status
+and accumulate exceptions in U. GC additionally sets P0 by testing
+its output selector on the newly generated descriptive status;
+P1–P3 clear. Cs==Cd reads the old Cs before the write.
+
+For example (raw provisional operand order):
+
+```asm
+# FP32 A, FP64 B, FP32 D; use U.rm; guarded by C1.P0:
+fdivgp w0,w1,w2,0,1,0,4,c1,0,0,c2
+# Same division, guard on C1.P0, P0 output if any FP exception in
+# group 2 (invalid/divzero/overflow/underflow):
+fdivgc w0,w1,w2,0,1,0,4,c1,1,0,c2,47
+```
+
+FMA guards remain unallocated. The mixed implementation supports
+normal, subnormal, zero, infinity, NaN, overflow and underflow
+destinations without intermediate conversion/rounding.
 
 ### Uniform integer multiplication (later experimental allocation)
 

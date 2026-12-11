@@ -27,6 +27,18 @@ substitute for per-operation status without isolation. This is a semantic
 inspection, not a new differential kernel run. No change to the intentional
 C/U split is proposed implicitly.
 
+## Subsequent experimental updates
+
+The contextual C layout now reports all five FP exceptions locally,
+while retaining P0–P3 across contexts and sticky exceptions in U.
+Mixed FP GP/GC cover add/sub/mul/div/sqrt/recip/rsqrt, suppressing
+all architectural writes and FP exceptions on a skipped guard.
+The T4 two-path arithmetic and guarded reciprocal now have direct
+W forms; the overflow, div_errors and tiny_inexact kernels can use
+local C flags. Remaining gaps are MOV-POST, general status-triggered
+POST, and generalized fixed-point rescale/rounding. The tables below
+describe the historical design review rather than the latest inventory.
+
 ## Design connections (historical crosswalk)
 
 | Concept | T4 | Provisional W/C v2 |

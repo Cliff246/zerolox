@@ -2,8 +2,8 @@
 from enum import IntFlag
 from experiments.cpus.base import sx
 from .encoding import WIDTHS
-from .encoding_v2 import BINARY_FP, UNARY_FP, DRAFT_INTEGER, FORMS, WIDTHS_EXT, GUARD_OPS, decode
-from .zerolox_fp import unary_fp, binary_fp, divide, square_root, Status, arithmetic, compare_float, fused_multiply_add, relation
+from .encoding_v2 import BINARY_FP, UNARY_FP, DRAFT_INTEGER, FORMS, WIDTHS_EXT, GUARD_OPS, FP_GUARDS, decode
+from .zerolox_fp import unary_fp, binary_fp, divide, square_root, Status, arithmetic, compare_float, fused_multiply_add, relation, divide_mixed, square_root_mixed, reciprocal_mixed
 from .zerolox_wide import WideState, FP_EXCEPTIONS, integer_result
 
 class Condition(IntFlag):
@@ -137,6 +137,9 @@ class WideStateV2(WideState):
             self.registers[v['d']] = bits
             self.write_fp_status(v['c'], flags)
             machine._u_exceptions |= int(flags & FP_EXCEPTIONS)
+            return
+        if op in FP_GUARDS:
+            self.fp_guard(machine, v, *FP_GUARDS[op])
             return
         if op in DRAFT_INTEGER:
             self.draft_integer(v, *DRAFT_INTEGER[op])
@@ -301,6 +304,36 @@ class WideStateV2(WideState):
                 self.bitop(GUARD_OPS[v['op']],v)
         else:
             self.bitop(op,v)
+
+    def fp_guard(self, machine, v, operation, family):
+        # Validate the encoding even if the runtime guard would skip.
+        unary = operation in ('fsqrt', 'frecip', 'frsqrt')
+        if any(v[k] > 1 for k in ('af','bf','df')) or v['rm'] > 4:
+            raise ValueError('reserved FP guard format or rounding mode')
+        if unary and (v['b'] or v['bf']):
+            raise ValueError('reserved unary FP guard operand')
+        old = self.read_c(v['cs'])
+        hit = (bool(old & (1 << v['bit'])) if family == 'gp'
+               else group_hit(old, v['sel']))
+        if hit == bool(v['invert']):
+            return
+        a, b = (self.registers[v[k]] for k in ('a','b'))
+        af, bf, df = (v[k] for k in ('af','bf','df'))
+        rm = machine.u_rounding if v['rm'] == 4 else v['rm']
+        if operation == 'fdiv':
+            bits, flags = divide_mixed(a, b, (af,bf,df), rm)
+        elif operation == 'frecip':
+            bits, flags = reciprocal_mixed(a, af, df, rm)
+        elif operation in ('fsqrt','frsqrt'):
+            bits, flags = square_root_mixed(a, af, df, rm, reciprocal=operation == 'frsqrt')
+        else:
+            bits, flags = arithmetic(operation, a, b, (af,bf,df), rm)
+        status = fp_condition(flags)
+        if family == 'gc':
+            status |= int(group_hit(status, v['outsel']))
+        self.registers[v['d']] = bits
+        self.write_c(v['c'], status)
+        machine._u_exceptions |= int(flags & FP_EXCEPTIONS)
 
     def product_division_result(self, v, operation, widths, signs):
         aw, bw, dw = widths

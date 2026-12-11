@@ -235,9 +235,13 @@ def fused_multiply_add(left, right, addend, formats, rounding=0):
 
 
 def divide(left, right, fmt_index, rounding):
-    fmt = FORMATS[fmt_index]
-    sa, ka, a = fmt.unpack(left)
-    sb, kb, b = fmt.unpack(right)
+    return divide_mixed(left, right, (fmt_index,) * 3, rounding)
+
+
+def divide_mixed(left, right, formats, rounding):
+    af, bf, fmt = (FORMATS[index] for index in formats)
+    sa, ka, a = af.unpack(left)
+    sb, kb, b = bf.unpack(right)
     sign = sa != sb
     flags = Status(0)
     if ka.endswith('nan') or kb.endswith('nan'):
@@ -258,8 +262,12 @@ def divide(left, right, fmt_index, rounding):
 
 
 def square_root(operand, fmt_index, rounding, *, reciprocal=False):
-    fmt = FORMATS[fmt_index]
-    sign, kind, value = fmt.unpack(operand)
+    return square_root_mixed(operand, fmt_index, fmt_index, rounding, reciprocal=reciprocal)
+
+
+def square_root_mixed(operand, af, df, rounding, *, reciprocal=False):
+    fmt = FORMATS[df]
+    sign, kind, value = FORMATS[af].unpack(operand)
     flags = Status(0)
     if kind == 'zero':
         bits = fmt.pack(sign, fmt.exponent_mask if reciprocal else 0)
@@ -272,14 +280,15 @@ def square_root(operand, fmt_index, rounding, *, reciprocal=False):
     elif kind == 'inf':
         bits = fmt.pack(False, 0 if reciprocal else fmt.exponent_mask)
     else:
-        # Every positive finite same-format square root is normal. Scale its
-        # square into significand units and round by an exact midpoint test.
+        # Round the exact square root (or reciprocal square root) directly
+        # to the destination quantum. Mixed narrowing may be subnormal or
+        # overflow; no intermediate FP rounding is performed.
         if reciprocal:
             value = 1 / value
         exponent = value.numerator.bit_length() - value.denominator.bit_length()
         if value < scale(1, exponent):
             exponent -= 1
-        quantum = exponent // 2 - fmt.fraction_bits
+        quantum = max(1 - fmt.bias, exponent // 2) - fmt.fraction_bits
         squared = value / scale(1, 2 * quantum)
         n, d = squared.numerator, squared.denominator
         root = isqrt(n // d)
@@ -289,8 +298,16 @@ def square_root(operand, fmt_index, rounding, *, reciprocal=False):
             if rounding == 3 or (rounding == 0 and
                     (4*n > midpoint or (4*n == midpoint and root % 2))):
                 root += 1
-        bits, _ = fmt.round_finite(False, scale(root, quantum))
+        bits, final_flags = fmt.round_finite(False, scale(root, quantum), rounding)
+        flags |= final_flags
+        if flags & Status.INEXACT and classify(fmt, bits) & (Status.ZERO | Status.SUBNORMAL):
+            flags |= Status.UNDERFLOW
     return bits, classify(fmt, bits) | flags
+
+
+def reciprocal_mixed(operand, af, df, rounding):
+    source = FORMATS[af]
+    return divide_mixed(source.pack(False, source.bias), operand, (af, af, df), rounding)
 
 
 def unary_fp(op, operand, index, rounding):

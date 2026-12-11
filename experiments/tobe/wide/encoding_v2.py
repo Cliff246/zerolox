@@ -141,6 +141,19 @@ for i, operation in enumerate(('mullo', 'mulhi', 'div', 'rem')):
 form('qmul15', 0x18e, 2, a=5,b=5,d=5,c=3)
 form('qcmpw', 0x1b3, 2, a=5,b=5,c=3)
 
+# Same operand/control layout for all seven operations. Unary forms reserve
+# B and BF as zero. Formats 0/1 are FP32/64; 2/3 reserved for W128.
+FP_GUARDS = {}
+for i, operation in enumerate(('fadd', 'fsub', 'fmul', 'fdiv', 'fsqrt', 'frecip', 'frsqrt')):
+    for family, base, parcels, fields in (
+        ('gp', 0x1b4, 3, dict(a=5,b=5,d=5,af=2,bf=2,df=2,rm=3,cs=3,bit=2,invert=1,c=3)),
+        ('gc', 0x1bb, 4, dict(a=5,b=5,d=5,af=2,bf=2,df=2,rm=3,cs=3,sel=6,invert=1,c=3,outsel=6)),
+    ):
+        name = operation + family
+        form(name, base+i, parcels, **fields)
+        FP_GUARDS[name] = operation, family
+
+
 form('fdiv', 0x18f, 2, a=5, b=5, d=5, fmt=1, rounding=2, c=3)
 form('fsqrt', 0x190, 2, a=5, d=5, fmt=1, rounding=2, c=3)
 
