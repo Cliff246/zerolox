@@ -128,7 +128,7 @@ duplicate nonzero destinations; zero destinations discard writes. Source
 
 | Space | Decision |
 | --- | --- |
-| Major `05` pushp and `09` popp | Retired one-parcel slots. Fault. |
+| Major `05`, `09` | Unassigned, available for allocation. Fault until assigned. |
 | Major `14` reserved ret | Unassigned format. Fault. |
 | Remaining ordinary majors `3B–3F` | Unassigned. Fault. These numbers are ordinary opcodes, not compact class numbers. |
 | Major classes `09–1F` | Unassigned. Fault. |

@@ -45,11 +45,9 @@ majors:
 	1 | push8	|			|
 	1 | push16	|			|
 	1 | push32	|			|
-	1 | retired pushp slot | Faults on ZLX-1.
 	1 | pop8	|			|
     1 | pop16	|			|
 	1 | pop32	|			|
-	1 | retired popp slot  | Faults on ZLX-1.
 	2 | get16	|			|
 	3 | get32	|			|
     2 | push3, pop3 | 5_556 | Three registers with independent widths.

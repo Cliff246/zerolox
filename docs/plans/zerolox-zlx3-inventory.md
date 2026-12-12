@@ -21,7 +21,7 @@ R encodings follow [master wire forms](../wire-forms.md); see the
 
 Each major/class/minor counts once; type selectors, FP aliases, and
 operand-dependent mnemonic aliases do not add encoded forms.
-Reserved/retired slots and the fourteen future FP majors are excluded.
+Unassigned and reserved slots are excluded.
 
 ## Encoding-space occupancy
 
@@ -34,8 +34,8 @@ Minor headers use five opcode bits plus the family tag.
 | Ordinary major assignments | 212 / 1024 |
 | Major slots occupied by compact classes | 224 / 1024 |
 | Active major slots (including classes) | 436 / 1024 (42.58%) |
-| Retired/reserved ordinary majors | 17 |
-| Unallocated major slots | 571 |
+| Reserved ordinary majors | 15 |
+| Unallocated major slots | 573 |
 | Active minor slots | 31 / 32 |
 | Unallocated minor slots | 1 |
 

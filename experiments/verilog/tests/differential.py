@@ -163,7 +163,8 @@ def cases():
     yield "last-byte", image(*wide_get(8, 0xfffff), major(1, 8), mem_word(0, 8, 0),
                              major(0, 8), mem_word(0, 9, 0), STOP)
     bad = {
-        "retired-popp": [major(9)],
+        "unallocated-major-05": [major(5)],
+        "unallocated-major-09": [major(9)],
         "reserved-major": [major(20)],
         "reserved-minor": [minor(22)],
         "unknown-minor": [minor(31)],

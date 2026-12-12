@@ -40,7 +40,7 @@ def vectors(rng):
                 b = 0
             yield f'minor {opcode:02x}', raw(minor(opcode, a, b))
         for op in MAJOR:
-            if op in ('pushp', 'popp', 'reserved'):
+            if op is None or op == 'reserved':
                 continue
             left = 8
             second = rng.randrange(65536)

@@ -8,7 +8,7 @@ from experiments.tobe.assembler.opcodes import MINOR, MAJOR_CLASS
 from .encoding import WIDE_OPS, TRANSFERS
 from .encoding_v2 import FORMS, RESERVED_FP_2008
 
-R_MAJOR = {i: name for i, name in enumerate(MAJOR) if name not in ('pushp','popp','reserved')}
+R_MAJOR = {i: name for i, name in enumerate(MAJOR) if name is not None and name != 'reserved'}
 R_MINOR = {code: name for name, code in MINOR.items() if code not in TRANSFERS}
 R_CLASS = {code: name for name, code in MAJOR_CLASS.items()}
 W_MINOR = {code: f'{name} ({TRANSFERS[code]})' for name, code in MINOR.items() if code in TRANSFERS}
@@ -26,7 +26,7 @@ def render():
     ordinary = len(R_MAJOR) + len(W_MAJOR)
     class_slots = len(R_CLASS) * 32
     active = ordinary + class_slots
-    reserved = len(MAJOR) - len(R_MAJOR) + len(RESERVED_FP_2008)
+    reserved = MAJOR.count('reserved') + len(RESERVED_FP_2008)
     minors = len(R_MINOR) + len(W_MINOR)
     lines = [
         '# ZLX-3 provisional combined ISA inventory', '',
@@ -47,7 +47,7 @@ def render():
         f'| **Combined** | **{r+w}** |', '',
         'Each major/class/minor counts once; type selectors, FP aliases, and',
         'operand-dependent mnemonic aliases do not add encoded forms.',
-        'Reserved/retired slots and the fourteen future FP majors are excluded.', '',
+        'Unassigned and reserved slots are excluded.', '',
         '## Encoding-space occupancy', '',
         'Major headers use ten opcode bits plus the family tag. Compact major',
         'classes each consume one entire 32-value block in the ten-bit space.',
@@ -56,7 +56,7 @@ def render():
         f'| Ordinary major assignments | {ordinary} / 1024 |',
         f'| Major slots occupied by compact classes | {class_slots} / 1024 |',
         f'| Active major slots (including classes) | {active} / 1024 ({active/1024:.2%}) |',
-        f'| Retired/reserved ordinary majors | {reserved} |',
+        f'| Reserved ordinary majors | {reserved} |',
         f'| Unallocated major slots | {1024-active-reserved} |',
         f'| Active minor slots | {minors} / 32 |',
         f'| Unallocated minor slots | {32-minors} |', '',

@@ -4,7 +4,7 @@ from ..base import *
 AC,SP,RP=map(R,range(1,4))
 
 # Current ISA wire values from ISA_zerolox.h / ISA_zerolox.c at master.
-MAJOR='ld st push8 push16 push32 pushp pop8 pop16 pop32 popp get16 get32 addi bneq beq blt bge bltu bgeu jlink reserved jcall jret add sub sll srl sra xor or and slli srli srai xori andi ori sext anda xora ora aand axor aor clt cge cltu cgeu ceq cneq j andn extb bcall21 blink21 b21 addpc push3 pop3'.split()
+MAJOR=[None if name == '-' else name for name in 'ld st push8 push16 push32 - pop8 pop16 pop32 - get16 get32 addi bneq beq blt bge bltu bgeu jlink reserved jcall jret add sub sll srl sra xor or and slli srli srai xori andi ori sext anda xora ora aand axor aor clt cge cltu cgeu ceq cneq j andn extb bcall21 blink21 b21 addpc push3 pop3'.split()]
 ALU={k.lower():v for k,v in O.__members__.items() if v.value in range(3,17)}; ALU['cneq']=O.CNE
 BR={'bneq':O.CNE,'beq':O.CEQ,'blt':O.CLT,'bge':O.CGE,'bltu':O.CLTU,'bgeu':O.CGEU}
 from .settings import FrontendSettings
@@ -87,7 +87,7 @@ class ZeroloxFrontend:
         if cls>1 or idx>=len(MAJOR): raise ValueError(f'reserved major {idx}')
         name=MAJOR[idx]
         one={'push8','push16','push32','pop8','pop16','pop32','j','jlink','jcall','jret','addpc','anda','xora','ora','aand','axor','aor'}
-        if name in ('pushp','popp','reserved'): raise ValueError('retired or reserved')
+        if name is None or name == 'reserved': raise ValueError('unassigned or reserved major')
         size=2 if name in one else 6 if name=='get32' else 4
         q=Builder(pc,size); s=self.parcel(pc+2) if size>=4 else 0
         field_s=R((s>>6)&31); dst=R(s>>11); field_f=R((s>>1)&31); direction=s&1

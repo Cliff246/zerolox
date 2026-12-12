@@ -322,7 +322,7 @@ class ExecutionTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('overlapping w4', result.stdout + result.stderr)
 
-    def test_retired_memory_encodings_fault(self):
+    def test_unassigned_memory_encodings_fault(self):
         memory_forms = (
             'n.ld.32 t0, [t1]', 'n.st.32 t0, [t1]',
             'm.lda.32 [t0]', 'm.ald.32 t0, [ac]', 'm.ldsa.32 0', 'm.ldplus.32 t0, 1',
@@ -335,11 +335,11 @@ class ExecutionTests(unittest.TestCase):
                 result = self.execute(raw, 1)
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn('TODO[', result.stdout + result.stderr)
-        for opcode in (5, 9):  # Former pushp and popp slots.
+        for opcode in (5, 9):  # Unallocated major slots.
             with self.subTest(opcode=opcode):
                 result = self.execute((opcode << 6).to_bytes(2, 'little'), 1)
                 self.assertNotEqual(result.returncode, 0)
-                self.assertIn('TODO[', result.stdout + result.stderr)
+                self.assertIn('could not decode instruction', result.stdout + result.stderr)
 
     def test_call_and_link_results(self):
         for call in ('bcall10', 'bcall21'):
