@@ -12,8 +12,11 @@ from experiments.tobe.wide.encoding import (
 )
 R_TARGET = 'zerolox1-emu-v6'
 
+# Master ISA minor names; keep experimental spellings for existing sources.
+TRANSFER_ALIASES = {'mvw': 'movew', 'wmv': 'movez', 'wmvw': 'movein'}
 SIZES = {**{op: parcels * 2 for op, parcels in WIDE_OPS.values()},
-         **dict.fromkeys(TRANSFERS.values(), 2)}
+         **dict.fromkeys(TRANSFERS.values(), 2),
+         **dict.fromkeys(TRANSFER_ALIASES, 2)}
 SELECT_CODES = {
     'eq': 0, 'ne': 1, 'lt': 2, 'gt': 3, 'unordered': 4,
     'carry': 5, 'signed_overflow': 6, 'overflow': 7,
@@ -173,6 +176,7 @@ def memory(op, modes, args, symbols, pc):
 
 def encode(record, symbols, pc):
     op, *modes = record['operation'].split('.')
+    op = TRANSFER_ALIASES.get(op, op)
     args = record['args']
     try:
         if op in FP_OPS:

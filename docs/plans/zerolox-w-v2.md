@@ -115,9 +115,9 @@ signed parcel counts in the wire encoding. Memory displacements instead use sign
 
 | Minor | Operation | Parcels |
 |---|---|---:|
-| 0x16 | movew | 1 |
-| 0x17 | movez | 1 |
-| 0x18 | movein | 1 |
+| 0x16 | mvw (movew) | 1 |
+| 0x17 | wmv (movez) | 1 |
+| 0x18 | wmvw (movein) | 1 |
 
 ### New major forms
 

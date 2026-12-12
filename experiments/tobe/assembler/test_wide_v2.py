@@ -21,6 +21,24 @@ class V2AssemblerTest(unittest.TestCase):
             self.assertEqual(int.from_bytes(code[:2],'little')>>6,form.opcode)
             Machine(code,ZLX3_V2,memory_size=64).step()
 
+    def test_master_transfer_minor_spellings(self):
+        build = lambda src: v2.build_image(v2.assemble(src))
+        for opcode, canonical, alias in (
+            (0x16,'mvw w2,w1','movew w2,w1'),
+            (0x17,'wmv t0,w2','movez t0,w2'),
+            (0x18,'wmvw w3,t0','movein w3,t0'),
+        ):
+            code = build(canonical)
+            self.assertEqual(code,build(alias))
+            self.assertEqual(len(code),2)
+            self.assertEqual(int.from_bytes(code,'little')>>11,opcode)
+        cpu = Machine(build('mvw w2,w1\nwmv t0,w2\nwmvw w3,t0'), ZLX3_V2)
+        cpu.wide.registers[1] = 0xfedcba9876543210
+        cpu.run()
+        self.assertEqual(cpu.wide.registers[2],0xfedcba9876543210)
+        self.assertEqual(cpu.read_r(8),0x76543210)
+        self.assertEqual(cpu.wide.registers[3],0x76543210)
+
     def test_inherited_r_and_w_memory(self):
         code = v2.build_image(v2.assemble("""
             get t0, 0x100

@@ -23,6 +23,25 @@ Each major/class/minor counts once; type selectors, FP aliases, and
 operand-dependent mnemonic aliases do not add encoded forms.
 Reserved/retired slots and the fourteen future FP majors are excluded.
 
+## Encoding-space occupancy
+
+Major headers use ten opcode bits plus the family tag. Compact major
+classes each consume one entire 32-value block in the ten-bit space.
+Minor headers use five opcode bits plus the family tag.
+
+| Space | Slots |
+|---|---:|
+| Ordinary major assignments | 212 / 1024 |
+| Major slots occupied by compact classes | 224 / 1024 |
+| Active major slots (including classes) | 436 / 1024 (42.58%) |
+| Retired/reserved ordinary majors | 17 |
+| Unallocated major slots | 571 |
+| Active minor slots | 31 / 32 |
+| Unallocated minor slots | 1 |
+
+Major slots in active class blocks include operand-dependent reserved
+patterns; the block is not available for unrelated major opcodes.
+
 ## Inherited R ordinary majors
 
 | 10-bit opcode | Operation |
@@ -129,13 +148,13 @@ Reserved/retired slots and the fourteen future FP majors are excluded.
 | 0x1d | icx |
 | 0x1e | icy |
 
-## W transfer minors
+## W transfer minors (master name and bench alias)
 
 | 5-bit opcode | Operation |
 |---|---|
-| 0x16 | movew |
-| 0x17 | movez |
-| 0x18 | movein |
+| 0x16 | mvw (movew) |
+| 0x17 | wmv (movez) |
+| 0x18 | wmvw (movein) |
 
 ## W/C/U ordinary majors
 
