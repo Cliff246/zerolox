@@ -42,6 +42,12 @@ def render_new(op,v,pc):
         rm = v.get('rm', 4)
         suffix = '' if rm == 4 else '.' + ('rne','rtz','rdn','rup')[rm]
         return name + width + suffix + ' ' + ', '.join(args) + flag(v['c'])
+    if op in ('ldsw','ldwx','stwx'):
+        width = ((8,16,32,64) if op == 'ldsw' else WIDTHS_EXT)[v['width']]
+        mode = '.s' if op == 'ldwx' and v['signed'] else ''
+        offset = sx(v['disp'],9 if op == 'ldsw' else 16)
+        reg = w(v['a' if op == 'stwx' else 'd'])
+        return f'{op}.{width}{mode} {reg}, [r{v["base"]}, {offset}]'
     if op in FORMS and (FORMS[op].opcode >= 0x180 or 0x15a <= FORMS[op].opcode <= 0x15f):
         return op+' '+', '.join(w(x) if k in ('a','b','d','e','f') else
                                 c(x) if k in ('c','cs') else str(x) for k,x in v.items())

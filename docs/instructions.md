@@ -1,5 +1,8 @@
 currently_in:
 
+See the [combined provisional ZLX-3 inventory](plans/zerolox-zlx3-inventory.md):
+ZLX-3 retains the complete ZLX-1 R instruction set alongside W/C/U.
+
 See [Zerolox-1 wire forms](wire-forms.md) for parcel layouts and opcode assignments
 and the [provisional calling convention](calling-convention.md) for register and stack roles.
 

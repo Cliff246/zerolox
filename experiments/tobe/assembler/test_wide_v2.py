@@ -12,6 +12,7 @@ class V2AssemblerTest(unittest.TestCase):
             for k,n in form.fields:
                 if k in ('c','cs') or name.startswith('pbool') and k in ('a','b','e'):args.append('c0')
                 elif k in ('a','b','d','e','f'):args.append('w0')
+                elif k=='base':args.append('z0')
                 else:args.append('0')
             source=name+' '+', '.join(args)
             obj=v2.assemble(source)
@@ -19,6 +20,58 @@ class V2AssemblerTest(unittest.TestCase):
             self.assertEqual(len(code),2*form.parcels)
             self.assertEqual(int.from_bytes(code[:2],'little')>>6,form.opcode)
             Machine(code,ZLX3_V2,memory_size=64).step()
+
+    def test_inherited_r_and_w_memory(self):
+        code = v2.build_image(v2.assemble("""
+            get t0, 0x100
+            get a0, 13
+            get a1, 27
+            mv01 a1,a0
+            mv01r t1,t2
+            icx t1,t2
+            icy t2,t1
+            ldsw.8 w0,[t0,1]
+            movwt w0,w1,8,9,c1
+            ldsw.24 w2,[t0,3]
+            ldw.48 w3,[t0,6]
+            fldw.f32 w4,[t0,12]
+            stwx.48 w3,[t0,20]
+            fstw.f32 w4,[t0,26]
+            movez a0,w0
+        """))
+        cpu = Machine(code,ZLX3_V2,memory_size=512)
+        cpu.wide.registers[1] = 0x123456789abc0000
+        cpu.memory[0x100:0x110] = bytes.fromhex('00 80 00 01 00 80 12 34 56 78 9a bc 01 00 80 7f')
+        cpu.run()
+        self.assertEqual([cpu.read_r(i) for i in range(4,8)],[27,13,13,27])
+        self.assertEqual(cpu.read_r(24),0xffffff80)
+        self.assertEqual(cpu.wide.registers[:5],[0xffffffffffffff80,0x123456789abcff80,
+            0xffffffffff800001,0xbc9a78563412,0x7f800001])
+        self.assertEqual(cpu.wide.read_c(1),Condition.LESS|Condition.NEGATIVE)
+        self.assertEqual(cpu._u_exceptions,0)
+        self.assertEqual(cpu.memory[0x114:0x11e],bytes.fromhex('12 34 56 78 9a bc 01 00 80 7f'))
+
+    def test_typed_moves_and_load_aliases(self):
+        build = lambda src: v2.build_image(v2.assemble(src))
+        self.assertEqual(build('fldw.f64 w1,[t0,-1]'),build('ldw.64 w1,[t0,-1]'))
+        self.assertEqual(build('fstw.f32 w1,[t0]'),build('stw.32 w1,[t0]'))
+        signed = build('ldsw.16 w1,[t0,-1]')
+        raw = build('ldw.16 w1,[t0,-1]')
+        self.assertEqual(signed[2:],raw[2:])
+        self.assertEqual(signed[0]&63,raw[0]&63)
+        cpu = Machine(build('movwt w0,w1,3,0,c1'),ZLX3_V2)
+        cpu.wide.registers[:2] = [0x12345678,0xabcdef00]
+        cpu.step()
+        self.assertEqual(cpu.wide.registers[1],0xabcdef78)
+        self.assertEqual(cpu.wide.read_c(1),Condition.GREATER|Condition.CARRY|Condition.SIGNED_OVERFLOW)
+        from experiments.tobe.wide.zerolox_reference import Fault
+        cpu = Machine(build('ldwx.48.s w1,[t0,-1]'),ZLX3_V2,memory_size=64)
+        cpu.wide.registers[1] = 0x1234
+        with self.assertRaises(Fault):
+            cpu.step()
+        self.assertEqual(cpu.wide.registers[1],0x1234)
+        with self.assertRaises(Error):
+            build('ldsw.8 w0,[t0,256]')
 
     def test_uniform_multiply(self):
         code = v2.build_image(v2.assemble("""

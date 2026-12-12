@@ -1,6 +1,6 @@
 """Experimental C v2 and additional scalar W execution semantics."""
 from enum import IntFlag
-from experiments.cpus.base import sx
+from experiments.cpus.base import sx, MASK
 from .encoding import WIDTHS
 from .encoding_v2 import BINARY_FP, UNARY_FP, DRAFT_INTEGER, FORMS, WIDTHS_EXT, GUARD_OPS, FP_GUARDS, Q_GUARDS, MOV_POST, q_width_fraction, decode
 from .zerolox_fp import unary_fp, binary_fp, divide, square_root, Status, arithmetic, compare_float, fused_multiply_add, relation, divide_mixed, square_root_mixed, reciprocal_mixed, FORMATS, classify, round_up
@@ -110,6 +110,39 @@ class WideStateV2(WideState):
                 return None
             return super().execute(machine,op,parcels)
         v=decode(op,parcels)
+        if op == 'movwt':
+            aw, dw = (self.width(v[k] & 7) for k in ('ad', 'dd'))
+            src = self.integer_value(v['a'], aw, False)
+            signed_src = sx(src, aw)
+            mask = (1 << dw) - 1
+            raw = (signed_src if v['ad'] & 8 else src) & mask
+            result = sx(raw, dw) if v['dd'] & 8 else raw
+            flags = relation(result, 0)
+            if result == 0:
+                flags |= Status.ZERO
+            if result < 0:
+                flags |= Status.NEGATIVE
+            if src > mask:
+                flags |= Status.CARRY
+            if not -(1 << (dw-1)) <= signed_src < (1 << (dw-1)):
+                flags |= Status.SIGNED_OVERFLOW
+            self.write_low(v['d'], raw, mask)
+            self.write_status(v['c'], flags)
+            return
+        if op in ('ldsw', 'ldwx', 'stwx'):
+            width = WIDTHS[v['width']] if op == 'ldsw' else self.width(v['width'])
+            size = width // 8
+            address = (machine.read_r(v['base']) + sx(v['disp'], 9 if op == 'ldsw' else 16)) & MASK
+            if op == 'stwx':
+                machine.check_mem(address, size)
+                raw = self.registers[v['a']] & ((1 << width) - 1)
+                machine.memory[address:address+size] = raw.to_bytes(size, 'little')
+            else:
+                raw = machine.read_mem(address, size)
+                if op == 'ldsw' or v['signed']:
+                    raw = sx(raw, width)
+                self.registers[v['d']] = raw & self.mask
+            return
         if op in ('funary', 'fbinary'):
             if op == 'funary':
                 if v['action'] >= len(UNARY_FP) or v['rm'] > 4:

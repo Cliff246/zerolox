@@ -201,6 +201,12 @@ form('ffused', 0x1a0, 3, a=5, b=5, e=5, d=5, af=2, bf=2, ef=2, df=2,
 form('funary', 0x1a1, 2, a=5, d=5, fmt=1, action=3, c=3, rm=3)
 form('fbinary', 0x1a2, 2, a=5, b=5, d=5, fmt=1, action=2, c=3)
 
+# Typed moves and R-addressed W memory. Signed loads extend to all of W.
+form('movwt', 0x1c9, 2, a=5,d=5,ad=4,dd=4,c=3)
+form('ldsw', 0x1ca, 2, base=5,d=5,width=2,disp=9)
+form('ldwx', 0x1cb, 3, base=5,d=5,width=3,signed=1,disp=16)
+form('stwx', 0x1cc, 3, base=5,a=5,width=3,disp=16)
+
 V2_OPS = {f.opcode:(name,f.parcels) for name,f in FORMS.items()}
 WIDTHS_EXT = (8,16,24,32,48,64,96,128)
 
@@ -222,6 +228,12 @@ def encode(name, **values):
     for key, n in f.fields:
         payload |= field(values[key],n) << offset
         offset += n
+    if name == 'ldsw':
+        # Same 5_529 memory layout as inherited LD and W LDW/STW.
+        off = values['disp']
+        first = (f.opcode << 6) | (values['base'] << 1)
+        second = ((off >> 4) << 11) | (values['width'] << 9) | (((off >> 1) & 7) << 6) | (values['d'] << 1) | (off & 1)
+        return first.to_bytes(2, 'little') + second.to_bytes(2, 'little')
     first = (f.opcode<<6) | ((payload & 31)<<1)
     words=[first]
     payload >>= 5
@@ -235,6 +247,11 @@ def decode(name, parcels):
     f = FORMS[name]
     if len(parcels)!=f.parcels or parcels[0]>>6!=f.opcode or parcels[0]&1:
         raise ValueError('invalid v2 form')
+    if name == 'ldsw':
+        first, second = parcels
+        return dict(base=(first >> 1) & 31,d=(second >> 1) & 31,
+                    width=(second >> 9) & 3,
+                    disp=((second >> 11) << 4) | (((second >> 6) & 7) << 1) | (second & 1))
     payload = ((parcels[0]>>1)&31) | sum(((p>>1)|((p&1)<<15))<<(5+16*i) for i,p in enumerate(parcels[1:]))
     values = {}
     for key,n in f.fields:

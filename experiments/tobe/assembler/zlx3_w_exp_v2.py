@@ -12,7 +12,7 @@ import linker
 import image
 from model import Error
 from values import expr
-from experiments.tobe.wide.encoding_v2 import FUSED_NAMES, UNARY_FP, BINARY_FP, FORMS, Q15_TYPE, encode as encode_form
+from experiments.tobe.wide.encoding_v2 import FUSED_NAMES, UNARY_FP, BINARY_FP, FORMS, Q15_TYPE, WIDTHS_EXT, encode as encode_form
 from experiments.tobe.wide.zerolox_reference import Machine, Fault, ZLX3_V2
 from experiments.tobe.wide.zerolox_bench import print_run
 
@@ -74,14 +74,63 @@ def extended_fp(record):
 def fp_compare_alias(op):
     return 'fcmp' + op[5:] if op.split('.')[0] == 'fcmpw' else op
 
+def memory_alias(op):
+    base, dot, mode = op.partition('.')
+    if dot and base in ('ldw','stw','ldsw','ldwx','stwx','fldw','fstw'):
+        if base in ('fldw','fstw') or mode in ('f32','f64'):
+            if base in ('ldsw','ldwx','stwx') or mode not in ('f32','f64'):
+                raise Error('FP memory requires raw .f32 or .f64')
+            return ('ldw' if base in ('ldw','fldw') else 'stw') + '.' + mode[1:]
+        if mode in ('24','48') or base in ('ldwx','stwx'):
+            return 'stwx' if base in ('stw','stwx') else 'ldwx'
+        if base == 'ldsw':
+            return 'ldsw'
+    return None
+
+def memory_form(record, symbols, pc):
+    op, _, mode = record['operation'].partition('.')
+    name = memory_alias(record['operation'])
+    if name not in ('ldsw','ldwx','stwx'):
+        return wide_operands.encode(dict(record, operation=name), symbols, pc)
+    signed = op == 'ldsw' or mode.endswith('.s')
+    mode = mode.removesuffix('.s').removesuffix('.u')
+    if mode not in tuple(str(n) for n in WIDTHS_EXT[:6]):
+        raise Error('invalid W64 memory width')
+    args = record['args']
+    wide_operands.count_args(op,args,2)
+    address = args[1]
+    if not (address.startswith('[') and address.endswith(']')):
+        raise Error('expected [R base, byte offset]')
+    fields = syntax.split_args(address[1:-1])
+    if not 1 <= len(fields) <= 2:
+        raise Error('expected [R base, byte offset]')
+    disp = expr(fields[1],symbols,pc) if len(fields)==2 else 0
+    n = 9 if name == 'ldsw' else 16
+    if not -(1 << (n-1)) <= disp < (1 << (n-1)):
+        raise Error(f'byte displacement must fit in signed {n} bits')
+    width = int(mode)
+    codes = (8,16,32,64) if name == 'ldsw' else WIDTHS_EXT[:6]
+    if width not in codes:
+        raise Error('invalid memory width for form')
+    vals = dict(base=wide_operands.register(fields[0],'r'),width=codes.index(width),disp=disp & ((1<<n)-1))
+    vals['a' if name == 'stwx' else 'd'] = wide_operands.register(args[0],'w')
+    if name == 'ldwx':
+        vals['signed'] = int(signed)
+    if name == 'stwx' and signed:
+        raise Error('store has no signedness mode')
+    return encode_form(name, **vals)
+
 def accepts(op):
     op = fp_compare_alias(op)
-    return op in FORMS or extended_fp_name(op) is not None or scalar_fp_alias(op) is not None or wide_operands.accepts(op)
+    return memory_alias(op) is not None or op in FORMS or extended_fp_name(op) is not None or scalar_fp_alias(op) is not None or wide_operands.accepts(op)
 
 def instruction_size(record):
     name=fp_compare_alias(record['operation'])
     if name != record['operation']:
         record = dict(record, operation=name)
+    alias = memory_alias(name)
+    if alias:
+        return FORMS[alias].parcels*2 if alias in FORMS else wide_operands.instruction_size(dict(record,operation=alias))
     if extended_fp_name(name):
         form, _ = extended_fp(record)
         return FORMS[form].parcels * 2
@@ -93,6 +142,8 @@ def encode(record,symbols,pc):
     if name != record['operation']:
         record = dict(record, operation=name)
     args=record['args']
+    if memory_alias(name):
+        return memory_form(record,symbols,pc)
     if extended_fp_name(name):
         form, values = extended_fp(record)
         return encode_form(form, **values)
@@ -122,11 +173,17 @@ def encode(record,symbols,pc):
     for (key,n),raw in zip(form.fields,args):
         if key in ('c','cs') or name.startswith('pbool') and key in ('a','b','e'):
             vals[key]=wide_operands.register(raw,'c')
+        elif key == 'base':
+            vals[key]=wide_operands.register(raw,'r')
         elif key in ('a','b','d','e','f'):
             vals[key]=wide_operands.register(raw,'w')
         else:
             value=expr(raw,symbols,pc)
-            if key=='disp':
+            if key=='disp' and name in ('ldsw','ldwx','stwx'):
+                if not -(1 << (n-1)) <= value < (1 << (n-1)):
+                    raise Error(f'byte displacement must fit in signed {n} bits')
+                value &= (1 << n)-1
+            elif key=='disp':
                 if value%2 or not -65536<=value<=65534:
                     raise Error('expected aligned signed 16-bit parcel displacement')
                 value=(value//2)&0xffff

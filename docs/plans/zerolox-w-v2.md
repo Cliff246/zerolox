@@ -57,19 +57,20 @@ old binaries assuming the prior FP layout need migration.
 
 ## Allocation
 
-34 retained major forms + 118 added major forms = 152; plus 3 retained
-transfer minors = 155 encoded instruction forms. Fourteen additional W128
+34 retained major forms + 122 added major forms = 156; plus 3 retained
+transfer minors = 159 W/C/U encoded instruction forms. The inherited 91 R
+forms bring the [combined ZLX-3 inventory](zerolox-zlx3-inventory.md) to 250. Fourteen additional W128
 FP majors are reserved, not counted as active. New allocations are
-provisional and local to the experiment. Added forms have 51 two-parcel,
-49 three-parcel and 18 four-parcel encodings. The existing R decode/ISA is not changed.
+provisional and local to the experiment. Added forms have 53 two-parcel,
+51 three-parcel and 18 four-parcel encodings. The existing R decode/ISA is not changed.
 
 New headers are opcode10 / F5 / major-tag0. Payload starts in P1.F,
 then proceeds through P2 and P3 F/S/T/X (bits 1–15, then bit 0), low
 field bits first. Spare payload bits must be zero. The raw encoder and
 assembler use the following exact order; field numbers are bit counts.
-For source assembly, W and C IDs use register tokens; all other fields
+For source assembly, W, C and R base IDs use register tokens; all other fields
 use integer expressions. Branch displacements are bytes in source,
-signed parcel counts in the wire encoding.
+signed parcel counts in the wire encoding. Memory displacements instead use signed bytes.
 
 ### Existing major forms
 
@@ -240,6 +241,35 @@ signed parcel counts in the wire encoding.
 | 0x1c6 | qdivgp | 3 | a:5, b:5, d:5, type:8, rm:3, cs:3, bit:2, invert:1, c:3, sat:1 | 1 |
 | 0x1c7 | qmulgc | 4 | a:5, b:5, d:5, type:8, rm:3, cs:3, sel:6, invert:1, c:3, outsel:6, sat:1 | 7 |
 | 0x1c8 | qdivgc | 4 | a:5, b:5, d:5, type:8, rm:3, cs:3, sel:6, invert:1, c:3, outsel:6, sat:1 | 7 |
+| 0x1c9 | movwt | 2 | a:5, d:5, ad:4, dd:4, c:3 | 0 |
+| 0x1ca | ldsw | 2 | base:5, d:5, width:2, disp:9 (inherited 5_529 layout) | 0 |
+| 0x1cb | ldwx | 3 | base:5, d:5, width:3, signed:1, disp:16 | 7 |
+| 0x1cc | stwx | 3 | base:5, a:5, width:3, disp:16 | 8 |
+
+### Typed integer move and W memory
+
+`movwt A,D,AD,DD,C` uses the existing four-bit integer descriptors:
+low three bits select 8, 16, 24, 32, 48 or 64 bits; bit three is signed.
+Extract the selected low source width, sign- or zero-extend according to AD,
+and truncate/write only the selected destination width. DD selects the
+interpretation for the descriptive result flags; upper destination bits
+remain unchanged. C records LT/EQ/GT, ZERO/NEGATIVE and the same unsigned
+and signed projection overflow tests as typed integer arithmetic. No
+predicate bank and no conversion opcode for floating-point types.
+
+`ldsw.8/16/32/64 Wd,[Rb,offset]` uses the exact LDW/STW compact memory
+layout (5_529), with a signed nine-bit byte offset and sign extension into
+the full W register. Existing LDW remains unsigned. `ldwx` and `stwx`
+provide signed 16-bit byte displacements and the extended integer width
+codes, including 24/48 bits. `ldw.24/48`, `ldsw.24/48` and
+`stw.24/48` select the extended forms automatically. Explicit
+`ldwx.24.s` selects a signed load, `ldwx.48` an unsigned load.
+Unaligned accesses use the existing little-endian memory rules; check the
+whole access before writing. No condition or U state changes on memory
+operations. `fldw.f32/f64` and `fstw.f32/f64` are assembler aliases of
+the existing raw 32/64-bit loads/stores (including preservation of NaN
+payloads). Fixed-point values can use the same raw integer memory forms.
+
 
 ### Mixed floating-point guards
 

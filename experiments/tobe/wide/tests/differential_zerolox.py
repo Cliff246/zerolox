@@ -26,7 +26,7 @@ def vectors(rng):
     for _ in range(32):
         for cls in range(2, 9):
             yield f'class {cls:02x}', raw(family(cls, rng.randrange(1 if 4 <= cls <= 6 else 0, 32), 8))
-        for opcode in range(27):
+        for opcode in range(31):
             if opcode in (0x16, 0x17, 0x18):
                 continue
             if 9 <= opcode <= 16:
@@ -35,7 +35,10 @@ def vectors(rng):
                     a = (a & ~7) | rng.randrange(8)
             else:
                 a = rng.randrange(32)
-            yield f'minor {opcode:02x}', raw(minor(opcode, a, 8))
+            b = rng.randrange(32) if opcode >= 27 else 8
+            if opcode == 28 and a == b and a != 0:
+                b = 0
+            yield f'minor {opcode:02x}', raw(minor(opcode, a, b))
         for op in MAJOR:
             if op in ('pushp', 'popp', 'reserved'):
                 continue

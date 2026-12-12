@@ -36,14 +36,15 @@ assert cpu.wide.registers[3] == 0x80
 assert cpu.parcels == 5
 ```
 
-See the [W/C instruction inventory](../../../docs/plans/zerolox-w-v2.md) for encodings and condition semantics.
+See the [combined R/W/C/U inventory](../../../docs/plans/zerolox-zlx3-inventory.md)
+for the full inherited and added ISA. See the [W/C instruction inventory](../../../docs/plans/zerolox-w-v2.md) for encodings and condition semantics.
 
 ## Verification
 
 - The unit suite runs the existing timing-model tests plus the new architectural
   tests, covering generation faults, FP special values and mixed rounding,
   carry/borrow chains, partial writes, W memory, and C control flow.
-- The optional differential runner compares 2,784 instruction cases across 87 R
+- The optional differential runner compares 2,912 instruction cases across 91 R
   opcode forms with the pinned C emulator. From the Zerolox repo root, build a
   reference shared object on Linux with:
 

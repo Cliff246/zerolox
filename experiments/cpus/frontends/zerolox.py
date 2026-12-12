@@ -61,6 +61,19 @@ class ZeroloxFrontend:
             elif op in (25,26):
                 if op==26: self.push(q,RP,2)
                 q.mv(RP,q.imm(clamp_pc(pc+2))); q.jump(target(imm10,10))
+            elif 27<=op<=30:
+                if op == 28:
+                    sources, dests = (R(24), R(25)), (R(a), R(b))
+                    if a == b and a != 0:
+                        raise ValueError('conflicting paired destinations')
+                else:
+                    sources = (R(a), R(b))
+                    dests = {27:(R(24),R(25)),29:(R(4),R(6)),30:(R(5),R(7))}[op]
+                temps = (q.tmp(), q.tmp())
+                for temp, src in zip(temps, sources):
+                    q.mv(temp, src)
+                for dst, temp in zip(dests, temps):
+                    q.mv(dst, temp)
             else: raise NotImplementedError(f'minor {op}')
             return q.finish()
         cls=f>>11; reg=R(b)
