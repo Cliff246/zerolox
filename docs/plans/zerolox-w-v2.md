@@ -21,11 +21,11 @@ hardware context tag. C0 remains a zero/sink.
 | 4 | LT | LT | LT |
 | 5 | EQ | EQ | EQ |
 | 6 | GT | GT | GT |
-| 7 | Unordered / no result | Unordered | Reserved |
+| 7 | Unordered / no result | Unordered | No result (divide by zero) |
 | 8 | Zero | Invalid operation | Zero |
 | 9 | Negative | Divide by zero | Negative |
-| 10 | Carry / borrow | Overflow | Carry / borrow (reserved by current Q producers) |
-| 11 | Signed overflow | Underflow | Saturation |
+| 10 | Carry / borrow | Overflow | Carry / borrow (integer ADD/SUB/NEG/ABS; zero for QMUL/QDIV) |
+| 11 | Signed overflow | Underflow | Signed range overflow (saturation if enabled) |
 | 12 | Reserved | NaN | Reserved |
 | 13 | Reserved | Infinity | Reserved |
 | 14 | Reserved | Subnormal | Reserved |
@@ -57,11 +57,11 @@ old binaries assuming the prior FP layout need migration.
 
 ## Allocation
 
-34 retained major forms + 114 added major forms = 148; plus 3 retained
-transfer minors = 151 encoded instruction forms. Fourteen additional W128
+34 retained major forms + 118 added major forms = 152; plus 3 retained
+transfer minors = 155 encoded instruction forms. Fourteen additional W128
 FP majors are reserved, not counted as active. New allocations are
 provisional and local to the experiment. Added forms have 51 two-parcel,
-47 three-parcel and 16 four-parcel encodings. The existing R decode/ISA is not changed.
+49 three-parcel and 18 four-parcel encodings. The existing R decode/ISA is not changed.
 
 New headers are opcode10 / F5 / major-tag0. Payload starts in P1.F,
 then proceeds through P2 and P3 F/S/T/X (bits 1–15, then bit 0), low
@@ -236,6 +236,10 @@ signed parcel counts in the wire encoding.
 | 0x1c2 | movpostw | 3 | a:5, e:5, f:5, d:5, type:4, c:3, mode:1, sel:6, action:2 | 1 |
 | 0x1c3 | fmovpost | 3 | a:5, e:5, f:5, d:5, type:4, c:3, mode:1, sel:6, action:2 | 1 |
 | 0x1c4 | qmovpost | 3 | a:5, e:5, f:5, d:5, type:8, c:3, mode:1, sel:3, action:2 | 0 |
+| 0x1c5 | qmulgp | 3 | a:5, b:5, d:5, type:8, rm:3, cs:3, bit:2, invert:1, c:3, sat:1 | 1 |
+| 0x1c6 | qdivgp | 3 | a:5, b:5, d:5, type:8, rm:3, cs:3, bit:2, invert:1, c:3, sat:1 | 1 |
+| 0x1c7 | qmulgc | 4 | a:5, b:5, d:5, type:8, rm:3, cs:3, sel:6, invert:1, c:3, outsel:6, sat:1 | 7 |
+| 0x1c8 | qdivgc | 4 | a:5, b:5, d:5, type:8, rm:3, cs:3, sel:6, invert:1, c:3, outsel:6, sat:1 | 7 |
 
 ### Mixed floating-point guards
 
@@ -324,6 +328,41 @@ qmovpost w0,w1,w1,w2,79,c1,0,1,0
 
 The original T4 affine clip is now expressible with MUL, ADD-POST,
 and MOV-POST. General status POST for arithmetic remains separate.
+
+### Uniform fixed-point multiplication and division
+
+QMUL and QDIV use the same eight-bit uniform Q descriptor for A, B
+and D. Each has a three-parcel GP and four-parcel GC encoding.
+The exact raw result is A*B/2^n for QMUL and A*2^n/B for QDIV.
+Round once in integer units of the same Q type: rm=0 nearest-even,
+1 toward zero, 2 down, 3 up, 4 U.rm; 5–7 reserved. Sat=1 clamps
+to the signed width, sat=0 wraps. Preserve destination upper bits.
+After rounding, bit 11 reports signed range overflow regardless of
+sat; bit 15 reports discarded fractional information. LT/EQ/GT,
+ZERO and NEG describe the stored value. QDIV by zero preserves D
+entirely and reports NO RESULT (bit 7), with no numeric result flags.
+No fixed-point operation changes sticky FP U. GC sets P0 from the
+fresh status via outsel. Guards sample old Cs, and a skipped guard
+preserves D, Cd and U; malformed format or rounding faults even
+when skipped.
+
+Signed integer ADD/SUB/NEG/ABS with uniform widths already perform
+same-scale Q arithmetic. Their relation, zero, negative and signed
+overflow bits use identical positions; optional saturation obeys
+the same signed range rule, and bit 15 is zero (exact arithmetic).
+Integer forms may additionally report unsigned carry/borrow in bit
+10. Signed-only scaled QMUL/QDIV clear that bit. Hence consumers
+can share the common flags without allocating redundant Q add/sub/
+neg/abs majors. The existing Q15 multiply uses mandatory saturation
+and nearest-even, and remains equivalent to generalized QMUL with
+type 79, rm=0, sat=1.
+
+```asm
+# Q15 multiply, unconditional with inverted C0, nearest-even, saturate
+qmulgp w0,w1,w2,79,0,c0,0,1,c1,1
+# Q15 division, guard on C2.P0; report P0 on no-result (bit 7)
+qdivgc w0,w1,w2,79,4,c2,1,0,c1,24,1
+```
 
 ### Uniform integer multiplication (later experimental allocation)
 

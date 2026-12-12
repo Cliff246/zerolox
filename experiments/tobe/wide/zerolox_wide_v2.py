@@ -2,8 +2,8 @@
 from enum import IntFlag
 from experiments.cpus.base import sx
 from .encoding import WIDTHS
-from .encoding_v2 import BINARY_FP, UNARY_FP, DRAFT_INTEGER, FORMS, WIDTHS_EXT, GUARD_OPS, FP_GUARDS, MOV_POST, q_width_fraction, decode
-from .zerolox_fp import unary_fp, binary_fp, divide, square_root, Status, arithmetic, compare_float, fused_multiply_add, relation, divide_mixed, square_root_mixed, reciprocal_mixed, FORMATS, classify
+from .encoding_v2 import BINARY_FP, UNARY_FP, DRAFT_INTEGER, FORMS, WIDTHS_EXT, GUARD_OPS, FP_GUARDS, Q_GUARDS, MOV_POST, q_width_fraction, decode
+from .zerolox_fp import unary_fp, binary_fp, divide, square_root, Status, arithmetic, compare_float, fused_multiply_add, relation, divide_mixed, square_root_mixed, reciprocal_mixed, FORMATS, classify, round_up
 from .zerolox_wide import WideState, FP_EXCEPTIONS, integer_result
 
 class Condition(IntFlag):
@@ -15,7 +15,7 @@ class Condition(IntFlag):
     # All four predicate bits have a common meaning in every context.
     FP_INVALID=ZERO; FP_DIVZERO=NEGATIVE
     FP_OVERFLOW=CARRY; FP_UNDERFLOW=SIGNED_OVERFLOW
-    Q_SATURATED=SIGNED_OVERFLOW; Q_INEXACT=INEXACT
+    Q_OVERFLOW=SIGNED_OVERFLOW; Q_SATURATED=Q_OVERFLOW; Q_INEXACT=INEXACT
 
 
 def fp_condition(flags):
@@ -59,9 +59,9 @@ class WideStateV2(WideState):
         self.write_c(index, fp_condition(flags))
 
     def write_q_status(self, index, flags):
-        # Fixed-point flags use the integer relation/sign positions, with
-        # signed overflow interpreted as saturation, plus discarded fraction.
-        self.write_c(index, (int(flags) & 0x8f7) << 4)
+        # Q shares the integer condition positions, plus fractional inexact.
+        # Overflow means the rounded value does not fit, independently of sat.
+        self.write_c(index, (int(flags) & 0x8ff) << 4)
 
     def read_status(self, index):
         return Status(int(self.read_c(index))>>4)
@@ -140,6 +140,9 @@ class WideStateV2(WideState):
             return
         if op in MOV_POST:
             self.mov_post(machine, op, v)
+            return
+        if op in Q_GUARDS:
+            self.q_guard(machine, v, *Q_GUARDS[op])
             return
         if op in FP_GUARDS:
             self.fp_guard(machine, v, *FP_GUARDS[op])
@@ -359,6 +362,48 @@ class WideStateV2(WideState):
         self.write_c(v['c'],status | int(hit))
         if op == 'fmovpost':
             machine._u_exceptions |= int(flags & FP_EXCEPTIONS)
+
+    def q_guard(self, machine, v, operation, family):
+        width, frac = q_width_fraction(v['type'])
+        if v['rm'] > 4:
+            raise ValueError('reserved Q rounding mode')
+        source = self.read_c(v['cs'])
+        hit = (bool(source & (1 << v['bit'])) if family == 'gp'
+               else group_hit(source, v['sel']))
+        if hit == bool(v['invert']):
+            return
+        a, b = (self.integer_value(v[k], width, True) for k in ('a','b'))
+        if operation == 'qdiv' and b == 0:
+            # Like integer division, there is no numerical result.
+            status = Condition.UNORDERED
+        else:
+            rm = machine.u_rounding if v['rm'] == 4 else v['rm']
+            numerator, denominator = ((a*b, 1 << frac) if operation == 'qmul'
+                                      else (a << frac, b))
+            negative = (numerator < 0) != (denominator < 0)
+            q, r = divmod(abs(numerator), abs(denominator))
+            magnitude = q + int(round_up(q, r, abs(denominator), negative, rm))
+            exact = -magnitude if negative else magnitude
+            mask = (1 << width)-1
+            limit = 1 << (width-1)
+            raw = self.narrow_integer(exact, width, True, v['sat'])
+            value = sx(raw,width)
+            flags = relation(value,0)
+            if value == 0:
+                flags |= Status.ZERO
+            if value < 0:
+                flags |= Status.NEGATIVE
+            if not -limit <= exact < limit:
+                flags |= Status.SIGNED_OVERFLOW
+            if r:
+                flags |= Status.INEXACT
+            # There is no independent unsigned carry in these signed-only
+            # rescaled operations. Q arithmetic never changes sticky FP U.
+            status = Condition(int(flags) << 4)
+            self.write_low(v['d'],raw,mask)
+        if family == 'gc':
+            status |= int(group_hit(status,v['outsel']))
+        self.write_c(v['c'],status)
 
     def fp_guard(self, machine, v, operation, family):
         # Validate the encoding even if the runtime guard would skip.

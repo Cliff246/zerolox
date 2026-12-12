@@ -153,6 +153,19 @@ def q_width_fraction(descriptor):
 
 form('qcmpw', 0x1b3, 2, a=5,b=5,c=3,type=8)
 
+# Both inputs and D share the eight-bit Q descriptor. Rounding and
+# saturation are explicit, with rm=4 selecting U.rm.
+Q_GUARDS = {}
+for i, operation in enumerate(('qmul','qdiv')):
+    for family, base, parcels, fields in (
+        ('gp', 0x1c5, 3, dict(a=5,b=5,d=5,type=8,rm=3,cs=3,bit=2,invert=1,c=3,sat=1)),
+        ('gc', 0x1c7, 4, dict(a=5,b=5,d=5,type=8,rm=3,cs=3,sel=6,invert=1,c=3,outsel=6,sat=1)),
+    ):
+        name = operation + family
+        form(name, base+i, parcels, **fields)
+        Q_GUARDS[name] = operation, family
+
+
 # MOV-POST shares one layout across numeric contexts. Mode 0 compares A
 # with E; mode 1 tests fresh descriptive flags, with E reserved zero.
 MOV_POST = ('movpostw', 'fmovpost', 'qmovpost')

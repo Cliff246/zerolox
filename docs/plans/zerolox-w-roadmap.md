@@ -6,7 +6,7 @@ reference for implemented experimental behavior.
 
 ## Count today
 
-The current experimental inventory has **151 active encoded forms** (148
+The current experimental inventory has **155 active encoded forms** (152
 major forms and three transfer minors), excluding the base R ISA. Fourteen
 W128 FP majors are reserved separately. Count encodings once, not each
 precision, mask, rounding mode or signedness value as a separate opcode.
@@ -19,7 +19,7 @@ See [the exact wire inventory](zerolox-w-v2.md).
 | Integer | Uniform add/sub/neg/abs/compare, multiply low/high, divide/remainder; mixed predicate and condition guards for add/sub/neg/abs and the four product/division operations; sized ADC/SBB | Typed MOV/conversion, carry-in guard if useful, POST coverage |
 | FP | FP32/64 add/sub/mul/div/sqrt, fused multiply-add signs, reciprocal/rsqrt/round/neg/abs/min/max/rem/mod, conversion and comparison; mixed GP/GC add/sub/mul/div/sqrt/recip/rsqrt | Broader POST, optional FMA guards and mixed formats for remaining applicable operations |
 | Bitwise | 32 scalar forms and binary bit guard | Workload-driven gaps, e.g. dynamic extract/insert; not compulsory |
-| Fixed point | Q15 multiply, compact Q15 POST, uniform Q comparison/MOV-POST (8/16/32-bit, arbitrary binary point) | Uniform Q multiply/divide guards, rescaling/conversions and accumulation rules |
+| Fixed point | Q15 multiply and compact POST; uniform Q comparison/MOV-POST and QMUL/QDIV GP/GC (8/16/32-bit, arbitrary binary point); integer ADD/SUB/NEG/ABS | Rescaling/conversions and accumulation rules |
 
 ## Orthogonal instruction forms
 
