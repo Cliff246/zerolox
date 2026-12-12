@@ -4,7 +4,7 @@ import random
 import struct
 import unittest
 
-from ..encoding_v2 import encode, WIDTHS_EXT
+from ..encoding_v2 import encode, decode, WIDTHS_EXT, Q15_TYPE, q_width_fraction
 from ..zerolox_fp import Status
 from ..zerolox_reference import Fault, Machine, ZLX3_V2
 from ..zerolox_wide_v2 import Condition as C
@@ -53,7 +53,7 @@ class MovPostTest(unittest.TestCase):
 
     def test_fixed_point(self):
         for a,b,action in itertools.product((-32768,-1,0,1,32767),(-32768,0,32767),range(3)):
-            cpu=run('qmovpost',[a&65535,b&65535,123,0xabcdef001234],sel=1,action=action)
+            cpu=run('qmovpost',[a&65535,b&65535,123,0xabcdef001234],type=Q15_TYPE,sel=1,action=action)
             cpu.step()
             hit=a<b
             expected=(123,min(32767,-a),0x1234)[action] if hit else a
@@ -61,6 +61,48 @@ class MovPostTest(unittest.TestCase):
             flags=C.LESS|C.NEGATIVE if a<0 else C.ZERO|C.EQUAL if a==0 else C.GREATER
             self.assertEqual(cpu.wide.read_c(1),flags|int(hit))
             self.assertEqual(cpu._u_exceptions,Status.UNDERFLOW)
+
+    def test_all_uniform_q_types_and_packed_selectors(self):
+        for size,width in enumerate((8,16,32)):
+            mask=(1<<width)-1
+            limit=1<<(width-1)
+            for n in range(width):
+                typ=(size<<6)|n
+                self.assertEqual(q_width_fraction(typ),(width,n))
+                compare=encode('qcmpw',a=0,b=1,c=1,type=typ)
+                self.assertEqual(len(compare),4)
+                for a,b,want in ((-limit,0,C.LESS),(limit-1,0,C.GREATER),(1,1,C.EQUAL)):
+                    m=Machine(compare,ZLX3_V2,memory_size=128)
+                    m.wide.registers[:2]=[a&mask,b&mask]
+                    m.step()
+                    self.assertEqual(m.wide.read_c(1),want)
+                # All six-bit group selectors, including the upper E extension.
+                for sel in range(64):
+                    for a in (-limit,0,limit-1):
+                        cpu=run('qmovpost',[a&mask,0,0x55,0xabcdef0123456789],
+                                type=typ,e=0,mode=1,sel=sel)
+                        raw=bytes(cpu.memory[:6])
+                        parcels=tuple(int.from_bytes(raw[i:i+2],'little') for i in range(0,6,2))
+                        self.assertEqual((parcels[1]>>1)&31,sel>>3)
+                        self.assertEqual(decode('qmovpost',parcels)['sel'],sel)
+                        flags=C.LESS|C.NEGATIVE if a<0 else C.EQUAL|C.ZERO if a==0 else C.GREATER
+                        hit=bool((int(flags)>>(4*(sel>>4)))&(sel&15))
+                        cpu.step()
+                        self.assertEqual(cpu.wide.read_c(1),flags|int(hit))
+                        self.assertEqual(cpu.wide.registers[3],
+                                         (0xabcdef0123456789&~mask)|((0x55 if hit else a)&mask))
+                # Compare-triggered minimum, including the saturating negative boundary.
+                cpu=run('qmovpost',[limit,0,1,0],type=typ,sel=1,action=1)
+                cpu.step()
+                self.assertEqual(cpu.wide.registers[3],limit-1)
+        # E high bits are reserved in the physical status-mode encoding.
+        code=bytearray(encode('qmovpost',a=0,e=0,f=2,d=3,type=Q15_TYPE,
+                              c=1,mode=1,sel=0x22,action=0))
+        code[2]|=0x20
+        with self.assertRaises(Fault): Machine(code,ZLX3_V2,memory_size=128).step()
+        for typ in (8,63,64+16,128+32,192,255):
+            code=encode('qcmpw',a=0,b=1,c=1,type=typ)
+            with self.assertRaises(Fault): Machine(code,ZLX3_V2,memory_size=128).step()
 
     def test_fp_classification_raw_moves_and_exception_policy(self):
         for fmt in (0,1):
@@ -95,7 +137,7 @@ class MovPostTest(unittest.TestCase):
 
     def test_two_bound_clamp(self):
         from ..applied.run import assemble
-        for op,kind in (('movpostw',11),('qmovpost',0),('fmovpost',1)):
+        for op,kind in (('movpostw',11),('qmovpost',Q15_TYPE),('fmovpost',1)):
             code=assemble(f'{op} w0,w1,w1,w3,{kind},c1,0,1,0\n'
                           f'{op} w3,w2,w2,w3,{kind},c2,0,4,0')
             self.assertEqual(len(code),12)
@@ -137,6 +179,9 @@ class MovPostTest(unittest.TestCase):
         for op in ('movpostw','fmovpost','qmovpost'):
             for options in (dict(action=3),dict(sel=16),dict(mode=1,e=1),
                             dict(type=15)):
+                if op=='qmovpost' and ('sel' in options or 'mode' in options):
+                    with self.assertRaises(ValueError):run(op,[0,1,2,3],**options)
+                    continue
                 cpu=run(op,[0,1,2,3],**options)
                 with self.assertRaises(Fault):cpu.step()
                 self.assertEqual(cpu.wide.registers[3],3)

@@ -12,7 +12,7 @@ import linker
 import image
 from model import Error
 from values import expr
-from experiments.tobe.wide.encoding_v2 import FUSED_NAMES, UNARY_FP, BINARY_FP, FORMS, encode as encode_form
+from experiments.tobe.wide.encoding_v2 import FUSED_NAMES, UNARY_FP, BINARY_FP, FORMS, Q15_TYPE, encode as encode_form
 from experiments.tobe.wide.zerolox_reference import Machine, Fault, ZLX3_V2
 from experiments.tobe.wide.zerolox_bench import print_run
 
@@ -113,6 +113,8 @@ def encode(record,symbols,pc):
     if name not in FORMS:
         return wide_operands.encode(record,symbols,pc)
     form=FORMS[name]
+    if name == "qcmpw" and len(args) == 3:
+        args = [*args, str(Q15_TYPE)]
     if (name == "fmulpost" or "sat" in dict(form.fields)) and len(args) == len(form.fields)-1:
         args = [*args, "0"]
     wide_operands.count_args(name,args,len(form.fields))

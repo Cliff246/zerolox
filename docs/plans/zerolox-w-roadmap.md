@@ -19,7 +19,7 @@ See [the exact wire inventory](zerolox-w-v2.md).
 | Integer | Uniform add/sub/neg/abs/compare, multiply low/high, divide/remainder; mixed predicate and condition guards for add/sub/neg/abs and the four product/division operations; sized ADC/SBB | Typed MOV/conversion, carry-in guard if useful, POST coverage |
 | FP | FP32/64 add/sub/mul/div/sqrt, fused multiply-add signs, reciprocal/rsqrt/round/neg/abs/min/max/rem/mod, conversion and comparison; mixed GP/GC add/sub/mul/div/sqrt/recip/rsqrt | Broader POST, optional FMA guards and mixed formats for remaining applicable operations |
 | Bitwise | 32 scalar forms and binary bit guard | Workload-driven gaps, e.g. dynamic extract/insert; not compulsory |
-| Fixed point | Q15 multiply, compact Q15 POST and Q15 comparison | General scale/rounding and accumulation rules |
+| Fixed point | Q15 multiply, compact Q15 POST, uniform Q comparison/MOV-POST (8/16/32-bit, arbitrary binary point) | Uniform Q multiply/divide guards, rescaling/conversions and accumulation rules |
 
 ## Orthogonal instruction forms
 
@@ -38,7 +38,7 @@ See [the exact wire inventory](zerolox-w-v2.md).
   arithmetic status. Publish pre-correction status and P0=match.
 - Implemented integer POST: fixed add/sub range forms and uniform
   comparison POST for add/sub/neg/abs. Scalar FP add/mul and Q15 POST exist.
-- Implemented typed MOV-POST across integer, FP and Q1.15, supporting
+- Implemented typed MOV-POST across integer, FP and uniform Q, supporting
   comparison or freshly generated status triggers.
 - Still needed: product/division POST and general arithmetic status-triggered POST;
   mixed comparison POST only where justified by workload/parcel budget.

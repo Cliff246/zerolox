@@ -12,7 +12,7 @@ C is a raw, untagged 16-bit operation-specific record. The producing
 instruction defines the layout; consumers select physical bits without a
 hardware context tag. C0 remains a zero/sink.
 
-| Bit | Predicate / integer | Floating point | Fixed point (Q1.15) |
+| Bit | Predicate / integer | Floating point | Fixed point (signed Q) |
 |---:|---|---|---|
 | 0 | P0 / POST decision | P0 / POST decision | P0 / POST decision |
 | 1 | P1 | P1 | P1 |
@@ -51,7 +51,7 @@ Mixed FP operations without a C destination continue to report via U.
 Masked `fcmpm` applies its raw mask to the FP layout.
 `selw` selector 7 again selects FP overflow (bit 10).
 `fcmpw` is an assembler alias of `fcmp` (mixed or uniform FP32/FP64);
-`qcmpw a,b,c` compares signed Q1.15 low halves; `cmpw` remains integer.
+`qcmpw a,b,c,type` compares a uniform signed Q type; `cmpw` remains integer.
 Raw C masks must be interpreted according to their producing operation;
 old binaries assuming the prior FP layout need migration.
 
@@ -218,7 +218,7 @@ signed parcel counts in the wire encoding.
 | 0x1b0 | mulhigc | 4 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, sel:6, invert:1, c:3, outsel:6, sat:1 | 6 |
 | 0x1b1 | divgc | 4 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, sel:6, invert:1, c:3, outsel:6, sat:1 | 6 |
 | 0x1b2 | remgc | 4 | a:5, b:5, d:5, ad:4, bd:4, dd:4, cs:3, sel:6, invert:1, c:3, outsel:6, sat:1 | 6 |
-| 0x1b3 | qcmpw | 2 | a:5, b:5, c:3 | 8 |
+| 0x1b3 | qcmpw | 2 | a:5, b:5, c:3, type:8 | 0 |
 | 0x1b4 | faddgp | 3 | a:5, b:5, d:5, af:2, bf:2, df:2, rm:3, cs:3, bit:2, invert:1, c:3 | 4 |
 | 0x1b5 | fsubgp | 3 | a:5, b:5, d:5, af:2, bf:2, df:2, rm:3, cs:3, bit:2, invert:1, c:3 | 4 |
 | 0x1b6 | fmulgp | 3 | a:5, b:5, d:5, af:2, bf:2, df:2, rm:3, cs:3, bit:2, invert:1, c:3 | 4 |
@@ -235,7 +235,7 @@ signed parcel counts in the wire encoding.
 | 0x1c1 | frsqrtgc | 4 | a:5, b:5, d:5, af:2, bf:2, df:2, rm:3, cs:3, sel:6, invert:1, c:3, outsel:6 | 10 |
 | 0x1c2 | movpostw | 3 | a:5, e:5, f:5, d:5, type:4, c:3, mode:1, sel:6, action:2 | 1 |
 | 0x1c3 | fmovpost | 3 | a:5, e:5, f:5, d:5, type:4, c:3, mode:1, sel:6, action:2 | 1 |
-| 0x1c4 | qmovpost | 3 | a:5, e:5, f:5, d:5, type:4, c:3, mode:1, sel:6, action:2 | 1 |
+| 0x1c4 | qmovpost | 3 | a:5, e:5, f:5, d:5, type:8, c:3, mode:1, sel:3, action:2 | 0 |
 
 ### Mixed floating-point guards
 
@@ -269,20 +269,42 @@ destinations without intermediate conversion/rounding.
 
 ### General MOV-POST
 
-Three majors share a six-byte layout: `movpostw` (integer), `fmovpost`
+Three majors share a six-byte operand/control structure: `movpostw` (integer), `fmovpost`
 (FP), `qmovpost` (fixed point). A, E, F and D are the primary source,
 comparison bound, replacement and destination. Integer type is a
 three-bit extended width plus bit 3 signedness; 96/128 fault on W64.
-FP type 0/1 selects FP32/64; other codes reserved. Q type 0 selects
-signed Q1.15 (other scales deferred). Operands have the same type;
-no conversion happens.
+FP type 0/1 selects FP32/64; other codes reserved. Q uses the
+eight-bit uniform descriptor described below. Operands have the same
+type; no conversion happens.
+
+#### Uniform Q descriptor
+
+Bits 7–6 select storage width (00=8, 01=16, 10=32, 11=64 reserved
+on ZLX-3); bits 5–0 are the number of fractional bits, strictly less
+than storage width. Signed raw integer x represents x * 2^(-fraction).
+All 56 width/fraction combinations on W64's supported Q8/Q16/Q32 types
+are legal; no independent per-operand types. Type 79 (0x4f) is signed
+Q15/Q0.15 in TI notation, conventionally also called Q1.15.
+`qcmpw a,b,c,type` fits two parcels; omitted type defaults to 79 in
+source syntax. Equal binary points reduce compare to signed raw compare.
+
+For QMOV-POST the descriptor expands to eight bits. The physical
+selector field contracts to three bits. In comparison mode E is a W
+register and sel is the LT/EQ/GT mask. In status mode E[2:0] carries
+sel[5:3], the selector field carries sel[2:0], and E[4:3] must be zero.
+The assembler retains the logical six-bit selector and w0 placeholder
+for E in status mode. This overlay occupies exactly 37 payload bits;
+QCOMPARE and QMOV-POST keep their two- and three-parcel lengths.
+The old experimental QMOV-POST wire encoding and QCMP binaries
+are incompatible; reassemble and migrate former Q15 type 0 to 79. Existing specialized QMUL15 forms
+are retained.
 
 Mode 0 tests the relation of the moved value to E against the low
-four bits of `sel` (upper bits reserved zero). Mode 1 reserves E=0
+four bits of `sel` (three for Q; upper bits reserved zero). Mode 1 logically reserves E=0 (the assembler overlays the Q wire field)
 and tests the freshly generated descriptive C using the usual six-bit
 group selector. Action 0 replaces with F, 1 negates, 2 preserves
 old D, 3 faults. Read all sources before any write. Integer negate
-wraps at its width; Q1.15 negate saturates (including -32768).
+wraps at its width; Q negate saturates at the selected signed width.
 Integer/Q write only the low selected width; FP writes the entire W
 with unused upper bits cleared, except preserve leaves all of D
 unchanged. FP MOV/negate are bit copies/sign flips and do not raise
@@ -297,7 +319,7 @@ movpostw w0,w1,w1,w2,11,c1,0,4,0
 # FP64 fallback on NaN (status group 3, NaN bit):
 fmovpost w0,w0,w1,w2,1,c1,1,49,0
 # Signed Q1.15 maximum:
-qmovpost w0,w1,w1,w2,0,c1,0,1,0
+qmovpost w0,w1,w1,w2,79,c1,0,1,0
 ```
 
 The original T4 affine clip is now expressible with MUL, ADD-POST,

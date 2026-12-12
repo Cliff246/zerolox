@@ -22,6 +22,11 @@ class V2Test(unittest.TestCase):
         for name,f in FORMS.items():
             for _ in range(250):
                 values={k:rng.randrange(1<<n) for k,n in f.fields}
+                if name=='qmovpost' and values['mode']:
+                    # Encoder/decoder expose logical E and six-bit selector,
+                    # not their overlapping physical wire fields.
+                    values['e']=0
+                    values['sel']=rng.randrange(64)
                 code=encode(name,**values)
                 words=tuple(int.from_bytes(code[i:i+2],'little') for i in range(0,len(code),2))
                 self.assertEqual(decode(name,words),values)
