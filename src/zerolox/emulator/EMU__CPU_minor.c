@@ -700,6 +700,12 @@ static const ZLX_EMU__CPU_operation_t minor_operations[ZLX_ISA_minor_operation_c
 
 ZLX_EMU__CPU_output_t ZLX_EMU_minor_execution(ZLX_EMU_Machine_t *machine, ZLX_ISA_Minor_t minor)
 {
+	if (!ZLX_EMU_is_opcode_available__CPU(machine->p__cpu,
+		ZLX_ISA_instruction_type_minor, minor.operation))
+	{
+		MY_FAULT("instruction not introduced in selected ISA");
+	}
+
 	ZLX_EMU__CPU_parameters_t parameters = {0};
 	if ((unsigned)minor.operation >= ZLX_ISA_minor_operation_count ||
 	    !minor_operations[minor.operation] ||

@@ -8,7 +8,12 @@
 
 
 
-ZLX_EMU_Machine_t *ZLX_EMU_init_Machine()
+ZLX_EMU_Machine_t *ZLX_EMU_init_Machine(void)
+{
+	return ZLX_EMU_init_version_Machine(1, ZLX_ISA_mode_r32);
+}
+
+ZLX_EMU_Machine_t *ZLX_EMU_init_version_Machine(unsigned _generation, ZLX_ISA_mode_t _mode)
 {
 	ZLX_EMU_Machine_t *machine = malloc(sizeof(ZLX_EMU_Machine_t));
 	if(!machine)
@@ -20,7 +25,7 @@ ZLX_EMU_Machine_t *ZLX_EMU_init_Machine()
 
 	machine->p__memory = memory;
 
-	ZLX_EMU__CPU_t *cpu = ZLX_EMU_init__CPU();
+	ZLX_EMU__CPU_t *cpu = ZLX_EMU_init_version__CPU(_generation, _mode);
 	if(!cpu)
 		MY_FAULT("cpu could not be allocated");
 	machine->p__cpu = cpu;
@@ -63,5 +68,6 @@ void ZLX_EMU_free_Machine(ZLX_EMU_Machine_t *_machine)
 	ZLX_EMU_free__CPU(_machine->p__cpu);
 	free(_machine);
 }
+
 
 

@@ -986,6 +986,12 @@ static const ZLX_EMU__CPU_operation_t major_operations[ZLX_ISA_major_operation_c
 //exact decoder postions to very
 ZLX_EMU__CPU_output_t ZLX_EMU_major_execution(ZLX_EMU_Machine_t *machine, ZLX_ISA_Major_t major)
 {
+	if (!ZLX_EMU_is_opcode_available__CPU(machine->p__cpu,
+		ZLX_ISA_instruction_type_major, major.operation))
+	{
+		MY_FAULT("instruction not introduced in selected ISA");
+	}
+
 	ZLX_EMU__CPU_parameters_t parameters = {0};
 	if ((unsigned)major.operation >= ZLX_ISA_major_operation_count ||
 	    !ZLX_ISA_major_encoding[major.operation].valid ||

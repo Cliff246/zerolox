@@ -66,6 +66,28 @@ ZLX_ISA_Instruction_t ZLX_EMU_decode_instruction(ZLX_EMU_Machine_t *machine)
 
 	uint16_t first_parcel = ZLX_EMU_read_16_Memory(machine->p__memory, cpu->program_counter);
 	parcels[0].parcel = first_parcel;
+
+	/* Validate the architectural identity before fetching operand parcels.
+	 * Unknown wire slots still follow the normal decoder fault path. */
+	if (first_parcel & 1)
+	{
+		unsigned operation = first_parcel >> 11;
+		if (operation < ZLX_ISA_minor_operation_count &&
+			!ZLX_EMU_is_opcode_available__CPU(cpu, ZLX_ISA_instruction_type_minor, operation))
+		{
+			MY_FAULT("could not decode: instruction not introduced in selected ISA");
+		}
+	}
+	else
+	{
+		ZLX_ISA_major_operation_t operation = ZLX_ISA_major_decoder[first_parcel >> 11][(first_parcel >> 6) & 31];
+		if (operation != ZLX_ISA_major_operation_invalid &&
+			!ZLX_EMU_is_opcode_available__CPU(cpu, ZLX_ISA_instruction_type_major, operation))
+		{
+			MY_FAULT("could not decode: instruction not introduced in selected ISA");
+		}
+	}
+
 	int count = 0;
 
 	if (ZLX_ISA_decode_instruction(&instruction, parcels, &count, 0))
@@ -83,11 +105,33 @@ ZLX_ISA_Instruction_t ZLX_EMU_decode_instruction(ZLX_EMU_Machine_t *machine)
 
 }
 
+bool ZLX_EMU_is_opcode_available__CPU(const ZLX_EMU__CPU_t *_cpu,
+	ZLX_ISA_instruction_type_t _type, unsigned _operation)
+{
+	return ZLX_ISA_get_opcode_version(_cpu->isa, _type, _operation).introduced != 0;
+}
+
 ZLX_EMU__CPU_t *ZLX_EMU_init__CPU(void)
 {
+	return ZLX_EMU_init_version__CPU(1, ZLX_ISA_mode_r32);
+}
+
+ZLX_EMU__CPU_t *ZLX_EMU_init_version__CPU(unsigned _generation, ZLX_ISA_mode_t _mode)
+{
+	ZLX_ISA_Version_t isa = ZLX_ISA_get_version(_generation, _mode);
+	if (!isa.valid)
+	{
+		MY_FAULT("invalid processor generation or ISA mode");
+	}
+	if (_mode == ZLX_ISA_mode_r64)
+	{
+		MY_FAULT("R64 CPU backend not implemented");
+	}
+
 	ZLX_EMU__CPU_t *cpu = calloc(1, sizeof(ZLX_EMU__CPU_t));
 	if(!cpu)
 		MY_FAULT("cpu failed to malloc");
+	cpu->isa = isa;
 	cpu->program_counter = 0;
 	for(int i = 0; i < 32; ++i)
 	{
@@ -144,3 +188,7 @@ void ZLX_EMU_set_regiser__CPU(ZLX_EMU__CPU_t *cpu, uint8_t id, uint32_t value)
 	}
 
 }
+
+
+
+

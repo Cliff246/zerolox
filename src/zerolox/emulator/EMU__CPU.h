@@ -6,6 +6,7 @@
 #include <stdbool.h>
 
 #include "isa/ISA_zerolox.h"
+#include "isa/ISA_versions.h"
 
 typedef struct ZLX_EMU_Machine ZLX_EMU_Machine_t; 
 
@@ -92,6 +93,7 @@ typedef ZLX_EMU__CPU_output_t (*ZLX_EMU__CPU_operation_t)(ZLX_EMU_Machine_t *mac
 
 typedef struct ZLX_EMU__CPU
 {
+	ZLX_ISA_Version_t isa;
 	uint32_t a__registers[32];
 	uint32_t program_counter;
 }ZLX_EMU__CPU_t;
@@ -112,6 +114,9 @@ ZLX_ISA_Instruction_t ZLX_EMU_decode_instruction(ZLX_EMU_Machine_t *machine);
 
 void ZLX_EMU_solve__CPU(ZLX_EMU__CPU_t *cpu, ZLX_EMU__CPU_output_t output, int instruction_size);
 ZLX_EMU__CPU_t *ZLX_EMU_init__CPU(void);
+ZLX_EMU__CPU_t *ZLX_EMU_init_version__CPU(unsigned _generation, ZLX_ISA_mode_t _mode);
+bool ZLX_EMU_is_opcode_available__CPU(const ZLX_EMU__CPU_t *_cpu,
+	ZLX_ISA_instruction_type_t _type, unsigned _operation);
 void ZLX_EMU_free__CPU(ZLX_EMU__CPU_t *cpu);
 
 
@@ -121,3 +126,4 @@ uint32_t ZLX_EMU_get_register__CPU(ZLX_EMU__CPU_t *cpu, uint8_t id);
 void ZLX_EMU_set_regiser__CPU(ZLX_EMU__CPU_t *cpu, uint8_t id, uint32_t value);
 
 #endif
+

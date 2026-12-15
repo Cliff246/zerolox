@@ -4,7 +4,7 @@
 
 int main(void)
 {
-	ZLX_EMU__CPU_t cpu = {0};
+	ZLX_EMU__CPU_t cpu = {.isa = ZLX_ISA_get_version(1, ZLX_ISA_mode_r32)};
 	ZLX_EMU_Machine_t machine = {.p__cpu = &cpu};
 	const uint32_t input = UINT32_C(0x87654321);
 	const ZLX_ISA_major_operation_t bases[] =
