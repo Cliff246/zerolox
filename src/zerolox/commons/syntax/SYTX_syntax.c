@@ -9,13 +9,13 @@
 
 ZLX_SYTX_Mnemonic_t ZLX_SYTX_mnemonics[] = 
 {
-	{.type = ZLX_ISA_instruction_type_minor, .form = ZLX_SYTX_pattern_form_2_register, .a__mnemonic = "mv", .opcode = ZLX_ISA_minor_operation_move},
+	{.type = ZLX_ISA_instruction_type_minor, .form = ZLX_SYTX_pattern_form_2_register, .a__mnemonic = "mv", .opcode = ZLX_ISA_minor_operation_mv},
 	{.type = ZLX_ISA_instruction_type_minor, .a__mnemonic = "add", .opcode = ZLX_ISA_minor_operation_add },
 	{.type = ZLX_ISA_instruction_type_minor, .a__mnemonic = "adda",.opcode = ZLX_ISA_minor_operation_adda},
 	{.type = ZLX_ISA_instruction_type_minor, .a__mnemonic = "sub", .opcode = ZLX_ISA_minor_operation_sub},
 	{.type = ZLX_ISA_instruction_type_minor, .a__mnemonic = "geta", .opcode = ZLX_ISA_minor_operation_geta}, 
 	{.type = ZLX_ISA_instruction_type_minor, .a__mnemonic = "get8", .opcode = ZLX_ISA_minor_operation_get8},
-	{.type = ZLX_ISA_instruction_type_minor, .a__mnemonic = "b", .opcode = ZLX_ISA_minor_operation_b}, 
+	{.type = ZLX_ISA_instruction_type_minor, .a__mnemonic = "b", .opcode = ZLX_ISA_minor_operation_b10},
 	{.type = ZLX_ISA_instruction_type_minor, .a__mnemonic = "baeqz", .opcode = ZLX_ISA_minor_operation_baeqz },
 	{.type = ZLX_ISA_instruction_type_minor, .a__mnemonic = "baneqz", .opcode = ZLX_ISA_minor_operation_baneqz},
 	{.type = ZLX_ISA_instruction_type_minor, .a__mnemonic = "lda", .opcode = ZLX_ISA_minor_operation_lda},  
@@ -37,26 +37,27 @@ ZLX_SYTX_Mnemonic_t ZLX_SYTX_mnemonics[] =
 	{.type = ZLX_ISA_instruction_type_major, .form = ZLX_SYTX_pattern_form_displacement, .a__mnemonic = "blink21", .opcode = ZLX_ISA_major_operation_blink21},
 	{.type = ZLX_ISA_instruction_type_major, .form = ZLX_SYTX_pattern_form_displacement, .a__mnemonic = "b21", .opcode = ZLX_ISA_major_operation_b21},
 	{.type = ZLX_ISA_instruction_type_major, .form = ZLX_SYTX_pattern_form_signed_immediate_pair,
-	 .a__mnemonic = "addi", .opcode = ZLX_ISA_major_operation_inc},
+	 .a__mnemonic = "addi", .opcode = ZLX_ISA_major_operation_inc_1},
 	{.type = ZLX_ISA_instruction_type_major, .form = ZLX_SYTX_pattern_form_signed_immediate_pair,
-	 .a__mnemonic = "get5", .opcode = ZLX_ISA_major_operation_get_pos},
+	 .a__mnemonic = "get5", .opcode = ZLX_ISA_major_operation_get5p_1},
 	{.type = ZLX_ISA_instruction_type_major, .form = ZLX_SYTX_pattern_form_register_immediate,
-	 .a__mnemonic = "inc", .opcode = ZLX_ISA_major_operation_inc},
+	 .a__mnemonic = "inc", .opcode = ZLX_ISA_major_operation_inc_1},
 	{.type = ZLX_ISA_instruction_type_major, .form = ZLX_SYTX_pattern_form_register_immediate,
-	 .a__mnemonic = "dec", .opcode = ZLX_ISA_major_operation_dec},
+	 .a__mnemonic = "dec", .opcode = ZLX_ISA_major_operation_dec_1},
 	{.type = ZLX_ISA_instruction_type_major, .form = ZLX_SYTX_pattern_form_register_immediate,
-	 .a__mnemonic = "getpos", .opcode = ZLX_ISA_major_operation_get_pos},
+	 .a__mnemonic = "getpos", .opcode = ZLX_ISA_major_operation_get5p_1},
 	{.type = ZLX_ISA_instruction_type_major, .form = ZLX_SYTX_pattern_form_register_immediate,
-	 .a__mnemonic = "getneg", .opcode = ZLX_ISA_major_operation_get_neg},
+	 .a__mnemonic = "getneg", .opcode = ZLX_ISA_major_operation_get5n_1},
 	{.type = ZLX_ISA_instruction_type_major, .form = ZLX_SYTX_pattern_form_register_immediate,
-	 .a__mnemonic = "slli", .opcode = ZLX_ISA_major_operation_shift_left},
+	 .a__mnemonic = "slli", .opcode = ZLX_ISA_major_operation_shl_1},
 	{.type = ZLX_ISA_instruction_type_major, .form = ZLX_SYTX_pattern_form_register_immediate,
-	 .a__mnemonic = "srli", .opcode = ZLX_ISA_major_operation_shift_right},
+	 .a__mnemonic = "srli", .opcode = ZLX_ISA_major_operation_shr_1},
 	{.type = ZLX_ISA_instruction_type_major, .form = ZLX_SYTX_pattern_form_register_immediate,
-	 .a__mnemonic = "srai", .opcode = ZLX_ISA_major_operation_shift_arith},
-#define MAJOR_MNEMONIC(name, form_name) \
+	 .a__mnemonic = "srai", .opcode = ZLX_ISA_major_operation_sha_1},
+#define MAJOR_MNEMONIC_ALIAS(name, operation, form_name) \
 	{.type = ZLX_ISA_instruction_type_major, .form = ZLX_SYTX_pattern_form_##form_name, \
-	 .a__mnemonic = #name, .opcode = ZLX_ISA_major_operation_##name}
+	 .a__mnemonic = #name, .opcode = ZLX_ISA_major_operation_##operation}
+#define MAJOR_MNEMONIC(name, form_name) MAJOR_MNEMONIC_ALIAS(name, name, form_name)
 	MAJOR_MNEMONIC(j, register),
 	MAJOR_MNEMONIC(addpc, register),
 	MAJOR_MNEMONIC(jlink, register),
@@ -66,9 +67,9 @@ ZLX_SYTX_Mnemonic_t ZLX_SYTX_mnemonics[] =
 	MAJOR_MNEMONIC(pop3, sized_register_triplet),
 	MAJOR_MNEMONIC(add, register_ultra),
 	MAJOR_MNEMONIC(sub, register_ultra),
-	MAJOR_MNEMONIC(sll, register_ultra),
-	MAJOR_MNEMONIC(srl, register_ultra),
-	MAJOR_MNEMONIC(sra, register_ultra),
+	MAJOR_MNEMONIC_ALIAS(sll, shll, register_ultra),
+	MAJOR_MNEMONIC_ALIAS(srl, shrl, register_ultra),
+	MAJOR_MNEMONIC_ALIAS(sra, shra, register_ultra),
 	MAJOR_MNEMONIC(xor, register_ultra),
 	MAJOR_MNEMONIC(or, register_ultra),
 	MAJOR_MNEMONIC(and, register_ultra),
@@ -80,9 +81,9 @@ ZLX_SYTX_Mnemonic_t ZLX_SYTX_mnemonics[] =
 	MAJOR_MNEMONIC(ceq, register_ultra),
 	MAJOR_MNEMONIC(cneq, register_ultra),
 	MAJOR_MNEMONIC(addi, register_register_immediate),
-	MAJOR_MNEMONIC(slli, register_register_immediate),
-	MAJOR_MNEMONIC(srli, register_register_immediate),
-	MAJOR_MNEMONIC(srai, register_register_immediate),
+	MAJOR_MNEMONIC_ALIAS(slli, shlli, register_register_immediate),
+	MAJOR_MNEMONIC_ALIAS(srli, shrli, register_register_immediate),
+	MAJOR_MNEMONIC_ALIAS(srai, shrai, register_register_immediate),
 	MAJOR_MNEMONIC(xori, register_register_immediate),
 	MAJOR_MNEMONIC(andi, register_register_immediate),
 	MAJOR_MNEMONIC(ori, register_register_immediate),
@@ -95,6 +96,7 @@ ZLX_SYTX_Mnemonic_t ZLX_SYTX_mnemonics[] =
 	MAJOR_MNEMONIC(axor, register),
 	MAJOR_MNEMONIC(aor, register),
 #undef MAJOR_MNEMONIC
+#undef MAJOR_MNEMONIC_ALIAS
 
 };
 
@@ -165,4 +167,5 @@ ZLX_SYTX_instruction_prefix_t ZLX_SYTX_get_instruction_prefix(char *string)
 	else
 		return ZLX_SYTX_instruction_prefix_none;
 }
+
 

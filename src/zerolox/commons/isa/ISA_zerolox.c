@@ -177,133 +177,123 @@ uint8_t ZLX_ISA_Major_operation_size[] =
 	[ZLX_ISA_major_format_type_5_52351] = 2
 };
 
-ZLX_ISA_zerolox_version_t ZLX_ISA_major_instruction_introduction[] =
+/* A 5-bit family selects both the fetch width and a 32-entry page of
+ * decoded operation IDs. Zero-initialized slots are invalid. */
+const uint8_t ZLX_ISA_major_family_size[32] =
 {
-	FOR32A(ARRAY_ENTRY, ZLX_ISA_major_operation_inc, ZLX_ISA_zerolox_version_1)
-	FOR32A(ARRAY_ENTRY, ZLX_ISA_major_operation_dec, ZLX_ISA_zerolox_version_1)
-	FOR32A(ARRAY_ENTRY, ZLX_ISA_major_operation_shl, ZLX_ISA_zerolox_version_1)
-	FOR32A(ARRAY_ENTRY, ZLX_ISA_major_operation_shr, ZLX_ISA_zerolox_version_1)
-	FOR32A(ARRAY_ENTRY, ZLX_ISA_major_operation_sha, ZLX_ISA_zerolox_version_1)
-	FOR32A(ARRAY_ENTRY, ZLX_ISA_major_operation_get5p, ZLX_ISA_zerolox_version_1)
-	FOR32A(ARRAY_ENTRY, ZLX_ISA_major_operation_get5n, ZLX_ISA_zerolox_version_1)
-
-	[ZLX_ISA_major_operation_ld] =  ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_st] = ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_push8] = ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_push16] =ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_push32] =ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_push3] =ZLX_ISA_zerolox_version_1, 
-	[ZLX_ISA_major_operation_pop3] =ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_pop8] =ZLX_ISA_zerolox_version_1 ,
-	[ZLX_ISA_major_operation_pop16] =ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_pop32] = ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_bcall21] = ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_blink21] = ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_b21] = ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_addpc] = ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_get16] = ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_get32] = ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_addi] = ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_bneq] = ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_beq] = ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_blt] =ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_bge] = ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_bltu] = ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_bgeu] = ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_j] = ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_jlink] = ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_jcall] = ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_jret] = ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_add] = ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_sub] =ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_sll] = ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_srl] = ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_sra] = ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_xor] = ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_or] = ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_and] =ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_andn] = ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_clt] = ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_cge] = ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_cltu] =ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_cgeu] =ZLX_ISA_zerolox_version_1, 
-	[ZLX_ISA_major_operation_ceq] = ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_cneq] = ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_slli] = ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_srli] = ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_srai] = ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_xori] = ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_andi] = ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_ori] = ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_extb] = ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_sext] = ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_anda] = ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_xora] =ZLX_ISA_zerolox_version_1 ,
-	[ZLX_ISA_major_operation_ora] = ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_aand] = ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_axor] = ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_major_operation_aor] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_family_inc] = 1,
+	[ZLX_ISA_major_family_dec] = 1,
+	[ZLX_ISA_major_family_shl] = 1,
+	[ZLX_ISA_major_family_shr] = 1,
+	[ZLX_ISA_major_family_sha] = 1,
+	[ZLX_ISA_major_family_get5p] = 1,
+	[ZLX_ISA_major_family_get5n] = 1,
+	[ZLX_ISA_major_family_general_size1_1] = 1,
+	[ZLX_ISA_major_family_general_size1_2] = 1,
+	[ZLX_ISA_major_family_general_size2_1] = 2,
+	[ZLX_ISA_major_family_general_size2_2] = 2,
+	[ZLX_ISA_major_family_unique_size_1] = 1,
+	[ZLX_ISA_major_family_unique_size_2] = 2,
+	[ZLX_ISA_major_family_unique_size_3] = 3,
 };
 
-ZLX_ISA_zerolox_version_t ZLX_ISA_minor_instruction_introduction[] = 
-{
-	[ZLX_ISA_minor_operation_mv] = ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_minor_operation_add]= ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_minor_operation_adda]= ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_minor_operation_sub]= ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_minor_operation_geta]= ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_minor_operation_get8]= ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_minor_operation_b10]= ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_minor_operation_baeqz]= ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_minor_operation_baneqz]= ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_minor_operation_lda]= ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_minor_operation_ald]= ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_minor_operation_sta]= ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_minor_operation_ast]= ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_minor_operation_stsa]= ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_minor_operation_ldsa]= ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_minor_operation_ld_plus]= ZLX_ISA_zerolox_version_1, //ld+
-	[ZLX_ISA_minor_operation_st_plus]= ZLX_ISA_zerolox_version_1,  //st+
-	[ZLX_ISA_minor_operation_bieqc]= ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_minor_operation_bteqa]= ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_minor_operation_btneqa]= ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_minor_operation_bieqc_update]= ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_minor_operation_bineqc_update]= ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_minor_operation_mvw]= ZLX_ISA_zerolox_version_3,
-	[ZLX_ISA_minor_operation_wmv]= ZLX_ISA_zerolox_version_3,
-	[ZLX_ISA_minor_operation_wmvw]= ZLX_ISA_zerolox_version_3,
-	[ZLX_ISA_minor_operation_blink10]= ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_minor_operation_bcall10]= ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_minor_operation_mv01]= ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_minor_operation_mv01r]= ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_minor_operation_icx]= ZLX_ISA_zerolox_version_1,
-	[ZLX_ISA_minor_operation_icy]= ZLX_ISA_zerolox_version_1,
+/* One allocation defines both directions; enum ordering is not a wire format. */
+#define ZLX_ISA_MAJOR_ORDINARY(X) \
+	X(general_size1_1, 0, push8) \
+	X(general_size1_1, 1, push16) \
+	X(general_size1_1, 2, push32) \
+	X(general_size1_1, 3, pop8) \
+	X(general_size1_1, 4, pop16) \
+	X(general_size1_1, 5, pop32) \
+	X(general_size1_1, 6, jlink) \
+	X(general_size1_1, 7, jcall) \
+	X(general_size1_1, 8, jret) \
+	X(general_size1_1, 9, anda) \
+	X(general_size1_1, 10, xora) \
+	X(general_size1_1, 11, ora) \
+	X(general_size1_1, 12, aand) \
+	X(general_size1_1, 13, axor) \
+	X(general_size1_1, 14, aor) \
+	X(general_size1_1, 15, j) \
+	X(general_size1_1, 16, addpc) \
+	X(general_size2_1, 0, ld) \
+	X(general_size2_1, 1, st) \
+	X(general_size2_1, 2, get16) \
+	X(general_size2_1, 3, addi) \
+	X(general_size2_1, 4, bneq) \
+	X(general_size2_1, 5, beq) \
+	X(general_size2_1, 6, blt) \
+	X(general_size2_1, 7, bge) \
+	X(general_size2_1, 8, bltu) \
+	X(general_size2_1, 9, bgeu) \
+	X(general_size2_1, 10, add) \
+	X(general_size2_1, 11, sub) \
+	X(general_size2_1, 12, shll) \
+	X(general_size2_1, 13, shrl) \
+	X(general_size2_1, 14, shra) \
+	X(general_size2_1, 15, xor) \
+	X(general_size2_1, 16, or) \
+	X(general_size2_1, 17, and) \
+	X(general_size2_1, 18, shlli) \
+	X(general_size2_1, 19, shrli) \
+	X(general_size2_1, 20, shrai) \
+	X(general_size2_1, 21, xori) \
+	X(general_size2_1, 22, andi) \
+	X(general_size2_1, 23, ori) \
+	X(general_size2_1, 24, sext) \
+	X(general_size2_1, 25, clt) \
+	X(general_size2_1, 26, cge) \
+	X(general_size2_1, 27, cltu) \
+	X(general_size2_1, 28, cgeu) \
+	X(general_size2_1, 29, ceq) \
+	X(general_size2_1, 30, cneq) \
+	X(general_size2_1, 31, andn) \
+	X(general_size2_2, 0, extb) \
+	X(general_size2_2, 1, bcall21) \
+	X(general_size2_2, 2, blink21) \
+	X(general_size2_2, 3, b21) \
+	X(general_size2_2, 4, push3) \
+	X(general_size2_2, 5, pop3) \
+	X(unique_size_3, 0, get32)
 
+#define ZLX_ISA_MAJOR_COMPACT(X) \
+	X(inc) \
+	X(dec) \
+	X(shl) \
+	X(shr) \
+	X(sha) \
+	X(get5p) \
+	X(get5n)
+
+#define DECODE_COMPACT(family) [ZLX_ISA_major_family_##family] = {FOR32(ENUM_ENTRY, ZLX_ISA_major_operation_##family)},
+#define DECODE_ORDINARY(family, index, op) [ZLX_ISA_major_family_##family][index] = ZLX_ISA_major_operation_##op,
+
+const ZLX_ISA_major_operation_t ZLX_ISA_major_decoder[32][32] =
+{
+	ZLX_ISA_MAJOR_COMPACT(DECODE_COMPACT)
+	ZLX_ISA_MAJOR_ORDINARY(DECODE_ORDINARY)
 };
 
+#undef DECODE_COMPACT
+#undef DECODE_ORDINARY
 
+#define ENCODE_COMPACT_ENTRY(p, n, family) [p##_##n] = {ZLX_ISA_major_family_##family, (n) - 1, true},
+#define ENCODE_COMPACT(family) FOR32A(ENCODE_COMPACT_ENTRY, ZLX_ISA_major_operation_##family, family)
+#define ENCODE_ORDINARY(family, index, op) [ZLX_ISA_major_operation_##op] = {ZLX_ISA_major_family_##family, index, true},
 
-ZLX_ISA_major_operation_t ZLX_ISA_major_decoder[32][32] = 
+const ZLX_ISA_major_encoding_t ZLX_ISA_major_encoding[ZLX_ISA_major_operation_count] =
 {
-	[ZLX_ISA_major_family_inc] = {FOR32(ENUM_ENTRY,ZLX_ISA_major_operation_inc)} ,
-	[ZLX_ISA_major_family_dec] = {FOR32(ENUM_ENTRY,ZLX_ISA_major_operation_dec)},
-	[ZLX_ISA_major_family_shl] = {FOR32(ENUM_ENTRY,ZLX_ISA_major_operation_shl)},
-	[ZLX_ISA_major_family_shr] = {FOR32(ENUM_ENTRY,ZLX_ISA_major_operation_shr)},
-	[ZLX_ISA_major_family_sha] = {FOR32(ENUM_ENTRY,ZLX_ISA_major_operation_sha)},
-	[ZLX_ISA_major_family_get5p] = {FOR32(ENUM_ENTRY,ZLX_ISA_major_operation_get5p)},
-	[ZLX_ISA_major_family_get5n] = {FOR32(ENUM_ENTRY,ZLX_ISA_major_operation_get5n)},
-
-	[ZLX_ISA_major_family_general_size1_1] = {},
-	[ZLX_ISA_major_family_general_size1_2] = {},
-	[ZLX_ISA_major_family_general_size2_1] = {},
-	[ZLX_ISA_major_family_general_size2_2] = {},
-	[ZLX_ISA_major_family_unique_size_1] = {},
-	[ZLX_ISA_major_family_unique_size_2] = {},
-	0,
-
+	ZLX_ISA_MAJOR_COMPACT(ENCODE_COMPACT)
+	ZLX_ISA_MAJOR_ORDINARY(ENCODE_ORDINARY)
 };
 
-char *ZLX_ISA_opcodes[] = 
+#undef ENCODE_COMPACT_ENTRY
+#undef ENCODE_COMPACT
+#undef ENCODE_ORDINARY
+#undef ZLX_ISA_MAJOR_COMPACT
+#undef ZLX_ISA_MAJOR_ORDINARY
+
+char *ZLX_ISA_opcodes[] =
 {
 	[0] = ""
 };
@@ -311,51 +301,11 @@ char *ZLX_ISA_opcodes[] =
 
 
 
-/* A class may declare its width or defer to its assigned suboperations.
- * subops == 0 means the low five bits are an operand for a declared class. */
-typedef struct 
-{
-	ZLX_ISA_major_operation_t base;
-	uint8_t subops;
-	uint8_t parcels;
-} MajorClass;
-
-/* The ordinary operations preceding inc retain their 10-bit wire values. */
-_Static_assert(ZLX_ISA_major_operation_inc >= 32 && ZLX_ISA_major_operation_inc <= 64,
-               "adjust the suboperation pages when extending ordinary opcodes");
-static const MajorClass major_classes[32] = 
-{
-	[0] = {0, 32, 0},
-	[1] = {32, ZLX_ISA_major_operation_inc - 32, 0},
-	[ZLX_ISA_major_class_inc] = {ZLX_ISA_major_operation_inc, 0, 1},
-	[ZLX_ISA_major_class_dec] = {ZLX_ISA_major_operation_dec, 0, 1},
-	[ZLX_ISA_major_class_shift_left] = {ZLX_ISA_major_operation_shift_left, 0, 1},
-	[ZLX_ISA_major_class_shift_right] = {ZLX_ISA_major_operation_shift_right, 0, 1},
-	[ZLX_ISA_major_class_shift_arith] = {ZLX_ISA_major_operation_shift_arith, 0, 1},
-	[ZLX_ISA_major_class_get_pos] = {ZLX_ISA_major_operation_get_pos, 0, 1},
-	[ZLX_ISA_major_class_get_neg] = {ZLX_ISA_major_operation_get_neg, 0, 1},
-};
-
-static ZLX_ISA_major_operation_t major_operation(MajorClass group, unsigned field)
-{
-	if (group.subops == 0 && group.parcels != 0)
-		return group.base;
-	if (field < group.subops)
-		return group.base + field;
-	return ZLX_ISA_major_operation_count;
-}
-
 uint8_t ZLX_ISA_parcel_count(uint16_t first)
 {
 	if (first & 1)
 		return 1;
-	MajorClass group = major_classes[first >> 11];
-	if (group.parcels)
-		return group.parcels;
-	ZLX_ISA_major_operation_t op = major_operation(group, (first >> 6) & 31);
-	if (op == ZLX_ISA_major_operation_count)
-		return 0;
-	return ZLX_ISA_Major_operation_size[ZLX_ISA_Major_operation_formats[op]];
+	return ZLX_ISA_major_family_size[first >> 11];
 }
 
 bool ZLX_ISA_decode_instruction(ZLX_ISA_Instruction_t *instruction, ZLX_ISA_Parcel_t parcels[8], int *count, int position)
@@ -412,12 +362,11 @@ bool ZLX_ISA_decode_instruction(ZLX_ISA_Instruction_t *instruction, ZLX_ISA_Parc
 		}
 
 		unsigned field = (first >> 6) & 31;
-		ZLX_ISA_major_operation_t op = major_operation(major_classes[first >> 11], field);
+		ZLX_ISA_major_operation_t op = ZLX_ISA_major_decoder[first >> 11][field];
 		*count = ZLX_ISA_parcel_count(first);
-		if (*count == 0 || op == ZLX_ISA_major_operation_count ||
-		    (field == 0 && (op == ZLX_ISA_major_operation_shift_left ||
-		                    op == ZLX_ISA_major_operation_shift_right ||
-		                    op == ZLX_ISA_major_operation_shift_arith)))
+		if (*count == 0 || op == ZLX_ISA_major_operation_invalid ||
+		    (unsigned)op >= ZLX_ISA_major_operation_count ||
+		    ZLX_ISA_Major_operation_size[ZLX_ISA_Major_operation_formats[op]] != *count)
 		{
 			*count = 0;
 			return false;
@@ -446,7 +395,7 @@ bool ZLX_ISA_decode_instruction(ZLX_ISA_Instruction_t *instruction, ZLX_ISA_Parc
 	switch(instruction->u__major.type)
 	{
 		case ZLX_ISA_major_format_type_55:
-			instruction->u__major.u__format_55.a5 = (first >> 6) & 31;
+			instruction->u__major.u__format_55.a5 = ((first >> 6) & 31) + 1;
 			instruction->u__major.u__format_55.b5 = a5;
 			break;
 		case ZLX_ISA_major_format_type_5:
@@ -506,4 +455,5 @@ bool ZLX_ISA_decode_instruction(ZLX_ISA_Instruction_t *instruction, ZLX_ISA_Parc
 	instruction->size = *count;
 	return true;
 }
+
 

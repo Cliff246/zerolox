@@ -1,8 +1,8 @@
 """Additional ISA forms, spelled explicitly while syntax remains experimental."""
-from model import Error, CURRENT_ISA, V5_ISA, V4_ISA, V3_ISA, legacy_encoding
+from model import Error, CURRENT_ISA, V6_ISA, V5_ISA, V4_ISA, V3_ISA, legacy_encoding
 from values import expr, reg
 
-from opcodes import MAJOR, MAJOR_CLASS, MINOR, V3_MINOR, LEGACY_MAJOR, LEGACY_MINOR, LEGACY_IMM_SELECTOR
+from opcodes import MAJOR, MAJOR_CLASS, PRE_FAMILY_MAJOR, PRE_FAMILY_CLASS, MINOR, V3_MINOR, LEGACY_MAJOR, LEGACY_MINOR, LEGACY_IMM_SELECTOR
 
 COMPARE = {'clt', 'cge', 'cltu', 'cgeu', 'ceq', 'cneq'}
 REG_ALU = COMPARE | {'add', 'sub', 'sll', 'srl', 'sra', 'xor', 'or', 'and', 'andn'}
@@ -30,16 +30,16 @@ def names(target=CURRENT_ISA):
     added = set()
     if not legacy_encoding(target):
         added.add('get5')
-        if target in (CURRENT_ISA, V5_ISA, V4_ISA):
+        if target in (CURRENT_ISA, V6_ISA, V5_ISA, V4_ISA):
             added.update(('bcall10', 'm.bcall10', 'blink10', 'm.blink10', 'bcall21', 'blink21', 'b21'))
         else:
             added.update(('calli', 'm.calli'))
-    if target in (CURRENT_ISA, V5_ISA, V4_ISA):
+    if target in (CURRENT_ISA, V6_ISA, V5_ISA, V4_ISA):
         added.update(CLASS_NAMES)
         added.update('n.' + k for k in CLASS_NAMES)
         added.add('n.get5')
         added.update(STACK_TRIPLET | {'n.' + op for op in STACK_TRIPLET})
-    if target == CURRENT_ISA:
+    if target in (CURRENT_ISA, V6_ISA):
         added.update(PAIR_MOVES | {'m.' + op for op in PAIR_MOVES})
     if target == V3_ISA:
         added.update('m.' + k for k in IN_PLACE | {'get5'})
@@ -52,7 +52,7 @@ def names(target=CURRENT_ISA):
 def parse(op,args,symbols,pc,target=CURRENT_ISA):
     """Return (form, parcel fields) after strict operand checks."""
     legacy = legacy_encoding(target)
-    major, minor = (LEGACY_MAJOR, LEGACY_MINOR) if legacy else (MAJOR, MINOR)
+    major, minor = (LEGACY_MAJOR, LEGACY_MINOR) if legacy else (MAJOR if target == CURRENT_ISA else PRE_FAMILY_MAJOR, MINOR)
     if target == V3_ISA:
         minor = V3_MINOR
     name=op.removeprefix('n.')
@@ -69,8 +69,8 @@ def parse(op,args,symbols,pc,target=CURRENT_ISA):
         count(1)
         return 'one', (major[LEGACY_STEP[name]], reg(args[0]))
     if op.removeprefix('m.') in PAIR_MOVES:
-        if target != CURRENT_ISA:
-            raise Error(f'{op} requires the current ISA')
+        if target not in (CURRENT_ISA, V6_ISA):
+            raise Error(f'{op} requires v6 or newer')
         count(2)
         first, second = map(reg, args)
         name = op.removeprefix('m.')
@@ -88,7 +88,7 @@ def parse(op,args,symbols,pc,target=CURRENT_ISA):
         offset = immediate(args[0], -2097152, 2097150)
         if offset % 2: raise Error('branch displacement must be parcel aligned')
         return 'branch21', (major[name], (offset // 2) & 0x1fffff)
-    if target in (CURRENT_ISA, V5_ISA, V4_ISA) and name in COMPACT_IMMEDIATE and len(args) == 2:
+    if target in (CURRENT_ISA, V6_ISA, V5_ISA, V4_ISA) and name in COMPACT_IMMEDIATE and len(args) == 2:
         if name in ('get5', 'addi'):
             value = immediate(args[1], -32, 32)
             if not value:
@@ -100,8 +100,9 @@ def parse(op,args,symbols,pc,target=CURRENT_ISA):
             amount = abs(value)
         else:
             family = CLASS_NAMES[name]
-            amount = immediate(args[1], 1, 31 if name in ('slli', 'srli', 'srai') else 32)
-        opcode = (MAJOR_CLASS[family] << 5) | (amount & 31)
+            amount = immediate(args[1], 1, 31 if target != CURRENT_ISA and name in ('slli', 'srli', 'srai') else 32)
+        opcode = ((MAJOR_CLASS[family] << 5) | (amount - 1) if target == CURRENT_ISA
+                  else (PRE_FAMILY_CLASS[family] << 5) | (amount & 31))
         return 'one', (opcode, reg(args[0]))
     if target == V3_ISA and op == 'get5':
         op = 'm.get5'
@@ -126,7 +127,7 @@ def parse(op,args,symbols,pc,target=CURRENT_ISA):
         offset = immediate(args[1], -256, 254)
         if offset % 2: raise Error('branch offset must be parcel aligned')
         return '82', (minor[ITER[branch]], modes[args[0]], (offset // 2) & 255)
-    if name in STACK_TRIPLET and target in (CURRENT_ISA, V5_ISA, V4_ISA):
+    if name in STACK_TRIPLET and target in (CURRENT_ISA, V6_ISA, V5_ISA, V4_ISA):
         count(3)
         registers = []
         size_codes = 0
@@ -194,7 +195,7 @@ def encode(form, f, target=CURRENT_ISA):
     if form=='branch21': return p((f[0]<<6)|((f[1]>>16)<<1))+p(f[1]&65535)
     if form == '5_556':
         op, first, sizes, second, third = f
-        if target == CURRENT_ISA:
+        if target in (CURRENT_ISA, V6_ISA):
             parcel2 = ((sizes >> 1) << 11) | (third << 6) | (second << 1) | (sizes & 1)
         else:
             parcel2 = ((sizes & 31) << 11) | (second << 6) | (third << 1) | (sizes >> 5)
@@ -208,7 +209,7 @@ def encode(form, f, target=CURRENT_ISA):
         return p((op<<6)|(a<<1))+p(((v&31)<<11)|(d<<6)|(selector<<1)|((v>>5)&1))
     if form=='5_5b':
         op,a,c,v=f
-        if target == CURRENT_ISA:
+        if target in (CURRENT_ISA, V6_ISA):
             parcel2 = ((v >> 1) << 6) | (c << 1) | (v & 1)
         else:
             parcel2 = ((v & 31) << 11) | (((v >> 5) & 31) << 6) | (c << 1) | (v >> 10)
@@ -218,4 +219,5 @@ def encode(form, f, target=CURRENT_ISA):
     if form=='82': return p((f[0]<<11)|(f[1]<<9)|(f[2]<<1)|1)
     if form=='532': return p((f[0]<<11)|(f[1]<<9)|(f[2]<<6)|(f[3]<<1)|1)
     raise Error('unknown instruction format')
+
 

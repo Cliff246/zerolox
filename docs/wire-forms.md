@@ -1,6 +1,35 @@
 # Zerolox-1 wire forms
 
-This reference describes the `zerolox1-emu-v6` instruction encoding.
+## Current encoding (v7)
+
+The major first parcel has the fixed layout `[family5][index5][F5][0]`.
+The family determines parcel count; the index selects a decoded operation.
+The family/index address is not the decoded operation enum value. The C
+decoder and reverse encoder are generated from a single allocation in
+`ISA_zerolox.c`. The minor encoding and additional-parcel payloads below
+are unchanged.
+
+| Family (decimal) | Parcels | Index assignments (in order starting at zero) |
+| --- | ---: | --- |
+| 0–6 | 1 | inc, dec, shl, shr, sha, get5p, get5n respectively; index 0–31 means magnitude 1–32 |
+| 7 | 1 | push8, push16, push32, pop8, pop16, pop32, jlink, jcall, jret, anda, xora, ora, aand, axor, aor, j, addpc |
+| 8 | 1 | Reserved |
+| 9 | 2 | ld, st, get16, addi, bneq, beq, blt, bge, bltu, bgeu, add, sub, shll, shrl, shra, xor, or, and, shlli, shrli, shrai, xori, andi, ori, sext, clt, cge, cltu, cgeu, ceq, cneq, andn |
+| 10 | 2 | extb, bcall21, blink21, b21, push3, pop3 |
+| 11 | 1 | Reserved |
+| 12 | 2 | Reserved |
+| 13 | 3 | get32 |
+| 14–31 | — | Unassigned |
+
+Unallocated indices fault. The all-zero parcel encodes `inc z0, 1`
+(a no-op); compact shift-by-32 produces zero for logical shifts or sign
+fill for arithmetic shifts. Earlier binaries must be reassembled for v7.
+
+## Historical encoding (v6)
+
+The remaining opcode assignments and byte examples describe
+`zerolox1-emu-v6`; the operand layout descriptions remain useful for v7.
+The experimental W v1 map still uses v6 R encodings.
 
 ## Parcel order and field order
 
@@ -166,4 +195,3 @@ literal32 = {p2, p3};
 Reassemble flat images from v5 or earlier before running them on v6. The
 [Python assembler](../experiments/tobe/assembler/README.md) can still emit
 the older layouts for those targets.
-

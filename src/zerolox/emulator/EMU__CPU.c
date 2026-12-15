@@ -803,13 +803,13 @@ static const ZLX_EMU__CPU_operation_t minor_operations[ZLX_ISA_minor_operation_c
 	[ZLX_ISA_minor_operation_bcall10] = minor_bcall10,
 	[ZLX_ISA_minor_operation_bieqc_update] = minor_bieqc_update,
 	[ZLX_ISA_minor_operation_bineqc_update] = minor_bineqc_update,
-	[ZLX_ISA_minor_operation_move] = minor_move,
+	[ZLX_ISA_minor_operation_mv] = minor_move,
 	[ZLX_ISA_minor_operation_add] = minor_add,
 	[ZLX_ISA_minor_operation_adda] = minor_adda,
 	[ZLX_ISA_minor_operation_sub] = minor_sub,
 	[ZLX_ISA_minor_operation_geta] = minor_geta, 
 	[ZLX_ISA_minor_operation_get8] = minor_get8,
-	[ZLX_ISA_minor_operation_b] = minor_branch, 
+	[ZLX_ISA_minor_operation_b10] = minor_branch,
 	[ZLX_ISA_minor_operation_baeqz] = minor_branch_accumulator_equals_zero,
 	[ZLX_ISA_minor_operation_baneqz] = minor_branch_accumulator_not_equals_zero,
 	[ZLX_ISA_minor_operation_lda] = minor_load_accumulator, 
@@ -1739,18 +1739,18 @@ OPERATION(ZLX_ISA_execute_pop3)
 
 static const ZLX_EMU__CPU_operation_t major_operations[ZLX_ISA_major_operation_count] =
 {
-	[ZLX_ISA_major_operation_inc] = major_add_immediate,
-	[ZLX_ISA_major_operation_dec] = major_add_immediate,
-	[ZLX_ISA_major_operation_shift_left] = major_slli,
-	[ZLX_ISA_major_operation_shift_right] = major_srli,
-	[ZLX_ISA_major_operation_shift_arith] = major_srai,
-	[ZLX_ISA_major_operation_get_pos] = major_add_immediate,
-	[ZLX_ISA_major_operation_get_neg] = major_add_immediate,
+	FOR32A(ARRAY_ENTRY, ZLX_ISA_major_operation_inc, major_add_immediate)
+	FOR32A(ARRAY_ENTRY, ZLX_ISA_major_operation_dec, major_add_immediate)
+	FOR32A(ARRAY_ENTRY, ZLX_ISA_major_operation_shl, major_slli)
+	FOR32A(ARRAY_ENTRY, ZLX_ISA_major_operation_shr, major_srli)
+	FOR32A(ARRAY_ENTRY, ZLX_ISA_major_operation_sha, major_srai)
+	FOR32A(ARRAY_ENTRY, ZLX_ISA_major_operation_get5p, major_add_immediate)
+	FOR32A(ARRAY_ENTRY, ZLX_ISA_major_operation_get5n, major_add_immediate)
 	[ZLX_ISA_major_operation_add] = major_add,
 	[ZLX_ISA_major_operation_sub] = major_sub,
-	[ZLX_ISA_major_operation_sll] = major_sll,
-	[ZLX_ISA_major_operation_srl] = major_srl,
-	[ZLX_ISA_major_operation_sra] = major_sra,
+	[ZLX_ISA_major_operation_shll] = major_sll,
+	[ZLX_ISA_major_operation_shrl] = major_srl,
+	[ZLX_ISA_major_operation_shra] = major_sra,
 	[ZLX_ISA_major_operation_xor] = major_xor,
 	[ZLX_ISA_major_operation_or] = major_or,
 	[ZLX_ISA_major_operation_and] = major_and,
@@ -1761,9 +1761,9 @@ static const ZLX_EMU__CPU_operation_t major_operations[ZLX_ISA_major_operation_c
 	[ZLX_ISA_major_operation_cgeu] = major_cgeu,
 	[ZLX_ISA_major_operation_ceq] = major_ceq,
 	[ZLX_ISA_major_operation_cneq] = major_cneq,
-	[ZLX_ISA_major_operation_slli] = major_slli,
-	[ZLX_ISA_major_operation_srli] = major_srli,
-	[ZLX_ISA_major_operation_srai] = major_srai,
+	[ZLX_ISA_major_operation_shlli] = major_slli,
+	[ZLX_ISA_major_operation_shrli] = major_srli,
+	[ZLX_ISA_major_operation_shrai] = major_srai,
 	[ZLX_ISA_major_operation_xori] = major_xori,
 	[ZLX_ISA_major_operation_andi] = major_andi,
 	[ZLX_ISA_major_operation_ori] = major_ori,
@@ -1864,7 +1864,7 @@ void ZLX_EMU_solve__CPU(ZLX_EMU__CPU_t *cpu, ZLX_EMU__CPU_output_t output, int i
 }
 
 /*
- *	[ZLX_ISA_minor_operation_move] = minor_move,
+ *	[ZLX_ISA_minor_operation_mv] = minor_move,
 	[ZLX_ISA_Minor_operation_swap] = minor_swap,
 	[ZLX_ISA_minor_operation_add] = minor_add,
 	[ZLX_ISA_minor_operation_adda] = minor_adda,
@@ -1872,7 +1872,7 @@ void ZLX_EMU_solve__CPU(ZLX_EMU__CPU_t *cpu, ZLX_EMU__CPU_output_t output, int i
 	[ZLX_ISA_Minor_operation_addi] = minor_addi,
 	[ZLX_ISA_minor_operation_geta] = minor_geta, 
 	[ZLX_ISA_minor_operation_get8] = minor_get8,
-	[ZLX_ISA_minor_operation_b] = minor_branch, 
+	[ZLX_ISA_minor_operation_b10] = minor_branch,
 	[ZLX_ISA_minor_operation_baeqz] = minor_branch_accumulator_equals_zero,
 	[ZLX_ISA_minor_operation_baneqz] = minor_branch_accumulator_not_equals_zero,
 	[ZLX_ISA_minor_operation_lda] = minor_load_accumulator, 
@@ -1890,6 +1890,7 @@ ZLX_EMU__CPU_output_t ZLX_EMU_major_execution(ZLX_EMU_Machine_t *machine, ZLX_IS
 {
 	ZLX_EMU__CPU_parameters_t parameters = {0};
 	if ((unsigned)major.operation >= ZLX_ISA_major_operation_count ||
+	    !ZLX_ISA_major_encoding[major.operation].valid ||
 	    !major_operations[major.operation] ||
 	    major.type != ZLX_ISA_Major_operation_formats[major.operation])
 		MY_FAULT("invalid major opcode or operand format");
@@ -1900,15 +1901,28 @@ ZLX_EMU__CPU_output_t ZLX_EMU_major_execution(ZLX_EMU_Machine_t *machine, ZLX_IS
 		case ZLX_ISA_major_format_type_55:
 		{
 			/* Present compact forms to the existing immediate ALU handlers. */
-			unsigned amount = major.u__format_55.a5 ? major.u__format_55.a5 : 32;
+			ZLX_ISA_major_encoding_t encoding = ZLX_ISA_major_encoding[major.operation];
+			unsigned amount = encoding.index + 1;
 			parameters.source_2 = major.u__format_55.b5;
 			parameters.source_1 = parameters.source_2;
-			if (major.operation == ZLX_ISA_major_operation_get_pos ||
-			    major.operation == ZLX_ISA_major_operation_get_neg)
+			if (encoding.family == ZLX_ISA_major_family_get5p ||
+			    encoding.family == ZLX_ISA_major_family_get5n)
 				parameters.source_1 = ZLX_ISA_register_identifier_zero;
-			if (major.operation == ZLX_ISA_major_operation_dec ||
-			    major.operation == ZLX_ISA_major_operation_get_neg)
+			if (encoding.family == ZLX_ISA_major_family_dec ||
+			    encoding.family == ZLX_ISA_major_family_get5n)
 				amount = -amount;
+			/* A compact full-width shift is a distinct decoded operation. */
+			if (amount == 32 && (encoding.family == ZLX_ISA_major_family_shl ||
+			    encoding.family == ZLX_ISA_major_family_shr ||
+			    encoding.family == ZLX_ISA_major_family_sha))
+			{
+				ZLX_EMU__CPU_output_t output = {0};
+				uint32_t value = ZLX_EMU_get_register__CPU(machine->p__cpu, parameters.source_1);
+				stage_register(&output, parameters.source_2,
+				               encoding.family == ZLX_ISA_major_family_sha &&
+				               (value & UINT32_C(0x80000000)) ? UINT32_MAX : 0);
+				return output;
+			}
 			parameters.imm11 = amount & 0x7ff;
 			break;
 		}
@@ -2075,6 +2089,7 @@ void ZLX_EMU_set_regiser__CPU(ZLX_EMU__CPU_t *cpu, uint8_t id, uint32_t value)
 	}
 	
 }
+
 
 
 

@@ -3,11 +3,11 @@ import ast
 import extra
 from linker import link, r_target
 from dialect import lower
-from model import Error, CURRENT_ISA, V5_ISA, legacy_encoding, mnemonic
+from model import Error, CURRENT_ISA, V6_ISA, V5_ISA, legacy_encoding, mnemonic
 from syntax import split_args
 from values import expr, reg, data_size
 
-from opcodes import MAJOR, MINOR, LEGACY_MAJOR, LEGACY_MINOR, LEGACY_REG_SELECTOR
+from opcodes import MAJOR, PRE_FAMILY_MAJOR, MINOR, LEGACY_MAJOR, LEGACY_MINOR, LEGACY_REG_SELECTOR
 
 WIDTH = {'8':0, '16':1, '32':2}
 
@@ -18,7 +18,7 @@ def encode(rec, chosen, symbols, pc, target=CURRENT_ISA):
     op,args=lower(mnemonic(rec),rec['args'],symbols,pc,target)
     base=chosen.rsplit('.',1)[0]
     minor_name = 'move' if chosen == 'm.mv' else chosen.removeprefix('m.')
-    major, minor = (MAJOR, MINOR) if not legacy_encoding(target) else (LEGACY_MAJOR, LEGACY_MINOR)
+    major, minor = (MAJOR if target == CURRENT_ISA else PRE_FAMILY_MAJOR, MINOR) if not legacy_encoding(target) else (LEGACY_MAJOR, LEGACY_MINOR)
     if op in extra.names(target):
         form,fields=extra.parse(op,args,symbols,pc,target)
         return extra.encode(form, fields, target)
@@ -42,7 +42,7 @@ def encode(rec, chosen, symbols, pc, target=CURRENT_ISA):
         direction, move_reg = rec.get('move', ('amv', 'z0'))
         first = (major[chosen[2:]] << 6) | (a << 1)
         move = reg(move_reg)
-        s, f = (move, b) if target in (CURRENT_ISA, V5_ISA) else (b, move)
+        s, f = (move, b) if target in (CURRENT_ISA, V6_ISA, V5_ISA) else (b, move)
         second = (d << 11) | (s << 6) | (f << 1) | (direction == 'mva')
         return parcel(first) + parcel(second)
     if base in ('m.lda','m.ald','m.sta','m.ast','n.ld','n.st'):
@@ -54,7 +54,7 @@ def encode(rec, chosen, symbols, pc, target=CURRENT_ISA):
             return parcel((minor[base[2:]]<<11)|(WIDTH[width]<<9)|((offset//size)<<6)|(operand<<1)|1)
         raw=offset & 0x1ff
         first=(major[base[2:]]<<6)|(address<<1)
-        if target == CURRENT_ISA:
+        if target in (CURRENT_ISA, V6_ISA):
             high, middle, low = raw >> 4, (raw >> 1) & 7, raw & 1
         else:
             high, middle, low = raw & 31, (raw >> 5) & 7, raw >> 8
@@ -101,3 +101,4 @@ def build_image(obj, *, extension=None):
             if destination<pc: raise Error('@jumpto cannot move backwards')
             out.extend(bytes(destination-pc))
     return bytes(out)
+

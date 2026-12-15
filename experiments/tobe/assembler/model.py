@@ -1,7 +1,8 @@
 """Shared types and register definitions."""
 
 SOURCE_SYNTAX = 'zerolox-source-v1'
-CURRENT_ISA = 'zerolox1-emu-v6'
+CURRENT_ISA = 'zerolox1-emu-v7'
+V6_ISA = 'zerolox1-emu-v6'
 V5_ISA = 'zerolox1-emu-v5'
 V4_ISA = 'zerolox1-emu-v4'
 V3_ISA = 'zerolox1-emu-v3'
@@ -22,4 +23,5 @@ class Error(Exception): pass
 def mnemonic(record):
     """Render the operation and explicit form constraint for selection."""
     return (record['form'] + '.' if record['form'] else '') + record['operation'] + ('.' + record['width'] if record['width'] else '')
+
 
