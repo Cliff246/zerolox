@@ -4,6 +4,29 @@
 #include <stdint.h>
 #include "stdbool.h"
 
+#define FOR32(X, p) \
+	X(p, 1) X(p, 2) X(p, 3) X(p, 4)\
+	X(p, 5) X(p, 6) X(p, 7) X(p, 8)\
+	X(p, 9) X(p, 10) X(p, 11) X(p, 12)\
+	X(p, 13) X(p, 14) X(p, 15) X(p, 16)\
+	X(p, 17) X(p, 18) X(p, 19) X(p, 20)\
+	X(p, 21) X(p, 22) X(p, 23) X(p, 24)\
+	X(p, 25) X(p, 26) X(p, 27) X(p, 28)\
+	X(p, 29) X(p, 30) X(p, 31) X(p, 32)
+
+#define FOR32A(X, p, v) \
+	X(p, 1, v) X(p, 2, v) X(p, 3, v) X(p, 4, v)\
+	X(p, 5, v) X(p, 6, v) X(p, 7, v) X(p, 8, v)\
+	X(p, 9, v) X(p, 10, v) X(p, 11, v) X(p, 12, v)\
+	X(p, 13, v) X(p, 14, v) X(p, 15, v) X(p, 16, v)\
+	X(p, 17, v) X(p, 18, v) X(p, 19, v) X(p, 20, v)\
+	X(p, 21, v) X(p, 22, v) X(p, 23, v) X(p, 24, v)\
+	X(p, 25, v) X(p, 26, v) X(p, 27, v) X(p, 28, v)\
+	X(p, 29, v) X(p, 30, v) X(p, 31, v) X(p, 32, v)
+
+
+#define ENUM_ENTRY(p, n) p##_##n,
+#define ARRAY_ENTRY(p, n, v) [ p ## _ ## n ] = v,
 
 
 
@@ -54,13 +77,13 @@ ZLX_ISA_register_identifier_t ZLX_ISA_get_register_number(char *string);
 
 typedef enum ZLX_ISA_minor_operation
 {
-	ZLX_ISA_minor_operation_move,
+	ZLX_ISA_minor_operation_mv,
 	ZLX_ISA_minor_operation_add,
 	ZLX_ISA_minor_operation_adda,
 	ZLX_ISA_minor_operation_sub,
 	ZLX_ISA_minor_operation_geta,
 	ZLX_ISA_minor_operation_get8,
-	ZLX_ISA_minor_operation_b,
+	ZLX_ISA_minor_operation_b10,
 	ZLX_ISA_minor_operation_baeqz,
 	ZLX_ISA_minor_operation_baneqz,
 	ZLX_ISA_minor_operation_lda,
@@ -163,7 +186,29 @@ extern ZLX_ISA_minor_format_type_t ZLX_ISA_Minor_operation_formats[];
 //
 //
 //
+//inc x0 is all zero's 
+//these familes are designed around each operation being the same size in them.
+typedef enum ZLX_ISA_major_family
+{
+	ZLX_ISA_major_family_inc,
+	ZLX_ISA_major_family_dec,
+	ZLX_ISA_major_family_shl,
+	ZLX_ISA_major_family_shr,
+	ZLX_ISA_major_family_sha,
+	ZLX_ISA_major_family_get5p,
+	ZLX_ISA_major_family_get5n,
 
+	ZLX_ISA_major_family_general_size1_1,
+	ZLX_ISA_major_family_general_size1_2,
+	ZLX_ISA_major_family_general_size2_1,
+	ZLX_ISA_major_family_general_size2_2,
+	ZLX_ISA_major_family_unique_size_1,
+	ZLX_ISA_major_family_unique_size_2,
+}ZLX_ISA_major_family_t;
+
+
+
+//not the opcode, just the index of the thing now
 typedef enum ZLX_ISA_major_operation
 {
 	ZLX_ISA_major_operation_ld,
@@ -171,11 +216,9 @@ typedef enum ZLX_ISA_major_operation
 	ZLX_ISA_major_operation_push8,
 	ZLX_ISA_major_operation_push16,
 	ZLX_ISA_major_operation_push32,
-	ZLX_ISA_major_operation_pushp, /* retired, faults */
 	ZLX_ISA_major_operation_pop8,
 	ZLX_ISA_major_operation_pop16,
 	ZLX_ISA_major_operation_pop32,
-	ZLX_ISA_major_operation_popp, /* retired, faults */
 	ZLX_ISA_major_operation_get16,
 	ZLX_ISA_major_operation_get32,
 	ZLX_ISA_major_operation_addi,
@@ -191,15 +234,15 @@ typedef enum ZLX_ISA_major_operation
 	ZLX_ISA_major_operation_jret,
 	ZLX_ISA_major_operation_add,
 	ZLX_ISA_major_operation_sub,
-	ZLX_ISA_major_operation_sll,
-	ZLX_ISA_major_operation_srl,
-	ZLX_ISA_major_operation_sra,
+	ZLX_ISA_major_operation_shll,
+	ZLX_ISA_major_operation_shrl,
+	ZLX_ISA_major_operation_shra,
 	ZLX_ISA_major_operation_xor,
 	ZLX_ISA_major_operation_or,
 	ZLX_ISA_major_operation_and,
-	ZLX_ISA_major_operation_slli,
-	ZLX_ISA_major_operation_srli,
-	ZLX_ISA_major_operation_srai,
+	ZLX_ISA_major_operation_shlli,
+	ZLX_ISA_major_operation_shrli,
+	ZLX_ISA_major_operation_shrai,
 	ZLX_ISA_major_operation_xori,
 	ZLX_ISA_major_operation_andi,
 	ZLX_ISA_major_operation_ori,
@@ -226,53 +269,22 @@ typedef enum ZLX_ISA_major_operation
 	ZLX_ISA_major_operation_push3,
 	ZLX_ISA_major_operation_pop3,
 	/* Start of decoded family IDs. Wire classes are assigned separately. */
-	ZLX_ISA_major_operation_inc,
-	ZLX_ISA_major_operation_dec,
-	ZLX_ISA_major_operation_shift_left,
-	ZLX_ISA_major_operation_shift_right,
-	ZLX_ISA_major_operation_shift_arith,
-	ZLX_ISA_major_operation_get_pos,
-	ZLX_ISA_major_operation_get_neg,
+	FOR32(ENUM_ENTRY,ZLX_ISA_major_operation_inc)
+	FOR32(ENUM_ENTRY,ZLX_ISA_major_operation_dec)
+	FOR32(ENUM_ENTRY,ZLX_ISA_major_operation_shl)
+	FOR32(ENUM_ENTRY,ZLX_ISA_major_operation_shr)
+	FOR32(ENUM_ENTRY,ZLX_ISA_major_operation_sha)
+	FOR32(ENUM_ENTRY,ZLX_ISA_major_operation_get5p)
+	FOR32(ENUM_ENTRY,ZLX_ISA_major_operation_get5n)
 	ZLX_ISA_major_operation_count /* Exclusive table bound. */
 }ZLX_ISA_major_operation_t;
+
+extern ZLX_ISA_major_operation_t ZLX_ISA_major_decoder[32][32];
+
 /* Wire classes for one-parcel immediate families. The operation enum above
  * indexes the decoded instruction and execution tables. */
-typedef enum ZLX_ISA_major_class
-{
-	ZLX_ISA_major_class_inc = 2,
-	ZLX_ISA_major_class_dec = 3,
-	ZLX_ISA_major_class_shift_left = 4,
-	ZLX_ISA_major_class_shift_right = 5,
-	ZLX_ISA_major_class_shift_arith = 6,
-	ZLX_ISA_major_class_get_pos = 7,
-	ZLX_ISA_major_class_get_neg = 8,
-} ZLX_ISA_major_class_t;
 
-/*
- *add
- *sub
- *sll
- *srl
- *sra
- /i don't want to copy riscv so, i will have to steal from something else
- *xor
- *or
- *and
- *xori
- *ori
- *andi
- *bne
- *beq
- *call
- *ret
- *blt
- *ge
- *blt
- *bgeu
- *
- *	ULTRA OPS
- *
- */
+
 
 typedef enum ZLX_ISA_major_format_type
 {
@@ -400,6 +412,8 @@ typedef struct ZLX_ISA_Major
 extern ZLX_ISA_major_format_type_t ZLX_ISA_Major_operation_formats[];
 extern uint8_t ZLX_ISA_Major_operation_size[];
 
+
+
 //
 
 typedef enum ZLX_ISA_zerolox_version
@@ -408,6 +422,11 @@ typedef enum ZLX_ISA_zerolox_version
 	ZLX_ISA_zerolox_version_2,
 	ZLX_ISA_zerolox_version_3,
 }ZLX_ISA_zerolox_version_t;
+
+
+extern ZLX_ISA_zerolox_version_t ZLX_ISA_major_instruction_introduction[];
+extern ZLX_ISA_zerolox_version_t ZLX_ISA_minor_instruction_introduction[];
+
 
 typedef enum ZLX_ISA_instruction_type
 {

@@ -63,7 +63,7 @@ ZLX_ISA_minor_format_type_t ZLX_ISA_Minor_operation_formats[ZLX_ISA_minor_operat
 {
 	[ZLX_ISA_minor_operation_bcall10] = ZLX_ISA_minor_format_type_a,
 	[ZLX_ISA_minor_operation_blink10] = ZLX_ISA_minor_format_type_a,
-	[ZLX_ISA_minor_operation_move] = ZLX_ISA_minor_format_type_55,
+	[ZLX_ISA_minor_operation_mv] = ZLX_ISA_minor_format_type_55,
 	[ZLX_ISA_minor_operation_mv01] = ZLX_ISA_minor_format_type_55,
 	[ZLX_ISA_minor_operation_mv01r] = ZLX_ISA_minor_format_type_55,
 	[ZLX_ISA_minor_operation_icx] = ZLX_ISA_minor_format_type_55,
@@ -75,7 +75,7 @@ ZLX_ISA_minor_format_type_t ZLX_ISA_Minor_operation_formats[ZLX_ISA_minor_operat
 	[ZLX_ISA_minor_operation_bieqc_update] = ZLX_ISA_minor_format_type_82,
 	[ZLX_ISA_minor_operation_bineqc_update] = ZLX_ISA_minor_format_type_82,
 	[ZLX_ISA_minor_operation_get8] = ZLX_ISA_minor_format_type_82,
-	[ZLX_ISA_minor_operation_b] = ZLX_ISA_minor_format_type_a, 
+	[ZLX_ISA_minor_operation_b10] = ZLX_ISA_minor_format_type_a, 
 	[ZLX_ISA_minor_operation_baeqz] = ZLX_ISA_minor_format_type_a,
 	[ZLX_ISA_minor_operation_baneqz] = ZLX_ISA_minor_format_type_a,
 	[ZLX_ISA_minor_operation_lda] = ZLX_ISA_minor_format_type_532,
@@ -95,13 +95,14 @@ ZLX_ISA_minor_format_type_t ZLX_ISA_Minor_operation_formats[ZLX_ISA_minor_operat
 
 ZLX_ISA_major_format_type_t ZLX_ISA_Major_operation_formats[ZLX_ISA_major_operation_count] =
 {
-	[ZLX_ISA_major_operation_inc] = ZLX_ISA_major_format_type_55,
-	[ZLX_ISA_major_operation_dec] = ZLX_ISA_major_format_type_55,
-	[ZLX_ISA_major_operation_shift_left] = ZLX_ISA_major_format_type_55,
-	[ZLX_ISA_major_operation_shift_right] = ZLX_ISA_major_format_type_55,
-	[ZLX_ISA_major_operation_shift_arith] = ZLX_ISA_major_format_type_55,
-	[ZLX_ISA_major_operation_get_pos] = ZLX_ISA_major_format_type_55,
-	[ZLX_ISA_major_operation_get_neg] = ZLX_ISA_major_format_type_55,
+
+	FOR32A(ARRAY_ENTRY, ZLX_ISA_major_operation_inc, ZLX_ISA_major_format_type_55)
+	FOR32A(ARRAY_ENTRY, ZLX_ISA_major_operation_dec, ZLX_ISA_major_format_type_55)
+	FOR32A(ARRAY_ENTRY, ZLX_ISA_major_operation_shl, ZLX_ISA_major_format_type_55)
+	FOR32A(ARRAY_ENTRY, ZLX_ISA_major_operation_shr, ZLX_ISA_major_format_type_55)
+	FOR32A(ARRAY_ENTRY, ZLX_ISA_major_operation_sha, ZLX_ISA_major_format_type_55)
+	FOR32A(ARRAY_ENTRY, ZLX_ISA_major_operation_get5p, ZLX_ISA_major_format_type_55)
+	FOR32A(ARRAY_ENTRY, ZLX_ISA_major_operation_get5n, ZLX_ISA_major_format_type_55)
 	[ZLX_ISA_major_operation_ld] = ZLX_ISA_major_format_type_5_529 ,
 	[ZLX_ISA_major_operation_st] = ZLX_ISA_major_format_type_5_529 ,
 	[ZLX_ISA_major_operation_push8] = ZLX_ISA_major_format_type_5,
@@ -109,11 +110,9 @@ ZLX_ISA_major_format_type_t ZLX_ISA_Major_operation_formats[ZLX_ISA_major_operat
 	[ZLX_ISA_major_operation_push32] = ZLX_ISA_major_format_type_5,
 	[ZLX_ISA_major_operation_push3] = ZLX_ISA_major_format_type_5_556,
 	[ZLX_ISA_major_operation_pop3] = ZLX_ISA_major_format_type_5_556,
-	[ZLX_ISA_major_operation_pushp] = ZLX_ISA_major_format_type_5,
 	[ZLX_ISA_major_operation_pop8] = ZLX_ISA_major_format_type_5,
 	[ZLX_ISA_major_operation_pop16] = ZLX_ISA_major_format_type_5,
 	[ZLX_ISA_major_operation_pop32] = ZLX_ISA_major_format_type_5,
-	[ZLX_ISA_major_operation_popp] = ZLX_ISA_major_format_type_5,
 	[ZLX_ISA_major_operation_bcall21] = ZLX_ISA_major_format_type_5_g,
 	[ZLX_ISA_major_operation_blink21] = ZLX_ISA_major_format_type_5_g,
 	[ZLX_ISA_major_operation_b21] = ZLX_ISA_major_format_type_5_g,
@@ -135,9 +134,9 @@ ZLX_ISA_major_format_type_t ZLX_ISA_Major_operation_formats[ZLX_ISA_major_operat
 	[ZLX_ISA_major_operation_jret] = ZLX_ISA_major_format_type_5,
 	[ZLX_ISA_major_operation_add] = ZLX_ISA_major_format_type_5_5551,
 	[ZLX_ISA_major_operation_sub] = ZLX_ISA_major_format_type_5_5551,
-	[ZLX_ISA_major_operation_sll] = ZLX_ISA_major_format_type_5_5551,
-	[ZLX_ISA_major_operation_srl] = ZLX_ISA_major_format_type_5_5551,
-	[ZLX_ISA_major_operation_sra] = ZLX_ISA_major_format_type_5_5551,
+	[ZLX_ISA_major_operation_shll] = ZLX_ISA_major_format_type_5_5551,
+	[ZLX_ISA_major_operation_shrl] = ZLX_ISA_major_format_type_5_5551,
+	[ZLX_ISA_major_operation_shra] = ZLX_ISA_major_format_type_5_5551,
 	[ZLX_ISA_major_operation_xor] = ZLX_ISA_major_format_type_5_5551,
 	[ZLX_ISA_major_operation_or] = ZLX_ISA_major_format_type_5_5551,
 	[ZLX_ISA_major_operation_and] = ZLX_ISA_major_format_type_5_5551,
@@ -148,9 +147,9 @@ ZLX_ISA_major_format_type_t ZLX_ISA_Major_operation_formats[ZLX_ISA_major_operat
 	[ZLX_ISA_major_operation_cgeu] = ZLX_ISA_major_format_type_5_5551,
 	[ZLX_ISA_major_operation_ceq] = ZLX_ISA_major_format_type_5_5551,
 	[ZLX_ISA_major_operation_cneq] = ZLX_ISA_major_format_type_5_5551,
-	[ZLX_ISA_major_operation_slli] = ZLX_ISA_major_format_type_5_5b,
-	[ZLX_ISA_major_operation_srli] = ZLX_ISA_major_format_type_5_5b,
-	[ZLX_ISA_major_operation_srai] = ZLX_ISA_major_format_type_5_5b,
+	[ZLX_ISA_major_operation_shlli] = ZLX_ISA_major_format_type_5_5b,
+	[ZLX_ISA_major_operation_shrli] = ZLX_ISA_major_format_type_5_5b,
+	[ZLX_ISA_major_operation_shrai] = ZLX_ISA_major_format_type_5_5b,
 	[ZLX_ISA_major_operation_xori] = ZLX_ISA_major_format_type_5_5b,
 	[ZLX_ISA_major_operation_andi] = ZLX_ISA_major_format_type_5_5b,
 	[ZLX_ISA_major_operation_ori] = ZLX_ISA_major_format_type_5_5b,
@@ -178,7 +177,131 @@ uint8_t ZLX_ISA_Major_operation_size[] =
 	[ZLX_ISA_major_format_type_5_52351] = 2
 };
 
+ZLX_ISA_zerolox_version_t ZLX_ISA_major_instruction_introduction[] =
+{
+	FOR32A(ARRAY_ENTRY, ZLX_ISA_major_operation_inc, ZLX_ISA_zerolox_version_1)
+	FOR32A(ARRAY_ENTRY, ZLX_ISA_major_operation_dec, ZLX_ISA_zerolox_version_1)
+	FOR32A(ARRAY_ENTRY, ZLX_ISA_major_operation_shl, ZLX_ISA_zerolox_version_1)
+	FOR32A(ARRAY_ENTRY, ZLX_ISA_major_operation_shr, ZLX_ISA_zerolox_version_1)
+	FOR32A(ARRAY_ENTRY, ZLX_ISA_major_operation_sha, ZLX_ISA_zerolox_version_1)
+	FOR32A(ARRAY_ENTRY, ZLX_ISA_major_operation_get5p, ZLX_ISA_zerolox_version_1)
+	FOR32A(ARRAY_ENTRY, ZLX_ISA_major_operation_get5n, ZLX_ISA_zerolox_version_1)
 
+	[ZLX_ISA_major_operation_ld] =  ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_st] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_push8] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_push16] =ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_push32] =ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_push3] =ZLX_ISA_zerolox_version_1, 
+	[ZLX_ISA_major_operation_pop3] =ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_pop8] =ZLX_ISA_zerolox_version_1 ,
+	[ZLX_ISA_major_operation_pop16] =ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_pop32] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_bcall21] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_blink21] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_b21] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_addpc] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_get16] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_get32] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_addi] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_bneq] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_beq] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_blt] =ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_bge] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_bltu] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_bgeu] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_j] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_jlink] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_jcall] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_jret] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_add] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_sub] =ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_sll] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_srl] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_sra] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_xor] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_or] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_and] =ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_andn] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_clt] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_cge] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_cltu] =ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_cgeu] =ZLX_ISA_zerolox_version_1, 
+	[ZLX_ISA_major_operation_ceq] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_cneq] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_slli] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_srli] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_srai] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_xori] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_andi] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_ori] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_extb] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_sext] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_anda] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_xora] =ZLX_ISA_zerolox_version_1 ,
+	[ZLX_ISA_major_operation_ora] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_aand] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_axor] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_major_operation_aor] = ZLX_ISA_zerolox_version_1,
+};
+
+ZLX_ISA_zerolox_version_t ZLX_ISA_minor_instruction_introduction[] = 
+{
+	[ZLX_ISA_minor_operation_mv] = ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_minor_operation_add]= ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_minor_operation_adda]= ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_minor_operation_sub]= ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_minor_operation_geta]= ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_minor_operation_get8]= ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_minor_operation_b10]= ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_minor_operation_baeqz]= ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_minor_operation_baneqz]= ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_minor_operation_lda]= ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_minor_operation_ald]= ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_minor_operation_sta]= ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_minor_operation_ast]= ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_minor_operation_stsa]= ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_minor_operation_ldsa]= ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_minor_operation_ld_plus]= ZLX_ISA_zerolox_version_1, //ld+
+	[ZLX_ISA_minor_operation_st_plus]= ZLX_ISA_zerolox_version_1,  //st+
+	[ZLX_ISA_minor_operation_bieqc]= ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_minor_operation_bteqa]= ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_minor_operation_btneqa]= ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_minor_operation_bieqc_update]= ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_minor_operation_bineqc_update]= ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_minor_operation_mvw]= ZLX_ISA_zerolox_version_3,
+	[ZLX_ISA_minor_operation_wmv]= ZLX_ISA_zerolox_version_3,
+	[ZLX_ISA_minor_operation_wmvw]= ZLX_ISA_zerolox_version_3,
+	[ZLX_ISA_minor_operation_blink10]= ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_minor_operation_bcall10]= ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_minor_operation_mv01]= ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_minor_operation_mv01r]= ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_minor_operation_icx]= ZLX_ISA_zerolox_version_1,
+	[ZLX_ISA_minor_operation_icy]= ZLX_ISA_zerolox_version_1,
+
+};
+
+
+
+ZLX_ISA_major_operation_t ZLX_ISA_major_decoder[32][32] = 
+{
+	[ZLX_ISA_major_family_inc] = {FOR32(ENUM_ENTRY,ZLX_ISA_major_operation_inc)} ,
+	[ZLX_ISA_major_family_dec] = {FOR32(ENUM_ENTRY,ZLX_ISA_major_operation_dec)},
+	[ZLX_ISA_major_family_shl] = {FOR32(ENUM_ENTRY,ZLX_ISA_major_operation_shl)},
+	[ZLX_ISA_major_family_shr] = {FOR32(ENUM_ENTRY,ZLX_ISA_major_operation_shr)},
+	[ZLX_ISA_major_family_sha] = {FOR32(ENUM_ENTRY,ZLX_ISA_major_operation_sha)},
+	[ZLX_ISA_major_family_get5p] = {FOR32(ENUM_ENTRY,ZLX_ISA_major_operation_get5p)},
+	[ZLX_ISA_major_family_get5n] = {FOR32(ENUM_ENTRY,ZLX_ISA_major_operation_get5n)},
+
+	[ZLX_ISA_major_family_general_size1_1] = {},
+	[ZLX_ISA_major_family_general_size1_2] = {},
+	[ZLX_ISA_major_family_general_size2_1] = {},
+	[ZLX_ISA_major_family_general_size2_2] = {},
+	[ZLX_ISA_major_family_unique_size_1] = {},
+	[ZLX_ISA_major_family_unique_size_2] = {},
+	0,
+
+};
 
 char *ZLX_ISA_opcodes[] = 
 {
