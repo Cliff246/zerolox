@@ -18,6 +18,8 @@ if(BUILD_TESTING)
     add_executable(ZLX_ISA_compact_execution_test
         tests/isa_compact_execution_test.c
         src/zerolox/emulator/EMU__CPU.c
+        src/zerolox/emulator/EMU__CPU_major.c
+        src/zerolox/emulator/EMU__CPU_minor.c
         src/zerolox/emulator/EMU_Memory.c
     )
     target_include_directories(ZLX_ISA_compact_execution_test PRIVATE src/zerolox/emulator)
@@ -59,4 +61,3 @@ add_custom_target(copy_asm ALL
 			${CMAKE_BINARY_DIR}/asm
 	COMMENT "Copying asm directory to build"
 )
-
