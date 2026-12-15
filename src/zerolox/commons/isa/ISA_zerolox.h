@@ -426,18 +426,6 @@ extern uint8_t ZLX_ISA_Major_operation_size[];
 
 //
 
-typedef enum ZLX_ISA_zerolox_version
-{
-	ZLX_ISA_zerolox_version_1,
-	ZLX_ISA_zerolox_version_2,
-	ZLX_ISA_zerolox_version_3,
-}ZLX_ISA_zerolox_version_t;
-
-
-extern ZLX_ISA_zerolox_version_t ZLX_ISA_major_instruction_introduction[];
-extern ZLX_ISA_zerolox_version_t ZLX_ISA_minor_instruction_introduction[];
-
-
 typedef enum ZLX_ISA_instruction_type
 {
 	ZLX_ISA_instruction_type_major,
