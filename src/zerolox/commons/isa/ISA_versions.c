@@ -109,23 +109,23 @@ const ZLX_ISA_zerolox_version_t ZLX_ISA_minor_instruction_introduction[ZLX_ISA_m
 static const ZLX_ISA_zerolox_version_t major_r64_introduction[ZLX_ISA_major_operation_count] = {0};
 static const ZLX_ISA_zerolox_version_t minor_r64_introduction[ZLX_ISA_minor_operation_count] = {0};
 
-typedef struct ZLX_ISA_opcode_change
+typedef struct ZLX_ISA_Opcode_change
 {
 	unsigned generation;
 	ZLX_ISA_mode_t mode;
 	ZLX_ISA_instruction_type_t type;
 	unsigned operation;
-}ZLX_ISA_opcode_change_t;
+}ZLX_ISA_Opcode_change_t;
 
 /* Add only official changes of behaviour here. Generation zero terminates. */
-static const ZLX_ISA_opcode_change_t changes[] =
+static const ZLX_ISA_Opcode_change_t changes[] =
 {
 	{0}
 };
 
-ZLX_ISA_version_t ZLX_ISA_get_version(unsigned generation, ZLX_ISA_mode_t mode)
+ZLX_ISA_Version_t ZLX_ISA_get_version(unsigned generation, ZLX_ISA_mode_t mode)
 {
-	return (ZLX_ISA_version_t)
+	return (ZLX_ISA_Version_t)
 	{
 		.generation = generation,
 		.mode = mode,
@@ -134,10 +134,10 @@ ZLX_ISA_version_t ZLX_ISA_get_version(unsigned generation, ZLX_ISA_mode_t mode)
 	};
 }
 
-ZLX_ISA_opcode_version_t ZLX_ISA_get_opcode_version(ZLX_ISA_version_t version,
+ZLX_ISA_Opcode_version_t ZLX_ISA_get_opcode_version(ZLX_ISA_Version_t version,
 	ZLX_ISA_instruction_type_t type, unsigned operation)
 {
-	ZLX_ISA_opcode_version_t result = {0};
+	ZLX_ISA_Opcode_version_t result = {0};
 	if (!version.valid || !ZLX_ISA_get_version(version.generation, version.mode).valid)
 		return result;
 
@@ -166,7 +166,7 @@ ZLX_ISA_opcode_version_t ZLX_ISA_get_opcode_version(ZLX_ISA_version_t version,
 	result.introduced = introduced;
 	for (unsigned i = 0; changes[i].generation; ++i)
 	{
-		const ZLX_ISA_opcode_change_t *change = &changes[i];
+		const ZLX_ISA_Opcode_change_t *change = &changes[i];
 		if (change->mode == version.mode && change->type == type && change->operation == operation &&
 		    change->generation > introduced && change->generation <= version.generation &&
 		    change->generation > result.modified)

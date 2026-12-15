@@ -18,11 +18,28 @@ if(BUILD_TESTING)
     add_executable(ZLX_ISA_compact_execution_test
         tests/isa_compact_execution_test.c
         src/zerolox/emulator/EMU__CPU.c
+        src/zerolox/emulator/EMU__CPU_major.c
+        src/zerolox/emulator/EMU__CPU_minor.c
         src/zerolox/emulator/EMU_Memory.c
     )
     target_include_directories(ZLX_ISA_compact_execution_test PRIVATE src/zerolox/emulator)
     target_link_libraries(ZLX_ISA_compact_execution_test PRIVATE ZLX_commons)
     add_test(NAME isa_compact_execution COMMAND ZLX_ISA_compact_execution_test)
+    add_executable(ZLX_EMU_cpu_version_test
+        tests/emu_cpu_version_test.c
+        src/zerolox/emulator/EMU__CPU.c
+        src/zerolox/emulator/EMU__CPU_major.c
+        src/zerolox/emulator/EMU__CPU_minor.c
+        src/zerolox/emulator/EMU_Machine.c
+        src/zerolox/emulator/EMU_Memory.c
+    )
+    target_include_directories(ZLX_EMU_cpu_version_test PRIVATE src/zerolox/emulator)
+    target_link_libraries(ZLX_EMU_cpu_version_test PRIVATE ZLX_commons)
+    add_test(NAME emu_cpu_version COMMAND ZLX_EMU_cpu_version_test)
+    foreach(case early_r64 unimplemented_r64 early_w unimplemented_w direct_major direct_minor)
+        add_test(NAME emu_cpu_version_${case} COMMAND ZLX_EMU_cpu_version_test ${case})
+        set_tests_properties(emu_cpu_version_${case} PROPERTIES WILL_FAIL TRUE)
+    endforeach()
     add_executable(ZLX_ASM_argument_test
         tests/argument_test.c
         src/zerolox/assembler/ASM_Argument.c
