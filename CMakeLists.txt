@@ -12,6 +12,14 @@ if(BUILD_TESTING)
     add_executable(ZLX_ISA_width_test tests/isa_width_test.c)
     target_link_libraries(ZLX_ISA_width_test PRIVATE ZLX_commons)
     add_test(NAME isa_width COMMAND ZLX_ISA_width_test)
+    add_executable(ZLX_ISA_compact_execution_test
+        tests/isa_compact_execution_test.c
+        src/zerolox/emulator/EMU__CPU.c
+        src/zerolox/emulator/EMU_Memory.c
+    )
+    target_include_directories(ZLX_ISA_compact_execution_test PRIVATE src/zerolox/emulator)
+    target_link_libraries(ZLX_ISA_compact_execution_test PRIVATE ZLX_commons)
+    add_test(NAME isa_compact_execution COMMAND ZLX_ISA_compact_execution_test)
     add_executable(ZLX_ASM_argument_test
         tests/argument_test.c
         src/zerolox/assembler/ASM_Argument.c
@@ -48,3 +56,4 @@ add_custom_target(copy_asm ALL
 			${CMAKE_BINARY_DIR}/asm
 	COMMENT "Copying asm directory to build"
 )
+

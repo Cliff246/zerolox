@@ -6,7 +6,7 @@ import unittest
 
 from assembler import Error, assemble, link
 from image import build_image
-from opcodes import MAJOR, MAJOR_CLASS, MINOR
+from opcodes import MAJOR, MAJOR_CLASS, MINOR, PRE_FAMILY_MAJOR
 
 
 def binary(source):
@@ -18,9 +18,9 @@ class EncodingTests(unittest.TestCase):
         for name, family in [('inc','inc'), ('dec','dec'), ('getpos','get_pos'),
                              ('getneg','get_neg'), ('slli','shift_left'),
                              ('srli','shift_right'), ('srai','shift_arith')]:
-            limit = 31 if family.startswith('shift') else 32
+            limit = 32
             for amount in range(1, limit + 1):
-                word = (MAJOR_CLASS[family] << 11) | ((amount & 31) << 6) | 62
+                word = (MAJOR_CLASS[family] << 11) | ((amount - 1) << 6) | 62
                 self.assertEqual(binary(f'{name} r31, {amount}'), word.to_bytes(2, 'little'))
             for amount in (-1, 0, limit+1):
                 with self.assertRaises(Error):
@@ -45,6 +45,11 @@ class EncodingTests(unittest.TestCase):
                        'pop3 t0.8, t1.16, t0.32', 'pop3 t0.8, t1.16, sp.32'):
             with self.subTest(source=source), self.assertRaises(Error):
                 binary(source)
+
+    def test_v6_family_bytes(self):
+        self.assertEqual(build_image(assemble("inc z0, 1", target="zerolox1-emu-v6")), bytes.fromhex("40 10"))
+        self.assertEqual(binary("inc z0, 1"), bytes.fromhex("00 00"))
+        self.assertEqual(build_image(assemble("getpos t0, 32", target="zerolox1-emu-v6")), bytes.fromhex("10 38"))
 
     def test_previous_target_bytes(self):
         source = 'm.addi t0, 16\nm.slli t0, 0\nm.srli t0, 31\nm.srai t0, 1\nm.get5 t0, -16\ncalli 2'
@@ -141,7 +146,7 @@ class EncodingTests(unittest.TestCase):
             self.assertEqual(binary(source), first +
                              ((9 << 11) | (8 << 6) | (11 << 1) | direction).to_bytes(2, 'little'))
             old = build_image(assemble(source, target='zerolox1-emu-v4'))
-            self.assertEqual(old, first +
+            self.assertEqual(old, ((PRE_FAMILY_MAJOR['add'] << 6) | (10 << 1)).to_bytes(2, 'little') +
                              ((9 << 11) | (11 << 6) | (8 << 1) | direction).to_bytes(2, 'little'))
 
     def test_legacy_grouped_encodings(self):
@@ -284,9 +289,7 @@ class ExecutionTests(unittest.TestCase):
                   (binary('n.add ac, t1, t2')[:2] + ((base & 2047) | (1 << 11) | (8 << 6) | 1).to_bytes(2,'little'), 'w1 == w2')]
         for major in (max(MAJOR.values()) + 1, 1023):
             faults.append(((major << 6).to_bytes(2,'little'), 'could not decode'))
-        for family in ('shift_left', 'shift_right', 'shift_arith'):
-            faults.append(((MAJOR_CLASS[family] << 11).to_bytes(2,'little'), 'could not decode'))
-        for minor in set(range(32)) - (set(MINOR.values()) - {MINOR['mvw'], MINOR['wmv']}):
+        for minor in set(range(32)) - (set(MINOR.values()) - {MINOR['mvw'], MINOR['wmv'], MINOR['wmvw']}):
             faults.append((((minor << 11) | 1).to_bytes(2,'little'), 'could not decode'))
         for width in (0,33):
             second = ((width >> 1) << 6) | (width & 1)
@@ -335,11 +338,11 @@ class ExecutionTests(unittest.TestCase):
                 result = self.execute(raw, 1)
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn('TODO[', result.stdout + result.stderr)
-        for opcode in (5, 9):  # Former pushp and popp slots.
+        for opcode in ((7 << 5) | 31, (10 << 5) | 31):  # Unassigned v7 slots.
             with self.subTest(opcode=opcode):
                 result = self.execute((opcode << 6).to_bytes(2, 'little'), 1)
                 self.assertNotEqual(result.returncode, 0)
-                self.assertIn('TODO[', result.stdout + result.stderr)
+                self.assertIn('could not decode', result.stdout + result.stderr)
 
     def test_call_and_link_results(self):
         for call in ('bcall10', 'bcall21'):
@@ -407,3 +410,4 @@ class ExecutionTests(unittest.TestCase):
                                   f'{op} {pair}{sign}, #done\nm.geta 9\ndone:\naddi t0, 1')
                         self.check_program(source, {1:0 if taken else 9, ir:delta & 0xffffffff,
                                                     cr:counter & 0xffffffff, 8:1}, 3 if taken else 4)
+

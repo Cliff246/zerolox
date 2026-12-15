@@ -1,6 +1,6 @@
 # ZLX-1 emulator encoding forms
 
-This table describes the forms available to the `zerolox1-emu-v6` backend. See [README.md](README.md) for current source examples and [docs/instructions.md](../../../docs/instructions.md) for the evolving ISA inventory. Each listed form emits one instruction. `m.` and `n.` constrain the form; unprefixed spellings below are experimental selectable aliases. A register is `r`, a value expression is `v`, and branch displacement `d` is in bytes from the instruction start and must be even. Memory syntax is `[base, byte_offset]`.
+This table describes the forms available to the `zerolox1-emu-v7` backend. See [README.md](README.md) for current source examples and [docs/instructions.md](../../../docs/instructions.md) for the evolving ISA inventory. Each listed form emits one instruction. `m.` and `n.` constrain the form; unprefixed spellings below are experimental selectable aliases. A register is `r`, a value expression is `v`, and branch displacement `d` is in bytes from the instruction start and must be even. Memory syntax is `[base, byte_offset]`.
 
 | Forms | Arguments |
 | --- | --- |
@@ -32,7 +32,7 @@ This table describes the forms available to the `zerolox1-emu-v6` backend. See [
 | `b21`, `bcall21`, `blink21` | Even byte displacement from the call, −2097152…+2097150. High five displacement bits are in the first parcel, followed by the low sixteen. bcall21 pushes old rp, and b21 branches without linking. |
 | `get5` | `register, value` from −32…−1 or +1…+32. Selects `getneg` or `getpos`. Plain `get` can also produce zero in one parcel. |
 | `inc`, `dec` | `register, magnitude` from 1…32. Two-operand `addi` selects the family by the sign of its delta. |
-| `slli`, `srli`, `srai` | Two operands shift the register in place by 1…31. Field zero is reserved for a future shift by 32. |
+| `slli`, `srli`, `srai` | Two operands shift the register in place by 1…32 on v7 (1…31 on older targets). The v7 family index is the count minus one. |
 | `anda`, `xora`, `ora`, `aand`, `axor`, `aor` | register. A trailing `a` writes ac. A leading `a` writes the register. |
 | `j`, `n.j` | One register holding an absolute byte address. An odd target faults. All registers, including `rp`, retain their values. |
 | `jlink`, `jcall`, `jret` and `n.` versions | register |
@@ -72,3 +72,4 @@ register5, tag1. Source values are captured before any destination is written.
 
 `icx z0, a1` clears ix and copies a1 to cx. Reverse argument moves require
 distinct nonzero destinations; z0 may be used to discard either value.
+

@@ -1,7 +1,7 @@
 """Experimental instruction selection and iterative layout."""
 import re
 import extra
-from model import Error, CURRENT_ISA, V5_ISA, V4_ISA, V3_ISA, LEGACY_ISA, legacy_encoding, mnemonic
+from model import Error, CURRENT_ISA, V6_ISA, V5_ISA, V4_ISA, V3_ISA, LEGACY_ISA, legacy_encoding, mnemonic
 from opcodes import LEGACY_REG_SELECTOR
 from dialect import lower
 from syntax import split_args
@@ -101,7 +101,7 @@ def r_target(obj, extension):
         return extension.R_TARGET
     if obj.get('format') != 'zerolox-experiment-2':
         raise Error('unsupported experimental object format')
-    if obj.get('target') not in (CURRENT_ISA, V5_ISA, V4_ISA, V3_ISA, LEGACY_ISA, 'zerolox1'):
+    if obj.get('target') not in (CURRENT_ISA, V6_ISA, V5_ISA, V4_ISA, V3_ISA, LEGACY_ISA, 'zerolox1'):
         raise Error(f"unsupported ISA target {obj.get('target')!r}")
     return obj['target']
 
@@ -116,7 +116,7 @@ def link(obj, *, extension=None):
         elif record.get('bank') == 'wide':
             if extension is None: raise Error('wide instructions require an explicit W target')
             sizes.append(extension.instruction_size(record))
-        elif (target in (CURRENT_ISA, V5_ISA, V4_ISA) and record['operation'] in extra.COMPACT_IMMEDIATE
+        elif (target in (CURRENT_ISA, V6_ISA, V5_ISA, V4_ISA) and record['operation'] in extra.COMPACT_IMMEDIATE
               and len(record['args']) == 2):
             sizes.append(2)
         elif mnemonic(record) in ('calli', 'm.calli', 'bcall10', 'm.bcall10', 'blink10', 'm.blink10', 'get5', 'm.get5'):
@@ -173,4 +173,5 @@ def link(obj, *, extension=None):
             return listing,symbols
         sizes=new
     raise Error('layout exceeded iteration limit')
+
 

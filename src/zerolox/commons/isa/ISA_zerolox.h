@@ -204,6 +204,7 @@ typedef enum ZLX_ISA_major_family
 	ZLX_ISA_major_family_general_size2_2,
 	ZLX_ISA_major_family_unique_size_1,
 	ZLX_ISA_major_family_unique_size_2,
+	ZLX_ISA_major_family_unique_size_3,
 }ZLX_ISA_major_family_t;
 
 
@@ -211,6 +212,7 @@ typedef enum ZLX_ISA_major_family
 //not the opcode, just the index of the thing now
 typedef enum ZLX_ISA_major_operation
 {
+	ZLX_ISA_major_operation_invalid, /* zero-initialized decoder holes */
 	ZLX_ISA_major_operation_ld,
 	ZLX_ISA_major_operation_st,
 	ZLX_ISA_major_operation_push8,
@@ -279,10 +281,18 @@ typedef enum ZLX_ISA_major_operation
 	ZLX_ISA_major_operation_count /* Exclusive table bound. */
 }ZLX_ISA_major_operation_t;
 
-extern ZLX_ISA_major_operation_t ZLX_ISA_major_decoder[32][32];
+typedef struct ZLX_ISA_major_encoding
+{
+	uint8_t family;
+	uint8_t index;
+	bool valid;
+}ZLX_ISA_major_encoding_t;
 
-/* Wire classes for one-parcel immediate families. The operation enum above
- * indexes the decoded instruction and execution tables. */
+extern const ZLX_ISA_major_operation_t ZLX_ISA_major_decoder[32][32];
+extern const ZLX_ISA_major_encoding_t ZLX_ISA_major_encoding[ZLX_ISA_major_operation_count];
+extern const uint8_t ZLX_ISA_major_family_size[32];
+
+/* Wire families index the decoder; operation IDs index execution tables. */
 
 
 
@@ -474,5 +484,6 @@ extern char *ZLX_ISA_opcodes[];
 
 
 #endif
+
 
 

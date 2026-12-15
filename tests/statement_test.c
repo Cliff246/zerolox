@@ -58,9 +58,9 @@ int main(void)
 	check_opcode("jret t0", ZLX_ISA_instruction_type_major, ZLX_ISA_major_operation_jret);
 	check_opcode("push3 t0.8, t1.16, t2.32", ZLX_ISA_instruction_type_major, ZLX_ISA_major_operation_push3);
 	check_opcode("n.pop3 t0.8, t1.16, t2.32", ZLX_ISA_instruction_type_major, ZLX_ISA_major_operation_pop3);
-	check_opcode("dec t0, 32", ZLX_ISA_instruction_type_major, ZLX_ISA_major_operation_dec);
-	check_opcode("getneg a0, 32", ZLX_ISA_instruction_type_major, ZLX_ISA_major_operation_get_neg);
-	check_opcode("get5 a0, 16", ZLX_ISA_instruction_type_major, ZLX_ISA_major_operation_get_pos);
+	check_opcode("dec t0, 32", ZLX_ISA_instruction_type_major, ZLX_ISA_major_operation_dec_1);
+	check_opcode("getneg a0, 32", ZLX_ISA_instruction_type_major, ZLX_ISA_major_operation_get5n_1);
+	check_opcode("get5 a0, 16", ZLX_ISA_instruction_type_major, ZLX_ISA_major_operation_get5p_1);
 	check_opcode("j t0", ZLX_ISA_instruction_type_major, ZLX_ISA_major_operation_j);
 	check_opcode("extb t0, t1, 31", ZLX_ISA_instruction_type_major, ZLX_ISA_major_operation_extb);
 	check_opcode("andn t0, t1, t2", ZLX_ISA_instruction_type_major, ZLX_ISA_major_operation_andn);
@@ -69,24 +69,25 @@ int main(void)
 	check_opcode("n.add t0, t1, t2", ZLX_ISA_instruction_type_major, ZLX_ISA_major_operation_add);
 	check_opcode("m.add t0, t1", ZLX_ISA_instruction_type_minor, ZLX_ISA_minor_operation_add);
 
-	check_opcode("addi ac, 1", ZLX_ISA_instruction_type_major, ZLX_ISA_major_operation_inc);
-	check_opcode("addi t0, 1", ZLX_ISA_instruction_type_major, ZLX_ISA_major_operation_inc);
+	check_opcode("addi ac, 1", ZLX_ISA_instruction_type_major, ZLX_ISA_major_operation_inc_1);
+	check_opcode("addi t0, 1", ZLX_ISA_instruction_type_major, ZLX_ISA_major_operation_inc_1);
 	check_opcode("n.addi t0, t1, 2", ZLX_ISA_instruction_type_major, ZLX_ISA_major_operation_addi);
 	check_opcode("addi t0, t1, 2", ZLX_ISA_instruction_type_major, ZLX_ISA_major_operation_addi);
-	check_opcode("n.slli ac, 1", ZLX_ISA_instruction_type_major, ZLX_ISA_major_operation_shift_left);
-	check_opcode("slli t0, 1", ZLX_ISA_instruction_type_major, ZLX_ISA_major_operation_shift_left);
-	check_opcode("n.slli t0, t1, 2", ZLX_ISA_instruction_type_major, ZLX_ISA_major_operation_slli);
-	check_opcode("slli t0, t1, 2", ZLX_ISA_instruction_type_major, ZLX_ISA_major_operation_slli);
-	check_opcode("srli ac, 1", ZLX_ISA_instruction_type_major, ZLX_ISA_major_operation_shift_right);
-	check_opcode("srli t0, 1", ZLX_ISA_instruction_type_major, ZLX_ISA_major_operation_shift_right);
-	check_opcode("n.srli t0, t1, 2", ZLX_ISA_instruction_type_major, ZLX_ISA_major_operation_srli);
-	check_opcode("srli t0, t1, 2", ZLX_ISA_instruction_type_major, ZLX_ISA_major_operation_srli);
-	check_opcode("srai ac, 1", ZLX_ISA_instruction_type_major, ZLX_ISA_major_operation_shift_arith);
-	check_opcode("srai t0, 1", ZLX_ISA_instruction_type_major, ZLX_ISA_major_operation_shift_arith);
-	check_opcode("n.srai t0, t1, 2", ZLX_ISA_instruction_type_major, ZLX_ISA_major_operation_srai);
-	check_opcode("srai t0, t1, 2", ZLX_ISA_instruction_type_major, ZLX_ISA_major_operation_srai);
+	check_opcode("n.slli ac, 1", ZLX_ISA_instruction_type_major, ZLX_ISA_major_operation_shl_1);
+	check_opcode("slli t0, 1", ZLX_ISA_instruction_type_major, ZLX_ISA_major_operation_shl_1);
+	check_opcode("n.slli t0, t1, 2", ZLX_ISA_instruction_type_major, ZLX_ISA_major_operation_shlli);
+	check_opcode("slli t0, t1, 2", ZLX_ISA_instruction_type_major, ZLX_ISA_major_operation_shlli);
+	check_opcode("srli ac, 1", ZLX_ISA_instruction_type_major, ZLX_ISA_major_operation_shr_1);
+	check_opcode("srli t0, 1", ZLX_ISA_instruction_type_major, ZLX_ISA_major_operation_shr_1);
+	check_opcode("n.srli t0, t1, 2", ZLX_ISA_instruction_type_major, ZLX_ISA_major_operation_shrli);
+	check_opcode("srli t0, t1, 2", ZLX_ISA_instruction_type_major, ZLX_ISA_major_operation_shrli);
+	check_opcode("srai ac, 1", ZLX_ISA_instruction_type_major, ZLX_ISA_major_operation_sha_1);
+	check_opcode("srai t0, 1", ZLX_ISA_instruction_type_major, ZLX_ISA_major_operation_sha_1);
+	check_opcode("n.srai t0, t1, 2", ZLX_ISA_instruction_type_major, ZLX_ISA_major_operation_shrai);
+	check_opcode("srai t0, t1, 2", ZLX_ISA_instruction_type_major, ZLX_ISA_major_operation_shrai);
 	check_opcode("m.bieqc+ x+, 2", ZLX_ISA_instruction_type_minor, ZLX_ISA_minor_operation_bieqc_update);
 	check_opcode("bineqc+ y-, 2", ZLX_ISA_instruction_type_minor, ZLX_ISA_minor_operation_bineqc_update);
 	check_statement("add+ t0", ZLX_ASM_statement_type_invalid);
 	return 0;
 }
+

@@ -1,6 +1,5 @@
 #include "MY_Lexer.h"
 #include "MY_commons.h"
-#include <_ctype.h>
 #include <ctype.h>
 #include <stdbool.h>
 #include <stdio.h>
@@ -799,3 +798,4 @@ void MY_print_token_group(MY_Token_group_t _group)
 		print_token(_group.cp__lexer, _group.start + i);	
 	}
 }
+
