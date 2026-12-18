@@ -82,6 +82,25 @@ class DesignCases(unittest.TestCase):
         source = 'bxeqc #done\nmv ac, t0\n!db "' + 'x' * 247 + '"\ndone:'
         self.assertEqual(link(assemble(source))[1]['done']['value'], 252)
 
+    def test_iterator_update_aliases(self):
+        for pair in ('x', 'y'):
+            for comparison, raw in (('eqc', 'bieqc+'), ('neqc', 'bineqc+')):
+                for sign in ('+', '-'):
+                    alias = f'b{pair}{comparison}{sign}'
+                    for displacement in (-256, 0, 254):
+                        expected = build_image(assemble(f'{raw} {pair}{sign}, {displacement}'))
+                        with self.subTest(alias=alias, displacement=displacement):
+                            self.assertEqual(len(expected), 2)
+                            self.assertEqual(build_image(assemble(f'{alias} {displacement}')), expected)
+                            self.assertEqual(build_image(assemble(f'm.{alias} {displacement}')), expected)
+                    self.assertEqual(build_image(assemble(f'{alias} #done\ndone:')),
+                                     build_image(assemble(f'{raw} {pair}{sign}, 2')))
+                    for invalid in ('', '2, 4', '3', '-258', '256'):
+                        with self.subTest(alias=alias, invalid=invalid), self.assertRaises(Error):
+                            build_image(assemble(f'{alias} {invalid}'))
+                    with self.assertRaises(Error):
+                        build_image(assemble(f'{alias} 2', target='zerolox1'))
+
     def test_current_get_and_versioned_objects(self):
         obj = assemble('get t0, 44\nget ac, -1\nget t0, 256\nget t0, 65536')
         self.assertEqual(obj['syntax'], 'zerolox-source-v1')
