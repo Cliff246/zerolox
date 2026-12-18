@@ -1,5 +1,5 @@
 #include "EMU_Machine.h"
-#include "EMU_NIC.h"
+#include "EMU__NIC.h"
 #ifdef NDEBUG
 #undef NDEBUG
 #endif
@@ -37,9 +37,9 @@ int main(void)
 	assert(ZLX_EMU_load32_bus_Machine(machine, 0x100) == UINT32_C(0x44332211));
 	assert(ZLX_EMU_load8_bus_Machine(machine, 0x100) == 0x11);
 	assert(!ZLX_EMU_store32_bus_Machine(machine, ZLX_MACHINE_DEFAULT_MEMORY_ALLOC - 2, 0));
-	assert(ZLX_EMU_load8_bus_Machine(machine, ZLX_EMU_NIC_BASE + ZLX_EMU_nic_status) == 0);
-	assert(!ZLX_EMU_store8_bus_Machine(machine, ZLX_EMU_NIC_BASE + ZLX_EMU_nic_command, ZLX_EMU_nic_send));
-	assert(ZLX_EMU_load8_bus_Machine(machine, ZLX_EMU_NIC_BASE + ZLX_EMU_nic_status) == ZLX_EMU_nic_error);
+	assert(ZLX_EMU_load8_bus_Machine(machine, ZLX_EMU__NIC_BASE + ZLX_EMU__NIC_status) == 0);
+	assert(!ZLX_EMU_store8_bus_Machine(machine, ZLX_EMU__NIC_BASE + ZLX_EMU__NIC_command, ZLX_EMU__NIC_send));
+	assert(ZLX_EMU_load8_bus_Machine(machine, ZLX_EMU__NIC_BASE + ZLX_EMU__NIC_status) == ZLX_EMU__NIC_error);
 	ZLX_EMU_free_Machine(machine);
 
 #ifndef _WIN32
@@ -52,8 +52,8 @@ int main(void)
 	char backend[32];
 	snprintf(backend, sizeof(backend), "udp:%u:%u", local_port, peer_port);
 	machine = ZLX_EMU_init_nic_Machine(backend);
-	uint32_t base = ZLX_EMU_NIC_BASE;
-	assert(ZLX_EMU_load8_bus_Machine(machine, base + ZLX_EMU_nic_status) == ZLX_EMU_nic_link);
+	uint32_t base = ZLX_EMU__NIC_BASE;
+	assert(ZLX_EMU_load8_bus_Machine(machine, base + ZLX_EMU__NIC_status) == ZLX_EMU__NIC_link);
 
 	struct sockaddr_in address = {0};
 	address.sin_family = AF_INET;
@@ -68,18 +68,18 @@ int main(void)
 	for(uint32_t i = 14; i < sizeof(a__frame); ++i)
 		a__frame[i] = (uint8_t)i;
 
-	assert(ZLX_EMU_store16_bus_Machine(machine, base + ZLX_EMU_nic_tx_length, sizeof(a__frame)));
+	assert(ZLX_EMU_store16_bus_Machine(machine, base + ZLX_EMU__NIC_tx_length, sizeof(a__frame)));
 	for(uint32_t i = 0; i < sizeof(a__frame); ++i)
-		assert(ZLX_EMU_store8_bus_Machine(machine, base + ZLX_EMU_nic_tx_buffer + i, a__frame[i]));
+		assert(ZLX_EMU_store8_bus_Machine(machine, base + ZLX_EMU__NIC_tx_buffer + i, a__frame[i]));
 
-	assert(ZLX_EMU_store8_bus_Machine(machine, base + ZLX_EMU_nic_command, ZLX_EMU_nic_send));
-	assert(ZLX_EMU_load8_bus_Machine(machine, base + ZLX_EMU_nic_status) & ZLX_EMU_nic_tx_busy);
+	assert(ZLX_EMU_store8_bus_Machine(machine, base + ZLX_EMU__NIC_command, ZLX_EMU__NIC_send));
+	assert(ZLX_EMU_load8_bus_Machine(machine, base + ZLX_EMU__NIC_status) & ZLX_EMU__NIC_tx_busy);
 	// A compact INC instruction also checks actual instruction fetching through RAM.
 	char a__image[2] = {2, 0};
 	ZLX_EMU_load_image_Machine(machine, a__image, sizeof(a__image));
 	ZLX_EMU_step_Machine(machine);
 	assert(ZLX_EMU_get_pc__CPU(machine->p__cpu) == 2);
-	assert(!(ZLX_EMU_load8_bus_Machine(machine, base + ZLX_EMU_nic_status) & ZLX_EMU_nic_tx_busy));
+	assert(!(ZLX_EMU_load8_bus_Machine(machine, base + ZLX_EMU__NIC_status) & ZLX_EMU__NIC_tx_busy));
 
 	uint8_t a__received[60];
 	assert(recv(peer_fd, a__received, sizeof(a__received), 0) == sizeof(a__received));
@@ -91,17 +91,17 @@ int main(void)
 	for(uint32_t i = 0; i < 10000; ++i)
 	{
 		ZLX_EMU_update_Device_table(machine->p__device_table);
-		if(ZLX_EMU_load8_bus_Machine(machine, base + ZLX_EMU_nic_status) & ZLX_EMU_nic_rx_ready)
+		if(ZLX_EMU_load8_bus_Machine(machine, base + ZLX_EMU__NIC_status) & ZLX_EMU__NIC_rx_ready)
 			break;
 	}
-	assert(ZLX_EMU_load8_bus_Machine(machine, base + ZLX_EMU_nic_status) & ZLX_EMU_nic_rx_ready);
-	assert(ZLX_EMU_load16_bus_Machine(machine, base + ZLX_EMU_nic_rx_length) == sizeof(a__frame));
+	assert(ZLX_EMU_load8_bus_Machine(machine, base + ZLX_EMU__NIC_status) & ZLX_EMU__NIC_rx_ready);
+	assert(ZLX_EMU_load16_bus_Machine(machine, base + ZLX_EMU__NIC_rx_length) == sizeof(a__frame));
 	for(uint32_t i = 0; i < sizeof(a__frame); ++i)
-		assert(ZLX_EMU_load8_bus_Machine(machine, base + ZLX_EMU_nic_rx_buffer + i) == a__frame[i]);
+		assert(ZLX_EMU_load8_bus_Machine(machine, base + ZLX_EMU__NIC_rx_buffer + i) == a__frame[i]);
 
-	assert(ZLX_EMU_store8_bus_Machine(machine, base + ZLX_EMU_nic_command, ZLX_EMU_nic_release_rx));
-	assert(!(ZLX_EMU_load8_bus_Machine(machine, base + ZLX_EMU_nic_status) & ZLX_EMU_nic_rx_ready));
-	assert(ZLX_EMU_load16_bus_Machine(machine, base + ZLX_EMU_nic_rx_length) == 0);
+	assert(ZLX_EMU_store8_bus_Machine(machine, base + ZLX_EMU__NIC_command, ZLX_EMU__NIC_release_rx));
+	assert(!(ZLX_EMU_load8_bus_Machine(machine, base + ZLX_EMU__NIC_status) & ZLX_EMU__NIC_rx_ready));
+	assert(ZLX_EMU_load16_bus_Machine(machine, base + ZLX_EMU__NIC_rx_length) == 0);
 	close(peer_fd);
 	ZLX_EMU_free_Machine(machine);
 #endif

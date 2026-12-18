@@ -2,7 +2,7 @@
 #include "EMU_Memory.h"
 #include "EMU__CPU.h"
 #include "EMU_Device.h"
-#include "EMU_NIC.h"
+#include "EMU__NIC.h"
 #include <stdlib.h>
 #include <MY_commons.h>
 
@@ -46,14 +46,14 @@ ZLX_EMU_Machine_t *ZLX_EMU_init_nic_Machine(const char *backend)
 	if(!ZLX_EMU_map_Device_table(machine->p__device_table, memory_page))
 		MY_FAULT("failed to map memory");
 
-	uint32_t nic_id = ZLX_EMU_add_Device_table(machine->p__device_table, ZLX_EMU_init_NIC_device(backend));
+	uint32_t nic_id = ZLX_EMU_add_Device_table(machine->p__device_table, ZLX_EMU_init__NIC_device(backend));
 	if(nic_id == UINT32_MAX)
 		MY_FAULT("failed to register nic");
 
 	ZLX_EMU_Device_page_t nic_page =
 	{
-		.address_start = ZLX_EMU_NIC_BASE,
-		.address_stop = ZLX_EMU_NIC_BASE + ZLX_EMU_NIC_SIZE - 1,
+		.address_start = ZLX_EMU__NIC_BASE,
+		.address_stop = ZLX_EMU__NIC_BASE + ZLX_EMU__NIC_SIZE - 1,
 		.id = nic_id
 	};
 
