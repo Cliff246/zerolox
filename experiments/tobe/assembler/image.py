@@ -93,6 +93,8 @@ def build_image(obj, *, extension=None):
         elif kind=='data':
             data_size(rec['args'],rec['width'],symbols,pc)
             out.extend(encode_data(rec['args'],rec['width'],symbols,pc))
+        elif kind=='reserve':
+            out.extend(bytes(expr(rec['value'],symbols,pc)))
         elif kind=='align':
             alignment=expr(rec['value'],symbols,pc)
             out.extend(bytes((-pc)%alignment))

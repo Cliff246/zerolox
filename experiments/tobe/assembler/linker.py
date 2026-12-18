@@ -138,6 +138,10 @@ def link(obj, *, extension=None):
                 if kind=='label': symbols[r['name']]={'kind':'label','value':pc}
                 elif kind=='instruction': pc+=sizes[i]
                 elif kind=='data': pc+=data_size(r['args'],r['width'],symbols,pc,validate=False)
+                elif kind=='reserve':
+                    n=expr(r['value'],symbols,pc)
+                    if n<0: raise Error('!rb byte count cannot be negative')
+                    pc+=n
                 elif kind=='align':
                     n=expr(r['value'],symbols,pc)
                     if n<=0: raise Error('alignment must be positive')
