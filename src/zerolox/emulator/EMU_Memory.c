@@ -14,7 +14,7 @@ ZLX_EMU_Memory_t *ZLX_EMU_init_Memory(uint64_t _size)
 		MY_FAULT("malloc failed");
 
 
-	uint8_t *bytes = malloc(_size);
+	uint8_t *bytes = calloc(_size, sizeof(uint8_t));
 	if(!bytes)
 		MY_FAULT("malloc failed");
 
