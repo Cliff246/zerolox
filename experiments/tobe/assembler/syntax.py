@@ -60,6 +60,9 @@ def assemble(source, filename='<input>', *, target=CURRENT_ISA, extension=None):
                 if op in ('!db', '!dw'):
                     if not args: raise Error(f'{op} requires data')
                     rec.update(kind='data',width=1 if op=='!db' else 4,args=args)
+                elif op == '!rb':
+                    if len(args)!=1: raise Error('!rb requires one byte count')
+                    rec.update(kind='reserve',value=args[0])
                 elif op in ('@jumpto','%align'):
                     if len(args)!=1: raise Error(f'{op} requires one value')
                     rec.update(kind=op[1:],value=args[0])
