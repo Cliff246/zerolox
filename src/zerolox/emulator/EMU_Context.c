@@ -5,12 +5,17 @@
 
 
 
-ZLX_EMU_Context_t *ZLX_EMU_init_Context()
+ZLX_EMU_Context_t *ZLX_EMU_init_Context(void)
+{
+	return ZLX_EMU_init_nic_Context(NULL);
+}
+
+ZLX_EMU_Context_t *ZLX_EMU_init_nic_Context(const char *backend)
 {
 	ZLX_EMU_Context_t *context = malloc(sizeof(ZLX_EMU_Context_t));
 	if(!context)
 		MY_FAULT("malloc failed");
-	ZLX_EMU_Machine_t *machine = ZLX_EMU_init_Machine();
+	ZLX_EMU_Machine_t *machine = ZLX_EMU_init_nic_Machine(backend);
 	if(!machine)
 		MY_FAULT("machine ptr null");
 	context->p__machine = machine;
@@ -46,3 +51,4 @@ void ZLX_EMU_free_Context(ZLX_EMU_Context_t *_context)
 	ZLX_EMU_free_Machine(_context->p__machine);
 	free(_context);
 }
+

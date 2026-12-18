@@ -2,6 +2,7 @@
 #include "EMU_Memory.h"
 #include "EMU__CPU.h"
 #include "EMU_Device.h"
+#include "EMU_NIC.h"
 #include <stdlib.h>
 #include <MY_commons.h>
 
@@ -9,7 +10,12 @@
 
 
 
-ZLX_EMU_Machine_t *ZLX_EMU_init_Machine()
+ZLX_EMU_Machine_t *ZLX_EMU_init_Machine(void)
+{
+	return ZLX_EMU_init_nic_Machine(NULL);
+}
+
+ZLX_EMU_Machine_t *ZLX_EMU_init_nic_Machine(const char *backend)
 {
 	ZLX_EMU_Machine_t *machine = malloc(sizeof(ZLX_EMU_Machine_t));
 	if(!machine)
@@ -30,6 +36,29 @@ ZLX_EMU_Machine_t *ZLX_EMU_init_Machine()
 	if(machine->memory_id == UINT32_MAX)
 		MY_FAULT("failed to register memory");
 
+	ZLX_EMU_Device_page_t memory_page =
+	{
+		.address_start = 0,
+		.address_stop = ZLX_MACHINE_DEFAULT_MEMORY_ALLOC - 1,
+		.id = machine->memory_id
+	};
+
+	if(!ZLX_EMU_map_Device_table(machine->p__device_table, memory_page))
+		MY_FAULT("failed to map memory");
+
+	uint32_t nic_id = ZLX_EMU_add_Device_table(machine->p__device_table, ZLX_EMU_init_NIC_device(backend));
+	if(nic_id == UINT32_MAX)
+		MY_FAULT("failed to register nic");
+
+	ZLX_EMU_Device_page_t nic_page =
+	{
+		.address_start = ZLX_EMU_NIC_BASE,
+		.address_stop = ZLX_EMU_NIC_BASE + ZLX_EMU_NIC_SIZE - 1,
+		.id = nic_id
+	};
+
+	if(!ZLX_EMU_map_Device_table(machine->p__device_table, nic_page))
+		MY_FAULT("failed to map nic");
 
 	return machine;
 }
@@ -64,6 +93,7 @@ void ZLX_EMU_step_Machine(ZLX_EMU_Machine_t *_machine)
 		output = ZLX_EMU_minor_execution(_machine, instruction.u__minor);
 	}
 	ZLX_EMU_solve__CPU(cpu, output, instruction.size);
+	ZLX_EMU_update_Device_table(_machine->p__device_table);
 }
 
 
@@ -138,3 +168,4 @@ bool ZLX_EMU_store32_bus_Machine(ZLX_EMU_Machine_t *machine, uint32_t address, u
 {
 	return ZLX_EMU_store_bus_Machine(machine, address, 4, value);
 }
+
