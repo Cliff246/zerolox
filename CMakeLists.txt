@@ -19,10 +19,24 @@ if(BUILD_TESTING)
         tests/isa_compact_execution_test.c
         src/zerolox/emulator/EMU__CPU.c
         src/zerolox/emulator/EMU_Memory.c
+        src/zerolox/emulator/EMU_Machine.c
+        src/zerolox/emulator/EMU_Device.c
+        src/zerolox/emulator/EMU_NIC.c
     )
     target_include_directories(ZLX_ISA_compact_execution_test PRIVATE src/zerolox/emulator)
     target_link_libraries(ZLX_ISA_compact_execution_test PRIVATE ZLX_commons)
     add_test(NAME isa_compact_execution COMMAND ZLX_ISA_compact_execution_test)
+    add_executable(ZLX_EMU_nic_test
+        tests/emu_nic_test.c
+        src/zerolox/emulator/EMU__CPU.c
+        src/zerolox/emulator/EMU_Memory.c
+        src/zerolox/emulator/EMU_Machine.c
+        src/zerolox/emulator/EMU_Device.c
+        src/zerolox/emulator/EMU_NIC.c
+    )
+    target_include_directories(ZLX_EMU_nic_test PRIVATE src/zerolox/emulator)
+    target_link_libraries(ZLX_EMU_nic_test PRIVATE ZLX_commons)
+    add_test(NAME emu_nic COMMAND ZLX_EMU_nic_test)
     add_executable(ZLX_ASM_argument_test
         tests/argument_test.c
         src/zerolox/assembler/ASM_Argument.c
@@ -59,4 +73,5 @@ add_custom_target(copy_asm ALL
 			${CMAKE_BINARY_DIR}/asm
 	COMMENT "Copying asm directory to build"
 )
+
 

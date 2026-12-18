@@ -101,6 +101,17 @@ ZLX_EMU_Device_t *ZLX_EMU_find_Device_table(ZLX_EMU_Device_table_t *table, uint3
 	return &table->pa__devices[page->id];
 }
 
+void ZLX_EMU_update_Device_table(ZLX_EMU_Device_table_t *table)
+{
+	for(uint32_t i = 0; i < table->devices; ++i)
+	{
+		ZLX_EMU_Device_t *device = &table->pa__devices[i];
+
+		if(device->fn__update)
+			device->fn__update(device->tag);
+	}
+}
+
 void ZLX_EMU_free_Device_table(ZLX_EMU_Device_table_t *table)
 {
 	for(uint32_t i = 0; i < table->devices; ++i)
@@ -115,3 +126,4 @@ void ZLX_EMU_free_Device_table(ZLX_EMU_Device_table_t *table)
 	free(table->pa__pages);
 	free(table);
 }
+

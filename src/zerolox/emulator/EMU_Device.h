@@ -21,7 +21,7 @@ typedef struct ZLX_EMU_Device_tag
 
 
 
-typedef struct ZLX_EMU_Device ZLX_EMU_Device_t;;
+typedef struct ZLX_EMU_Device ZLX_EMU_Device_t;
 
 typedef uint8_t (*ZLX_EMU_load_Device_t)(ZLX_EMU_Device_tag_t device, uint32_t address);
 typedef bool (*ZLX_EMU_store_Device_t)(ZLX_EMU_Device_tag_t device, uint32_t address, uint8_t value);
@@ -59,6 +59,7 @@ ZLX_EMU_Device_t *ZLX_EMU_find_Device_table(ZLX_EMU_Device_table_t *table, uint3
 bool ZLX_EMU_map_Device_table(ZLX_EMU_Device_table_t *table, ZLX_EMU_Device_page_t page);
 uint32_t ZLX_EMU_add_Device_table(ZLX_EMU_Device_table_t *table, ZLX_EMU_Device_t device);
 
+void ZLX_EMU_update_Device_table(ZLX_EMU_Device_table_t *table);
 void ZLX_EMU_free_Device_table(ZLX_EMU_Device_table_t *table);
 
 

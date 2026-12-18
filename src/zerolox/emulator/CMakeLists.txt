@@ -5,6 +5,8 @@ set(EMU_CFILE ${EMU_CFILE}
 	${CMAKE_CURRENT_SOURCE_DIR}/EMU__CPU.c
 	${CMAKE_CURRENT_SOURCE_DIR}/EMU_Machine.c
 	${CMAKE_CURRENT_SOURCE_DIR}/EMU_Memory.c
+	${CMAKE_CURRENT_SOURCE_DIR}/EMU_Device.c
+	${CMAKE_CURRENT_SOURCE_DIR}/EMU_NIC.c
 )
 
 add_executable(ZLX_emu ${EMU_CFILE})
@@ -24,3 +26,4 @@ target_include_directories(ZLX_emu
 	ZLX_commons
 	MY_library
 )
+

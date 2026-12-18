@@ -6,14 +6,14 @@
 
 int main(int argc, char *argv[])
 {
-    if(argc > 3)
+    if(argc > 4)
     {
-        fprintf(stderr, "Usage: %s [image.bin [instruction_limit]]\n", argv[0]);
+        fprintf(stderr, "Usage: %s [image.bin [instruction_limit [nic_backend]]]\n", argv[0]);
         return EXIT_FAILURE;
     }
 
     uint64_t limit = UINT64_MAX;
-    if(argc == 3)
+    if(argc >= 3)
     {
         char *end;
         errno = 0;
@@ -25,7 +25,7 @@ int main(int argc, char *argv[])
         }
     }
 
-    ZLX_EMU_Context_t *context = ZLX_EMU_init_Context();
+    ZLX_EMU_Context_t *context = ZLX_EMU_init_nic_Context(argc >= 4 ? argv[3] : NULL);
     ZLX_EMU_load_file_Context(context, argc > 1 ? argv[1] : "image.bin");
 
     for(uint64_t step = 0; step < limit; ++step)
@@ -44,3 +44,4 @@ int main(int argc, char *argv[])
     ZLX_EMU_free_Context(context);
     return EXIT_SUCCESS;
 }
+
