@@ -22,6 +22,7 @@ if(BUILD_TESTING)
         src/zerolox/emulator/EMU_Machine.c
         src/zerolox/emulator/EMU_Device.c
         src/zerolox/emulator/EMU__NIC.c
+        src/zerolox/emulator/EMU_Display.c
     )
     target_include_directories(ZLX_ISA_compact_execution_test PRIVATE src/zerolox/emulator)
     target_link_libraries(ZLX_ISA_compact_execution_test PRIVATE ZLX_commons)
@@ -33,6 +34,7 @@ if(BUILD_TESTING)
         src/zerolox/emulator/EMU_Machine.c
         src/zerolox/emulator/EMU_Device.c
         src/zerolox/emulator/EMU__NIC.c
+        src/zerolox/emulator/EMU_Display.c
     )
     target_include_directories(ZLX_EMU__NIC_test PRIVATE src/zerolox/emulator)
     target_link_libraries(ZLX_EMU__NIC_test PRIVATE ZLX_commons)
@@ -64,6 +66,18 @@ if(BUILD_TESTING)
     target_include_directories(ZLX_ASM_statement_test PRIVATE src/zerolox/assembler)
     target_link_libraries(ZLX_ASM_statement_test PRIVATE ZLX_commons MY_library)
     add_test(NAME assembler_statement COMMAND ZLX_ASM_statement_test)
+
+    set_target_properties(
+        ZLX_ISA_versions_test
+        ZLX_ISA_width_test
+        ZLX_ISA_compact_execution_test
+        ZLX_EMU__NIC_test
+        ZLX_ASM_argument_test
+        MY_lexer_test
+        MY_token_group_test
+        ZLX_ASM_statement_test
+        PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/testing"
+    )
 endif()
 
 
@@ -83,6 +97,7 @@ set(PYASM_ISA_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/zerolox/commons/isa")
 add_custom_target(copy_pyasm ALL
 	COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_BINARY_DIR}/pyasm/isa"
 	COMMAND ${CMAKE_COMMAND} -E copy_if_different
+		"${PYASM_DIR}/__main__.py"
 		"${PYASM_DIR}/assembler.py"
 		"${PYASM_DIR}/dialect.py"
 		"${PYASM_DIR}/extra.py"
@@ -111,4 +126,4 @@ add_custom_target(copy_networking ALL
 	VERBATIM
 )
 
-add_dependencies(ZLX_emu copy_pyasm copy_networking)
+add_dependencies(ZLX_emu copy_asm copy_pyasm copy_networking)

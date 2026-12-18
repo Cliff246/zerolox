@@ -9,6 +9,7 @@ typedef enum ZLX_EMU_device_type
 	ZLX_EMU_device_type_invalid,
 	ZLX_EMU_device_type_memory,
 	ZLX_EMU_device_type_nic,
+	ZLX_EMU_device_type_display,
 }ZLX_EMU_device_type_t;
 
 typedef struct ZLX_EMU_Device_tag

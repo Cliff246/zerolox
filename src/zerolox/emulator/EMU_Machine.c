@@ -3,6 +3,7 @@
 #include "EMU__CPU.h"
 #include "EMU_Device.h"
 #include "EMU__NIC.h"
+#include "EMU_Display.h"
 #include <stdlib.h>
 #include <MY_commons.h>
 
@@ -59,6 +60,20 @@ ZLX_EMU_Machine_t *ZLX_EMU_init_nic_Machine(const char *backend)
 
 	if(!ZLX_EMU_map_Device_table(machine->p__device_table, nic_page))
 		MY_FAULT("failed to map nic");
+
+	uint32_t display_id = ZLX_EMU_add_Device_table(machine->p__device_table, ZLX_EMU_init_Display_device(stderr));
+	if(display_id == UINT32_MAX)
+		MY_FAULT("failed to register display");
+
+	ZLX_EMU_Device_page_t display_page =
+	{
+		.address_start = ZLX_EMU_DISPLAY_BASE,
+		.address_stop = ZLX_EMU_DISPLAY_BASE + ZLX_EMU_DISPLAY_SIZE - 1,
+		.id = display_id
+	};
+
+	if(!ZLX_EMU_map_Device_table(machine->p__device_table, display_page))
+		MY_FAULT("failed to map display");
 
 	return machine;
 }

@@ -9,13 +9,17 @@ from syntax import assemble
 from linker import link
 from image import build_image
 
-def main():
+def main(default_output=False):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--version', action='version', version=f'{SOURCE_SYNTAX} / {CURRENT_ISA}')
     parser.add_argument('--target', choices=(CURRENT_ISA, V6_ISA, V5_ISA, V4_ISA, V3_ISA, LEGACY_ISA), default=CURRENT_ISA)
     parser.add_argument('source',type=Path); parser.add_argument('--object',type=Path,help='write structured JSON object')
     parser.add_argument('-o', '--output', type=Path, help='write experimental flat binary image')
     args=parser.parse_args()
+    if default_output and args.output is None:
+        args.output = args.source.with_suffix('.bin')
+        if args.output == args.source:
+            parser.error('specify -o to avoid overwriting the source')
     try:
         obj=assemble(args.source.read_text(),str(args.source),target=args.target)
         if args.object: args.object.write_text(json.dumps(obj,indent=2)+'\n')
@@ -29,4 +33,5 @@ def main():
     return 0
 
 if __name__=='__main__': sys.exit(main())
+
 
