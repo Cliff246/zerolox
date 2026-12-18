@@ -21,10 +21,11 @@ Current source examples:
 | `st+a.32 [s0-4]` | Store the accumulator, then move `s0` back four bytes. |
 | `beq ix, cx, #target` | Select the compact iterator comparison when its displacement fits. |
 | `bxeqc #target` | Explicit compact X iterator and counter comparison. |
+| `bxneqc+ #target`, `byeqc- #target` | Compare the old iterator to its counter, then increment or decrement the iterator on either outcome. |
 | `get t0, 44` | Select the smallest available immediate load that fits. |
 | `ret` | Return with the accumulator as the implied result register. |
 
-The X/Y and equality/inequality iterator aliases share the legacy `bieqc` opcode. Width defaults to 8 bits for memory operations. Address displacements and explicit post-increment amounts count bytes.
+The X/Y and equality/inequality iterator aliases share the legacy `bieqc` opcode. Adding `+` or `-` to any of `bxeqc`, `bxneqc`, `byeqc`, or `byneqc` selects the updating opcode family; the older `bieqc+ x+, #target` and `bineqc+ x+, #target` forms remain accepted. Width defaults to 8 bits for memory operations. Address displacements and explicit post-increment amounts count bytes.
 For example, `ld+a.32 [a0+8]` accesses the original address and advances
 `a0` by eight bytes; `ld+a.32 [a0+]` advances by four bytes.
 A bare minus retreats by the access size. The assembler scales an explicit
