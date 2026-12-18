@@ -45,7 +45,17 @@ datagram over IPv4 loopback. The UDP/IP headers are host-only transport
 details, never visible inside the ZLX buffers. It needs no elevated privileges
 and never sends to addresses outside localhost.
 
-Start a Python peer in one terminal:
+A normal CMake build also stages the experimental R assembler at
+`build/pyasm/assembler.py` and the peer at `build/networking/peer.py`.
+The Python assembler reads the copied C ISA definitions, so its opcodes match
+the emulator build. It is independent of the official C assembler.
+For example, from the build directory:
+
+```sh
+python3 pyasm/assembler.py pyasm/example.zlx -o image.bin
+```
+
+Start a Python peer in one terminal (from the repository root):
 
 ```sh
 python3 experiments/networking/peer.py

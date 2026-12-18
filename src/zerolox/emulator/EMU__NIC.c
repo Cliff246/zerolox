@@ -1,4 +1,4 @@
-#include "EMU_NIC.h"
+#include "EMU__NIC.h"
 #include "MY_commons.h"
 #include <stdlib.h>
 #include <string.h>
@@ -17,18 +17,18 @@
 #include <linux/if_tun.h>
 #endif
 
-typedef struct ZLX_EMU_NIC
+typedef struct ZLX_EMU__NIC
 {
 	int fd;
 	uint8_t status;
 	uint16_t tx_length;
 	uint16_t rx_length;
-	uint8_t a__tx[ZLX_EMU_NIC_FRAME_SIZE];
-	uint8_t a__rx[ZLX_EMU_NIC_FRAME_SIZE];
-}ZLX_EMU_NIC_t;
+	uint8_t a__tx[ZLX_EMU__NIC_FRAME_SIZE];
+	uint8_t a__rx[ZLX_EMU__NIC_FRAME_SIZE];
+}ZLX_EMU__NIC_t;
 
 #ifndef _WIN32
-static int open_udp_NIC(const char *ports)
+static int open_udp__NIC(const char *ports)
 {
 	char *end;
 	unsigned long local = strtoul(ports, &end, 10);
@@ -69,7 +69,7 @@ static int open_udp_NIC(const char *ports)
 #endif
 
 #if defined(__linux__) && !defined(_WIN32)
-static int open_tap_NIC(const char *name)
+static int open_tap__NIC(const char *name)
 {
 	if(!*name || strlen(name) >= IFNAMSIZ)
 		return -1;
@@ -92,121 +92,121 @@ static int open_tap_NIC(const char *name)
 }
 #endif
 
-static uint8_t load8_NIC_device(ZLX_EMU_Device_tag_t device, uint32_t address)
+static uint8_t load8__NIC_device(ZLX_EMU_Device_tag_t device, uint32_t address)
 {
-	ZLX_EMU_NIC_t *nic = device.p__device;
+	ZLX_EMU__NIC_t *nic = device.p__device;
 
 	switch(address)
 	{
-		case ZLX_EMU_nic_status:
+		case ZLX_EMU__NIC_status:
 			return nic->status;
-		case ZLX_EMU_nic_rx_length:
+		case ZLX_EMU__NIC_rx_length:
 			return (uint8_t)nic->rx_length;
-		case ZLX_EMU_nic_rx_length + 1:
+		case ZLX_EMU__NIC_rx_length + 1:
 			return (uint8_t)(nic->rx_length >> 8);
-		case ZLX_EMU_nic_tx_length:
+		case ZLX_EMU__NIC_tx_length:
 			return (uint8_t)nic->tx_length;
-		case ZLX_EMU_nic_tx_length + 1:
+		case ZLX_EMU__NIC_tx_length + 1:
 			return (uint8_t)(nic->tx_length >> 8);
 	}
 
-	if(address >= ZLX_EMU_nic_tx_buffer && address - ZLX_EMU_nic_tx_buffer < ZLX_EMU_NIC_FRAME_SIZE)
-		return nic->a__tx[address - ZLX_EMU_nic_tx_buffer];
+	if(address >= ZLX_EMU__NIC_tx_buffer && address - ZLX_EMU__NIC_tx_buffer < ZLX_EMU__NIC_FRAME_SIZE)
+		return nic->a__tx[address - ZLX_EMU__NIC_tx_buffer];
 
-	if(address >= ZLX_EMU_nic_rx_buffer && address - ZLX_EMU_nic_rx_buffer < nic->rx_length)
-		return nic->a__rx[address - ZLX_EMU_nic_rx_buffer];
+	if(address >= ZLX_EMU__NIC_rx_buffer && address - ZLX_EMU__NIC_rx_buffer < nic->rx_length)
+		return nic->a__rx[address - ZLX_EMU__NIC_rx_buffer];
 
 	return 0;
 }
 
-static bool store8_NIC_device(ZLX_EMU_Device_tag_t device, uint32_t address, uint8_t value)
+static bool store8__NIC_device(ZLX_EMU_Device_tag_t device, uint32_t address, uint8_t value)
 {
-	ZLX_EMU_NIC_t *nic = device.p__device;
+	ZLX_EMU__NIC_t *nic = device.p__device;
 
-	if(address == ZLX_EMU_nic_command)
+	if(address == ZLX_EMU__NIC_command)
 	{
-		if(value & ZLX_EMU_nic_clear_error)
-			nic->status &= ~ZLX_EMU_nic_error;
+		if(value & ZLX_EMU__NIC_clear_error)
+			nic->status &= ~ZLX_EMU__NIC_error;
 
-		if(value & ZLX_EMU_nic_release_rx)
+		if(value & ZLX_EMU__NIC_release_rx)
 		{
-			nic->status &= ~ZLX_EMU_nic_rx_ready;
+			nic->status &= ~ZLX_EMU__NIC_rx_ready;
 			nic->rx_length = 0;
 		}
 
-		if(value & ZLX_EMU_nic_send)
+		if(value & ZLX_EMU__NIC_send)
 		{
-			if(!(nic->status & ZLX_EMU_nic_link) || (nic->status & ZLX_EMU_nic_tx_busy) ||
-				nic->tx_length < 14 || nic->tx_length > ZLX_EMU_NIC_FRAME_SIZE)
+			if(!(nic->status & ZLX_EMU__NIC_link) || (nic->status & ZLX_EMU__NIC_tx_busy) ||
+				nic->tx_length < 14 || nic->tx_length > ZLX_EMU__NIC_FRAME_SIZE)
 			{
-				nic->status |= ZLX_EMU_nic_error;
+				nic->status |= ZLX_EMU__NIC_error;
 				return false;
 			}
 
-			nic->status |= ZLX_EMU_nic_tx_busy;
+			nic->status |= ZLX_EMU__NIC_tx_busy;
 		}
 
 		return true;
 	}
 
-	if(nic->status & ZLX_EMU_nic_tx_busy)
+	if(nic->status & ZLX_EMU__NIC_tx_busy)
 		return false;
 
-	if(address == ZLX_EMU_nic_tx_length)
+	if(address == ZLX_EMU__NIC_tx_length)
 		nic->tx_length = (nic->tx_length & 0xff00) | value;
-	else if(address == ZLX_EMU_nic_tx_length + 1)
+	else if(address == ZLX_EMU__NIC_tx_length + 1)
 		nic->tx_length = (nic->tx_length & 0x00ff) | ((uint16_t)value << 8);
-	else if(address >= ZLX_EMU_nic_tx_buffer && address - ZLX_EMU_nic_tx_buffer < ZLX_EMU_NIC_FRAME_SIZE)
-		nic->a__tx[address - ZLX_EMU_nic_tx_buffer] = value;
+	else if(address >= ZLX_EMU__NIC_tx_buffer && address - ZLX_EMU__NIC_tx_buffer < ZLX_EMU__NIC_FRAME_SIZE)
+		nic->a__tx[address - ZLX_EMU__NIC_tx_buffer] = value;
 	else
 		return false;
 
 	return true;
 }
 
-static void update_NIC_device(ZLX_EMU_Device_tag_t device)
+static void update__NIC_device(ZLX_EMU_Device_tag_t device)
 {
 #ifndef _WIN32
-	ZLX_EMU_NIC_t *nic = device.p__device;
+	ZLX_EMU__NIC_t *nic = device.p__device;
 
 	if(nic->fd < 0)
 		return;
 
-	if(nic->status & ZLX_EMU_nic_tx_busy)
+	if(nic->status & ZLX_EMU__NIC_tx_busy)
 	{
 		ssize_t size = write(nic->fd, nic->a__tx, nic->tx_length);
 
 		if(size == nic->tx_length)
-			nic->status &= ~ZLX_EMU_nic_tx_busy;
+			nic->status &= ~ZLX_EMU__NIC_tx_busy;
 		else if(size >= 0 || (errno != EAGAIN && errno != EWOULDBLOCK && errno != EINTR))
 		{
-			nic->status &= ~ZLX_EMU_nic_tx_busy;
-			nic->status |= ZLX_EMU_nic_error;
+			nic->status &= ~ZLX_EMU__NIC_tx_busy;
+			nic->status |= ZLX_EMU__NIC_error;
 		}
 	}
 
-	if(!(nic->status & ZLX_EMU_nic_rx_ready))
+	if(!(nic->status & ZLX_EMU__NIC_rx_ready))
 	{
-		uint8_t a__frame[ZLX_EMU_NIC_FRAME_SIZE + 1];
+		uint8_t a__frame[ZLX_EMU__NIC_FRAME_SIZE + 1];
 		ssize_t size = read(nic->fd, a__frame, sizeof(a__frame));
 
-		if(size >= 14 && size <= ZLX_EMU_NIC_FRAME_SIZE)
+		if(size >= 14 && size <= ZLX_EMU__NIC_FRAME_SIZE)
 		{
 			memcpy(nic->a__rx, a__frame, size);
 			nic->rx_length = (uint16_t)size;
-			nic->status |= ZLX_EMU_nic_rx_ready;
+			nic->status |= ZLX_EMU__NIC_rx_ready;
 		}
 		else if(size >= 0 || (errno != EAGAIN && errno != EWOULDBLOCK && errno != EINTR))
-			nic->status |= ZLX_EMU_nic_error;
+			nic->status |= ZLX_EMU__NIC_error;
 	}
 #else
 	(void)device;
 #endif
 }
 
-static void free_NIC_device(ZLX_EMU_Device_tag_t device)
+static void free__NIC_device(ZLX_EMU_Device_tag_t device)
 {
-	ZLX_EMU_NIC_t *nic = device.p__device;
+	ZLX_EMU__NIC_t *nic = device.p__device;
 
 #ifndef _WIN32
 	if(nic->fd >= 0)
@@ -216,9 +216,9 @@ static void free_NIC_device(ZLX_EMU_Device_tag_t device)
 	free(nic);
 }
 
-ZLX_EMU_Device_t ZLX_EMU_init_NIC_device(const char *backend)
+ZLX_EMU_Device_t ZLX_EMU_init__NIC_device(const char *backend)
 {
-	ZLX_EMU_NIC_t *nic = calloc(1, sizeof(ZLX_EMU_NIC_t));
+	ZLX_EMU__NIC_t *nic = calloc(1, sizeof(ZLX_EMU__NIC_t));
 	if(!nic)
 		MY_FAULT("failed to init nic");
 
@@ -228,10 +228,10 @@ ZLX_EMU_Device_t ZLX_EMU_init_NIC_device(const char *backend)
 	{
 #ifndef _WIN32
 		if(!strncmp(backend, "udp:", 4))
-			nic->fd = open_udp_NIC(backend + 4);
+			nic->fd = open_udp__NIC(backend + 4);
 #if defined(__linux__) && !defined(_WIN32)
 		else if(!strncmp(backend, "tap:", 4))
-			nic->fd = open_tap_NIC(backend + 4);
+			nic->fd = open_tap__NIC(backend + 4);
 #endif
 		if(nic->fd < 0)
 			MY_FAULT("failed to open nic backend");
@@ -240,7 +240,7 @@ ZLX_EMU_Device_t ZLX_EMU_init_NIC_device(const char *backend)
 		if(flags < 0 || fcntl(nic->fd, F_SETFL, flags | O_NONBLOCK) < 0)
 			MY_FAULT("failed to make nic nonblocking");
 
-		nic->status = ZLX_EMU_nic_link;
+		nic->status = ZLX_EMU__NIC_link;
 #else
 		MY_FAULT("nic backend unsupported on this host");
 #endif
@@ -253,10 +253,10 @@ ZLX_EMU_Device_t ZLX_EMU_init_NIC_device(const char *backend)
 			.type = ZLX_EMU_device_type_nic,
 			.p__device = nic
 		},
-		.fn__load8 = load8_NIC_device,
-		.fn__store8 = store8_NIC_device,
-		.fn__update = update_NIC_device,
-		.fn__free = free_NIC_device
+		.fn__load8 = load8__NIC_device,
+		.fn__store8 = store8__NIC_device,
+		.fn__update = update__NIC_device,
+		.fn__free = free__NIC_device
 	};
 
 	return device;

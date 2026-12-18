@@ -21,22 +21,22 @@ if(BUILD_TESTING)
         src/zerolox/emulator/EMU_Memory.c
         src/zerolox/emulator/EMU_Machine.c
         src/zerolox/emulator/EMU_Device.c
-        src/zerolox/emulator/EMU_NIC.c
+        src/zerolox/emulator/EMU__NIC.c
     )
     target_include_directories(ZLX_ISA_compact_execution_test PRIVATE src/zerolox/emulator)
     target_link_libraries(ZLX_ISA_compact_execution_test PRIVATE ZLX_commons)
     add_test(NAME isa_compact_execution COMMAND ZLX_ISA_compact_execution_test)
-    add_executable(ZLX_EMU_nic_test
+    add_executable(ZLX_EMU__NIC_test
         tests/emu_nic_test.c
         src/zerolox/emulator/EMU__CPU.c
         src/zerolox/emulator/EMU_Memory.c
         src/zerolox/emulator/EMU_Machine.c
         src/zerolox/emulator/EMU_Device.c
-        src/zerolox/emulator/EMU_NIC.c
+        src/zerolox/emulator/EMU__NIC.c
     )
-    target_include_directories(ZLX_EMU_nic_test PRIVATE src/zerolox/emulator)
-    target_link_libraries(ZLX_EMU_nic_test PRIVATE ZLX_commons)
-    add_test(NAME emu_nic COMMAND ZLX_EMU_nic_test)
+    target_include_directories(ZLX_EMU__NIC_test PRIVATE src/zerolox/emulator)
+    target_link_libraries(ZLX_EMU__NIC_test PRIVATE ZLX_commons)
+    add_test(NAME emu_nic COMMAND ZLX_EMU__NIC_test)
     add_executable(ZLX_ASM_argument_test
         tests/argument_test.c
         src/zerolox/assembler/ASM_Argument.c
@@ -75,3 +75,40 @@ add_custom_target(copy_asm ALL
 )
 
 
+
+# The experimental R assembler is staged independently of the official C assembler.
+set(PYASM_DIR "${CMAKE_CURRENT_SOURCE_DIR}/experiments/tobe/assembler")
+set(PYASM_ISA_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/zerolox/commons/isa")
+
+add_custom_target(copy_pyasm ALL
+	COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_BINARY_DIR}/pyasm/isa"
+	COMMAND ${CMAKE_COMMAND} -E copy_if_different
+		"${PYASM_DIR}/assembler.py"
+		"${PYASM_DIR}/dialect.py"
+		"${PYASM_DIR}/extra.py"
+		"${PYASM_DIR}/image.py"
+		"${PYASM_DIR}/linker.py"
+		"${PYASM_DIR}/model.py"
+		"${PYASM_DIR}/opcodes.py"
+		"${PYASM_DIR}/syntax.py"
+		"${PYASM_DIR}/values.py"
+		"${PYASM_DIR}/example.zlx"
+		"${CMAKE_BINARY_DIR}/pyasm"
+	COMMAND ${CMAKE_COMMAND} -E copy_if_different
+		"${PYASM_ISA_DIR}/ISA_zerolox.h"
+		"${PYASM_ISA_DIR}/ISA_zerolox.c"
+		"${CMAKE_BINARY_DIR}/pyasm/isa"
+	COMMENT "Copying experimental Python R assembler to build"
+	VERBATIM
+)
+
+add_custom_target(copy_networking ALL
+	COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_BINARY_DIR}/networking"
+	COMMAND ${CMAKE_COMMAND} -E copy_if_different
+		"${CMAKE_CURRENT_SOURCE_DIR}/experiments/networking/peer.py"
+		"${CMAKE_BINARY_DIR}/networking/peer.py"
+	COMMENT "Copying network lab tools to build"
+	VERBATIM
+)
+
+add_dependencies(ZLX_emu copy_pyasm copy_networking)

@@ -22,7 +22,9 @@ def read_enum(header, prefix):
     return operations
 
 
-root = Path(__file__).resolve().parents[3] / 'src/zerolox/commons/isa'
+root = Path(__file__).resolve().parent / 'isa'
+if not root.is_dir():
+    root = Path(__file__).resolve().parents[3] / 'src/zerolox/commons/isa'
 header = (root / 'ISA_zerolox.h').read_text()
 header = re.sub(r'/\*.*?\*/|//[^\n]*', '', header, flags=re.S)
 MINOR = read_enum(header, 'ZLX_ISA_minor_operation')
@@ -69,4 +71,5 @@ LEGACY_MINOR = {name: code for code, name in enumerate(
     'st_plus bieqc bteqa btneqa'.split())}
 LEGACY_REG_SELECTOR = {name: n for n, name in enumerate('add sub sll srl sra xor or and'.split())}
 LEGACY_IMM_SELECTOR = {name: n for n, name in enumerate('slli srli srai xori andi ori'.split())}
+
 
