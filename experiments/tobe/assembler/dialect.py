@@ -9,11 +9,14 @@ from values import expr, reg
 
 
 ITERATOR_BRANCH = {'bxeqc': 0, 'bxneqc': 1, 'byeqc': 2, 'byneqc': 3}
+ITERATOR_UPDATE = {name + sign: ('m.bineqc+' if selector & 1 else 'm.bieqc+', name[1] + sign)
+                   for name, selector in ITERATOR_BRANCH.items() for sign in ('+', '-')}
 MEMORY = r'(ld|st|lda|sta|ald|ast|ldsa|stsa|ld\+a|st\+a)(?:\.(8|16|32))?'
 
 
 def accepts(op):
-    return (op in ITERATOR_BRANCH or op in ('get', 'ret', 'retp', 'bieqc', 'bteqa', 'btneqa',
+    return (op in ITERATOR_BRANCH or op.removeprefix('m.') in ITERATOR_UPDATE
+            or op in ('get', 'ret', 'retp', 'bieqc', 'bteqa', 'btneqa',
                                            'baeqz', 'baneqz', 'geta', 'get8', 'adda')
             or re.fullmatch(r'(?:[mn]\.)?' + MEMORY, op)
             or re.fullmatch(r'(push|pop)(8|16|32)', op.removeprefix('n.')))
@@ -61,6 +64,11 @@ def lower(op, args, symbols, pc, target=CURRENT_ISA):
         if len(args) != 1:
             raise Error(f'{op} requires a displacement')
         return 'm.bieqc', [str(ITERATOR_BRANCH[op]), args[0]]
+    if op.removeprefix('m.') in ITERATOR_UPDATE:
+        if len(args) != 1:
+            raise Error(f'{op} requires a displacement')
+        operation, mode = ITERATOR_UPDATE[op.removeprefix('m.')]
+        return operation, [mode, args[0]]
     if op in ('bieqc', 'bteqa', 'btneqa', 'baeqz', 'baneqz', 'geta', 'get8', 'adda'):
         return 'm.' + op, args
     if op in ('add', 'sub') and len(args) == 2:
