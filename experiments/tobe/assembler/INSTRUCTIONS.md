@@ -22,6 +22,7 @@ This table describes the forms available to the `zerolox1-emu-v7` backend. See [
 | `b`, `beqz`, `bnez`; `m.b`, `m.baeqz`, `m.baneqz` | `d`; zero branches test accumulator |
 | `beq`, `bneq`, `blt`, `bge`, `bltu`, `bgeu` and `n.` versions | `left register, right register, d` |
 | `m.bieqc` | `selector 0..3, d`: selector bit 0 selects equal/not equal, bit 1 selects x/y pair |
+| `bxeqc+`, `bxneqc+`, `byeqc+`, `byneqc+` and their `-` variants | `d`; compare the old iterator to its counter, then update it by +1 or -1 regardless of branch outcome |
 | `bieqc+`, `bineqc+` and `m.` versions | `x± or y±, d`. The high selector bit picks x/y. The low bit picks increment/decrement. Both outcomes update the iterator after comparing its old value. |
 | `m.bteqa`, `m.btneqa` | `t0..t3, d` |
 | `push.W`, `pop.W`, `n.push.W`, `n.pop.W` | register |
