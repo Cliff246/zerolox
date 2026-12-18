@@ -18,8 +18,9 @@ are provisional. The Python assembler uses its own working syntax for
 testing opcode definitions and encodings.
 
 - `bieqc+` is the updating iterator-equals-counter opcode family.
-  `bxeqc+` and `bxeqc-` illustrate source spellings that name the X
-  iterator and its update direction. Both compare the old iterator with
+  The Python assembler accepts `bxeqc+`, `bxeqc-` and the corresponding
+  inequality and Y source spellings. They name the iterator and its update
+  direction, comparing the old iterator with
   the counter before updating it. The C parser currently takes the pair
   and direction as an operand, for example `bieqc+ x-, #target`.
 - `lda` loads into `ac`. `ald` uses `ac` as the address base and
