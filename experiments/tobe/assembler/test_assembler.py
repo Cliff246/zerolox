@@ -151,6 +151,33 @@ class DesignCases(unittest.TestCase):
         _, symbols = link(assemble('!db "A\\xff"\nend:'))
         self.assertEqual(symbols['end']['value'], 3)
 
+    def test_reserve_bytes(self):
+        source = ('FRAME_CAPACITY = 1518\n'
+                  'b #start\n'
+                  'start:\nget a0, &ethernet_frame\n'
+                  '%align 4\nethernet_frame:\n'
+                  '!rb $FRAME_CAPACITY\n'
+                  'ethernet_frame_end:\n!db 0xAB\n'
+                  '!rb (2 + 3) * 2\n!rb 0\nend:\n')
+        obj = json.loads(json.dumps(assemble(source)))
+        _, symbols = link(obj)
+        image = build_image(obj)
+        start = symbols['ethernet_frame']['value']
+        end = symbols['ethernet_frame_end']['value']
+        self.assertEqual(start % 4, 0)
+        self.assertEqual(end - start, 1518)
+        self.assertEqual(image[start:end], bytes(1518))
+        self.assertEqual(image[end:], b'\xab' + bytes(10))
+        self.assertEqual(symbols['end']['value'], len(image))
+        self.assertEqual(build_image(assemble('!rb 1518')), bytes(1518))
+
+    def test_reserve_bytes_errors(self):
+        for source in ('!rb', '!rb 1, 2', '!rb -1', '!rb $UNDEFINED', '!rb "hello"', '!db 1518'):
+            with self.subTest(source=source), self.assertRaises(Error):
+                build_image(assemble(source))
+        with self.assertRaisesRegex(Error, 'odd byte index'):
+            build_image(assemble('!rb 1\nget a0, 1'))
+
     def test_memory_forms_and_forward_data(self):
         source = ('ld.16 t0, [ac, 2s]\n'
                   'st.16 ac, [t0, 2s]\n'
