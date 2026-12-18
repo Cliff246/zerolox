@@ -235,6 +235,31 @@ class DesignCases(unittest.TestCase):
                     registers=dict(line.split('=',1) for line in result.stdout.splitlines() if line.startswith('r'))
                     for register,value in expected.items(): self.assertEqual(int(registers[f'r{register}']),value)
 
+    def test_emulator_ram_dump_if_available(self):
+        import os, subprocess, tempfile
+        from pathlib import Path
+        emulator = os.environ.get('ZEROLOX_EMULATOR')
+        if not emulator: self.skipTest('set ZEROLOX_EMULATOR to a built C emulator')
+        source = 'get t0, 0x100\nget ac, 0xAB\nsta.8 [t0]\n'
+        image = build_image(assemble(source))
+        with tempfile.TemporaryDirectory() as directory:
+            image_path = Path(directory)/'image.bin'
+            dump_path = Path(directory)/'ram.bin'
+            image_path.write_bytes(image)
+            for args in ([str(image_path), '3', '--dump-memory', str(dump_path)],
+                         ['--dump-memory', str(dump_path), str(image_path), '3', 'none']):
+                subprocess.run([emulator, *args], check=True, capture_output=True)
+                ram = dump_path.read_bytes()
+                self.assertEqual(len(ram), 1024 * 1024)
+                self.assertEqual(ram[:len(image)], image)
+                self.assertEqual(ram[0x100], 0xAB)
+                self.assertEqual(ram[len(image):0x100], bytes(0x100-len(image)))
+                self.assertEqual(ram[0x101:], bytes(len(ram)-0x101))
+            for args in (['--dump-memory'], ['--dump-memory', str(dump_path), '--dump-memory', str(dump_path)],
+                         [str(image_path), '0', '--dump-memory', directory]):
+                result = subprocess.run([emulator, *args], capture_output=True)
+                self.assertNotEqual(result.returncode, 0)
+
     def test_all_extra_forms_encode(self):
         import extra
         samples={
