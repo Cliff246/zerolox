@@ -70,8 +70,22 @@ Run the emulator in another, with a guest network program as its image:
 ./ZLX_emu image.bin 1000000 udp:42000:42001
 ```
 
-The last argument is `udp:local_port:peer_port`. To connect two emulators,
+The third positional argument is `udp:local_port:peer_port`. To connect two emulators,
 reverse the ports on the second one instead of opening the Python peer.
+
+For host-side debugging, export the guest RAM after a finite run:
+
+```sh
+./ZLX_emu image.bin 1000 udp:42000:42001 --dump-memory ram.bin
+xxd ram.bin
+```
+
+The optional flag writes the full 1 MiB RAM image to the given file (replacing
+it if it already exists). Guest RAM starts zero-filled before loading the
+program image. The dump contains neither CPU registers nor MMIO devices and
+does not perform bus accesses. It is written after the instruction limit is
+reached normally, not when a guest fault aborts execution.
+
 The peer prints complete frames and decodes the two MAC addresses and
 EtherType. Its optional `--send` argument injects one hex-encoded raw frame
 when it starts; start the receiving emulator before sending. This backend
