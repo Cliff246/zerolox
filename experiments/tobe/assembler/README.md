@@ -17,14 +17,20 @@ Current source examples:
 | --- | --- |
 | `ld t1, [t0, 5]` | Load one byte from the address in `t0` plus five bytes. |
 | `lda.16 [t0, 6]` | Load a 16-bit value into the implied accumulator. |
-| `ld+a [t4{1}]` | Load one byte into the accumulator, then advance `t4` by one access unit. |
-| `st+a.32 [s0{-1}]` | Store the accumulator, then move `s0` back four bytes. |
+| `ld+a.8 [t4+]` | Load one byte into the accumulator, then advance `t4` by one access unit. |
+| `st+a.32 [s0-4]` | Store the accumulator, then move `s0` back four bytes. |
 | `beq ix, cx, #target` | Select the compact iterator comparison when its displacement fits. |
 | `bxeqc #target` | Explicit compact X iterator and counter comparison. |
 | `get t0, 44` | Select the smallest available immediate load that fits. |
 | `ret` | Return with the accumulator as the implied result register. |
 
-The X/Y and equality/inequality iterator aliases share the legacy `bieqc` opcode. Width defaults to 8 bits for memory operations. Address offsets count bytes while the legacy post-increment field counts access units. Older experimental spellings remain accepted for existing sources.
+The X/Y and equality/inequality iterator aliases share the legacy `bieqc` opcode. Width defaults to 8 bits for memory operations. Address displacements and explicit post-increment amounts count bytes.
+For example, `ld+a.32 [a0+8]` accesses the original address and advances
+`a0` by eight bytes; `ld+a.32 [a0+]` advances by four bytes.
+A bare minus retreats by the access size. The assembler scales an explicit
+byte increment into the encoded access-unit selector. Unrepresentable amounts
+are rejected. The old brace spelling (e.g. `ld+a.32 [a0{2}]`) and raw
+`m.ldplus` operands retain their access-unit meaning for compatibility.
 
 This is a deliberately incomplete syntax, layout and image experiment. It supports `NAME = expression`, labels, `!db`, `!dw`, `%align` and `@jumpto`, move, add, direct `m.geta` and `m.get8`, several load/store forms, and minor unconditional and accumulator-zero branches. `r0` through `r31` are experimental aliases alongside the names in the ISA. Expressions accept decimal, hexadecimal and binary integer literals, size suffixes, `$constant`, `&label`, `#label`, parentheses, `+`, `-`, and `*`. `#` measures from the start of the containing instruction, matching the current emulator's branch PC behavior. The prototype rejects register-offset addressing because no corresponding form has been implemented. The larger `program.zlx` is a syntax exercise, not a defined ABI.
 
@@ -76,5 +82,6 @@ forms name the C output before the C input. FP arithmetic without a
 precision suffix defaults to FP32. `#label` is a PC-relative byte
 displacement and `&label` is an absolute byte address. R and W
 instructions share the same labels, layout, and data directives.
+
 
 

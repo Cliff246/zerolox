@@ -37,7 +37,7 @@ This table describes the forms available to the `zerolox1-emu-v7` backend. See [
 | `j`, `n.j` | One register holding an absolute byte address. An odd target faults. All registers, including `rp`, retain their values. |
 | `jlink`, `jcall`, `jret` and `n.` versions | register |
 
-`W` is `8`, `16`, or `32`. `m.ldplus` and `m.stplus` accept only -4, -2, -1, 1, 2, 3, 4, 8 as their increment, matching the current emulator's encoded selector; the operation accesses the old address, then updates the base. `m.ldplus` rejects `ac` as base because it conflicts with its implicit accumulator destination. `jret` copies `ac` to its register operand while jumping through the current rp and restoring the saved 32-bit rp from a four-byte stack slot. These spellings do not imply an ABI.
+`W` is `8`, `16`, or `32`. `m.ldplus` and `m.stplus` accept only -4, -2, -1, 1, 2, 3, 4, 8 as their increment, matching the current emulator's encoded selector; the operation accesses the old address, then updates the base. The source spelling `ld+a.W [base+bytes]` or `st+a.W [base-bytes]` uses a byte increment, which must be representable by the encoded selector and access width. A bare `+` or `-` means one access unit in that direction. The older brace syntax remains an access-unit compatibility form. `m.ldplus` rejects `ac` as base because it conflicts with its implicit accumulator destination. `jret` copies `ac` to its register operand while jumping through the current rp and restoring the saved 32-bit rp from a four-byte stack slot. These spellings do not imply an ABI.
 
 The C code's comments say stack-relative accumulator operations subtract their offsets, but the implementation adds them; this prototype encodes the raw nonnegative field and does not assume the comment is correct. There may be other implementation discrepancies. Direct form coverage is based on the current enum, decoding and execution switches, not a claim that every operation has been independently emulator-tested. See README for layout, string and image limitations.
 
@@ -72,4 +72,5 @@ register5, tag1. Source values are captured before any destination is written.
 
 `icx z0, a1` clears ix and copies a1 to cx. Reverse argument moves require
 distinct nonzero destinations; z0 may be used to discard either value.
+
 
