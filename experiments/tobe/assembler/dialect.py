@@ -80,9 +80,26 @@ def lower(op, args, symbols, pc, target=CURRENT_ISA):
         if name in ('ld+a', 'st+a'):
             if prefix == 'n.' or len(args) != 1:
                 raise Error(f'{op} requires one post-increment address')
+            address = re.fullmatch(r'\[\s*([A-Za-z_][A-Za-z_0-9]*)\s*([+-])\s*([^\]]*)\]', args[0])
+            if address:
+                base, direction, amount = address.groups()
+                amount = amount.strip()
+                if not amount:
+                    increment = 1 if direction == '+' else -1
+                else:
+                    if amount.startswith(('+', '-')):
+                        raise Error(f'{op} requires a single increment sign')
+                    size = int(width) // 8
+                    delta = expr(direction + '(' + amount + ')', symbols, pc)
+                    if delta % size:
+                        raise Error(f'{op} byte increment must be a multiple of {size}')
+                    increment = delta // size
+                return f"m.{name[:2]}plus.{width}", [base, str(increment)]
+
+            # Accept the old brace form in access units for existing source files.
             address = re.fullmatch(r'\[\s*([A-Za-z_][A-Za-z_0-9]*)\s*\{([^{}]+)\}\s*\]', args[0])
             if not address:
-                raise Error(f'{op} requires [base{{increment}}]')
+                raise Error(f'{op} requires [base+], [base+bytes], or [base-bytes]')
             return f"m.{name[:2]}plus.{width}", list(address.groups())
         if name in ('ld', 'st'):
             return f'{prefix}{name}.{width}', args
@@ -101,4 +118,5 @@ def lower(op, args, symbols, pc, target=CURRENT_ISA):
                 args = args[:-1] + ['[' + ', '.join(fields) + ']']
         return f'm.{name}.{width}', args
     return op, args
+
 

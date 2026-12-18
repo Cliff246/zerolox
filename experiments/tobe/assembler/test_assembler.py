@@ -38,6 +38,27 @@ class DesignCases(unittest.TestCase):
             with self.subTest(invalid=invalid), self.assertRaises(Error):
                 build_image(assemble(invalid))
 
+    def test_post_increment_bytes(self):
+        for op, raw in (('ld+a', 'ldplus'), ('st+a', 'stplus')):
+            for width in (8, 16, 32):
+                size = width // 8
+                for units in (-4, -2, -1, 1, 2, 3, 4, 8):
+                    delta = units * size
+                    source = f'{op}.{width} [t4{delta:+}]'
+                    expected = build_image(assemble(f'm.{raw}.{width} t4, {units}'))
+                    with self.subTest(source=source):
+                        self.assertEqual(build_image(assemble(source)), expected)
+                        self.assertEqual(build_image(assemble(f'{op}.{width} [t4{{{units}}}]')), expected)
+                for sign, units in (('+', 1), ('-', -1)):
+                    self.assertEqual(build_image(assemble(f'{op}.{width} [t4{sign}]')),
+                                     build_image(assemble(f'm.{raw}.{width} t4, {units}')))
+        self.assertEqual(build_image(assemble('STEP = 8\nld+a.32 [t4+$STEP]')),
+                         build_image(assemble('m.ldplus.32 t4, 2')))
+        for invalid in ('ld+a.32 [t4+1]', 'ld+a.16 [t4-3]', 'st+a.8 [t4+0]',
+                        'ld+a [t4+5]', 'ld+a [t4++2]', 'ld+a [t4]', 'ld+a [t4, 1]'):
+            with self.subTest(invalid=invalid), self.assertRaises(Error):
+                build_image(assemble(invalid))
+
     def test_retired_pointer_spellings(self):
         for source in (
             'ld.p t0, [t1]', 'n.st.p t0, [t1]', 'ld.24 t0, [t1]',
@@ -164,6 +185,7 @@ class DesignCases(unittest.TestCase):
         cases = [
             ('get a0, 11\nget a1, 12\nmv01 a1, a0\nmv01r t0, t1\nicx z0, a1\nicy a0, a1\n', 6, {24:12,25:11,8:12,9:11,4:0,6:11,5:12,7:11}),
             ('get t4, 80\nget ac, 41\nst+a [t4{1}]\naddi t4, -1\nld+a [t4{1}]\nbeq ix, cx, #done\nget ac, 99\ndone:\n', 6, {1:41,12:81}),
+            ('get t0, 80\nget ac, 0x12345678\nst+a.32 [t0+12]\nget t1, 80\nld+a.32 [t1-8]\n', 5, {1:0x12345678,8:92,9:72}),
             ('m.get8 t0, 7\nm.get8 t1, 3\nadd ac, t0, t1\nadd t2, ac, t1\nadd t3, t0, t1\n', 5, {1:10, 10:13, 11:10}),
             ('m.get8 t0, 64\nm.get8 t1, 123\nst.8 t1, [t0]\nld.8 ac, [t0]\n', 4, {1:123}),
             ('m.geta 0\nbeqz #target\nm.geta 99\ntarget:\nm.geta 7\n', 3, {1:7}),
@@ -209,5 +231,6 @@ class DesignCases(unittest.TestCase):
                 self.assertGreaterEqual(len(build_image(assemble(op+' '+args))),2)
 
 if __name__ == '__main__': unittest.main()
+
 
 
