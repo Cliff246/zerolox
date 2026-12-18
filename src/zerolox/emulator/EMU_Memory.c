@@ -1,8 +1,9 @@
 #include "EMU_Memory.h"
-#include "EMU_Machine.h"
+
 #include <stdlib.h>
 #include <MY_commons.h>
 #include <string.h>
+
 
 
 
@@ -137,4 +138,39 @@ void ZLX_EMU_write_32_Memory(ZLX_EMU_Memory_t *_memory, uint32_t _address, uint3
 	_memory->ap__memory[_address + 1] = (uint8_t)(_value >> 8);
 	_memory->ap__memory[_address + 2] = (uint8_t)((_value >> 16) & 0xff);
 	_memory->ap__memory[_address + 3] = (uint8_t)((_value >> 24) & 0xff);
+}
+
+
+
+static uint8_t load8_Memory_device(ZLX_EMU_Device_tag_t device, uint32_t address)
+{
+	return ZLX_EMU_read_8_Memory(device.p__device, address);
+}
+
+static bool store8_Memory_device(ZLX_EMU_Device_tag_t device, uint32_t address, uint8_t value)
+{
+	ZLX_EMU_write_8_Memory(device.p__device, address, value);
+	return true;
+}
+
+static void free_Memory_device(ZLX_EMU_Device_tag_t device)
+{
+	ZLX_EMU_free_Memory(device.p__device);
+}
+
+ZLX_EMU_Device_t ZLX_EMU_init_Memory_device(uint64_t size)
+{
+	ZLX_EMU_Device_t device =
+	{
+		.tag =
+		{
+			.type = ZLX_EMU_device_type_memory,
+			.p__device = ZLX_EMU_init_Memory(size)
+		},
+		.fn__load8 = load8_Memory_device,
+		.fn__store8 = store8_Memory_device,
+		.fn__free = free_Memory_device
+	};
+
+	return device;
 }
