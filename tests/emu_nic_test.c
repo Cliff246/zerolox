@@ -1,5 +1,6 @@
 #include "EMU_Machine.h"
 #include "EMU__NIC.h"
+#include "EMU_Display.h"
 #ifdef NDEBUG
 #undef NDEBUG
 #endif
@@ -40,6 +41,21 @@ int main(void)
 	assert(ZLX_EMU_load8_bus_Machine(machine, ZLX_EMU__NIC_BASE + ZLX_EMU__NIC_status) == 0);
 	assert(!ZLX_EMU_store8_bus_Machine(machine, ZLX_EMU__NIC_BASE + ZLX_EMU__NIC_command, ZLX_EMU__NIC_send));
 	assert(ZLX_EMU_load8_bus_Machine(machine, ZLX_EMU__NIC_BASE + ZLX_EMU__NIC_status) == ZLX_EMU__NIC_error);
+	assert(ZLX_EMU_load8_bus_Machine(machine, ZLX_EMU_DISPLAY_BASE + ZLX_EMU_display_status) == 1);
+	uint32_t offset;
+	ZLX_EMU_Device_t *display = ZLX_EMU_find_Device_table(machine->p__device_table, ZLX_EMU_DISPLAY_BASE, 1, &offset);
+	assert(display && display->tag.type == ZLX_EMU_device_type_display && offset == 0);
+
+	FILE *output = tmpfile();
+	assert(output);
+	ZLX_EMU_Device_t test_display = ZLX_EMU_init_Display_device(output);
+	assert(test_display.fn__store8(test_display.tag, ZLX_EMU_display_data, 'Z'));
+	assert(test_display.fn__store8(test_display.tag, ZLX_EMU_display_data, '\n'));
+	assert(!test_display.fn__store8(test_display.tag, ZLX_EMU_display_status, 0));
+	assert(fseek(output, 0, SEEK_SET) == 0);
+	assert(fgetc(output) == 'Z' && fgetc(output) == '\n');
+	fclose(output);
+
 	ZLX_EMU_free_Machine(machine);
 
 #ifndef _WIN32
@@ -106,6 +122,6 @@ int main(void)
 	ZLX_EMU_free_Machine(machine);
 #endif
 
-	puts("RAM bus and NIC tests passed");
+	puts("RAM bus, display and NIC tests passed");
 	return 0;
 }

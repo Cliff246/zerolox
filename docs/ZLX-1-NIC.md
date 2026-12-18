@@ -46,13 +46,16 @@ details, never visible inside the ZLX buffers. It needs no elevated privileges
 and never sends to addresses outside localhost.
 
 A normal CMake build also stages the experimental R assembler at
-`build/pyasm/assembler.py` and the peer at `build/networking/peer.py`.
+`build/pyasm/` and the peer at `build/networking/peer.py`.
+Running `python3 pyasm csv.asm` writes `csv.bin` by default. On Windows,
+`py pyasm csv.asm` is equivalent. C test executables are under
+`build/testing/`; run them with `ctest` from the build root.
 The Python assembler reads the copied C ISA definitions, so its opcodes match
 the emulator build. It is independent of the official C assembler.
 For example, from the build directory:
 
 ```sh
-python3 pyasm/assembler.py pyasm/example.zlx -o image.bin
+python3 pyasm pyasm/example.zlx -o image.bin
 ```
 
 Start a Python peer in one terminal (from the repository root):
@@ -106,3 +109,32 @@ Windows backend has not been implemented.
 4. Build IPv4 and ICMP, followed by UDP and then TCP.
 
 The MMIO interface stays unchanged when the host transport changes.
+
+## Debug display
+
+A separate byte-wide, write-through text display is mapped at 0xffff2000.
+Store an ASCII byte at 0xffff2000 to print it immediately on the emulator's
+standard error stream (so the existing register dump on standard output
+is unchanged). Reading 0xffff2001 returns 1 if the output stream has no
+recorded error, 0 otherwise. There is no framebuffer, font, scrolling
+hardware, DMA or interrupt. Use a newline to finish a diagnostic line.
+
+For example:
+
+```asm
+get t0, 0xffff2000
+get t1, 72
+st t1, [t0]
+get t1, 105
+st t1, [t0]
+get t1, 10
+st t1, [t0]
+```
+
+This prints `Hi` followed by a newline. The sample is also staged as
+`asm/display.asm` in the build directory:
+
+```sh
+python3 pyasm asm/display.asm
+./ZLX_emu asm/display.bin 7
+```

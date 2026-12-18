@@ -2,6 +2,11 @@
 
 Run `python3 experiments/tobe/assembler/assembler.py experiments/tobe/assembler/example.zlx --object /tmp/example.json -o /tmp/example.bin` from the repository root. The output lists selected instruction forms and byte indexes. JSON is the serialized structured object; `assemble()` and `link()` also accept and return Python structures directly. `-o` writes an experimental flat image for the current emulator.
 
+A CMake build stages the R assembler at `build/pyasm`. From the build
+directory, run `python3 pyasm csv.asm` (or `py pyasm csv.asm` on Windows)
+to create `csv.bin`; `-o` can override the output path. The original
+`assembler.py` entry point retains its listing-only behavior without `-o`.
+
 The default target is `zerolox1-emu-v7` (family/index major encoding). See the [wire forms](../../../docs/wire-forms.md) for the parcel layouts. JSON objects record the ISA target and source syntax. Flat images carry no target tag. Reassemble source for the current emulator; older flat binaries are not compatible. Use `--target zerolox1-emu-v6` for the previous encoding, or use `--target zerolox1-emu-v5` or `--target zerolox1-emu-v4` to reproduce those layouts. The former two-operand `m.addi`, `m.slli`, `m.srli`, `m.srai` and `m.get5` spellings drop the `m.` prefix in v4. For an old compact shift by zero, use the three-operand shift with the same source and destination. Select `--target zerolox1-emu-v3` to reproduce v3 images. To reproduce v2 images, use the assembler at commit `f1da029`.
 
 To reproduce images for the original emulator, select `--target zerolox1-legacy-emu-v1`. Existing objects tagged `zerolox1` or `zerolox1-legacy-emu-v1` use that encoding, including the grouped register and six-bit immediate majors. Reassemble source for the default target to run it on the updated emulator. See [docs/instructions.md](../../../docs/instructions.md) for the ISA inventory.
@@ -71,4 +76,5 @@ forms name the C output before the C input. FP arithmetic without a
 precision suffix defaults to FP32. `#label` is a PC-relative byte
 displacement and `&label` is an absolute byte address. R and W
 instructions share the same labels, layout, and data directives.
+
 
