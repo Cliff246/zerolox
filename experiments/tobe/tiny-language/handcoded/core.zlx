@@ -1,0 +1,1746 @@
+/: Compact native replacements for compiler.tiny procedures.
+/: ABI: stack arguments, last argument on top; result AC.
+/: S7 global block, S8 frame cursor, S9 caller frame untouched.
+/: All T and A registers are volatile. Internal emit preserves t0..t3.
+sz:
+	pop.16 ac
+	b #size_ac
+al:
+	pop.16 ac
+	get t0, 64
+	bgeu ac, t0, #return_two
+	slli ac, 1
+	addi t0, s7, 322
+	adda t0, t0
+	lda.16 [t0]
+	j rp
+size_ac:
+	get t0, 64
+	bgeu ac, t0, #return_four
+	slli ac, 1
+	addi t0, s7, 194
+	adda t0, t0
+	lda.16 [t0]
+	j rp
+return_four:
+	geta 4
+	j rp
+return_two:
+	geta 2
+	j rp
+return_one:
+	geta 1
+	j rp
+return_zero:
+	geta 0
+	j rp
+sign:
+	pop.16 ac
+	addi ac, ac, -4
+	get t0, 3
+	cltu ac, ac, t0
+	j rp
+scalar:
+	pop.16 ac
+	baeqz #return_zero
+	get t0, 8
+	bltu ac, t0, #return_one
+	get t0, 64
+	cgeu ac, ac, t0
+	j rp
+spill:
+	pop.16 ac
+	push.32 rp
+	blink21 #size_ac
+	pop.32 rp
+	get t0, 2
+	bltu t0, ac, #return_four
+	b #return_two
+width:
+	pop.16 ac
+	push.32 rp
+	blink21 #size_ac
+	pop.32 rp
+	get t0, 4
+	beq ac, t0, #return_two
+	get t0, 2
+	ceq ac, ac, t0
+	j rp
+round:
+	pop.16 t0
+	pop.16 t1
+	dec t0, 1
+	add t1, t1, t0
+	andn ac, t1, t0
+	get16 t0, 65535
+	anda t0
+	j rp
+em:
+	pop.16 ac
+emit_ac:
+	ld.16 t4, [s7, 12]
+	bneq t4, z0, #emit_done
+	ld.16 t4, [s7, 10]
+	ld.16 t5, [s7, 8]
+	sub t5, t5, t4
+	get a7, 2
+	bltu t5, a7, #emit_full
+	ld.32 t5, [s7, 4]
+	add t5, t5, t4
+	sta.16 [t5]
+	inc t4, 2
+	st.16 t4, [s7, 10]
+emit_done:
+	j rp
+emit_full:
+	geta 1
+	sta.16 [s7, 12]
+	j rp
+one:
+	pop.16 t1
+	pop.16 t0
+one_regs:
+	slli t0, 6
+	slli t1, 1
+	or ac, t0, t1
+	b #emit_ac
+minor:
+	pop.16 t2
+	pop.16 t1
+	pop.16 t0
+minor_regs:
+	slli t0, 11
+	slli t1, 6
+	slli t2, 1
+	or ac, t0, t1
+	ora t2
+	ori ac, ac, 1
+	b #emit_ac
+mov:
+	pop.16 t2
+	pop.16 t1
+	beq t1, t2, #emit_done
+	get t0, 0
+	b #minor_regs
+
+/: GET emitter. t0=reg, t1=value. Preserve these across emit.
+get:
+	pop.32 t1
+	pop.16 t0
+get_regs:
+	beq t1, z0, #get_zero
+	get t2, 1
+	bneq t0, t2, #get_small
+	get16 t2, 511
+	bgeu t2, t1, #get_ac
+	get32 t2, 0xfffffe00
+	bgeu t1, t2, #get_ac
+get_small:
+	get t2, 32
+	bgeu t2, t1, #get_pos
+	get32 t2, 0xffffffe0
+	bgeu t1, t2, #get_neg
+	get16 t2, 65535
+	bgeu t2, t1, #get_half
+	push.32 rp
+	mv ac, t0
+	slli ac, 1
+	get16 t2, 0x6800
+	ora t2
+	blink21 #emit_ac
+	mv ac, t1
+	srli ac, 16
+	blink21 #emit_ac
+	mv ac, t1
+	pop.32 rp
+	b #emit_ac
+get_half:
+	push.32 rp
+	mv ac, t0
+	slli ac, 1
+	get16 t2, 0x4880
+	ora t2
+	blink21 #emit_ac
+	mv ac, t1
+	pop.32 rp
+	b #emit_ac
+get_ac:
+	andi ac, t1, 1023
+	slli ac, 1
+	get16 t2, 0x2001
+	ora t2
+	b #emit_ac
+get_pos:
+	dec t1, 1
+	slli t1, 6
+	slli t0, 1
+	or ac, t0, t1
+	get16 t2, 0x2800
+	ora t2
+	b #emit_ac
+get_neg:
+	sub t1, z0, t1
+	dec t1, 1
+	slli t1, 6
+	slli t0, 1
+	or ac, t0, t1
+	get16 t2, 0x3000
+	ora t2
+	b #emit_ac
+get_zero:
+	beq t0, z0, #emit_done
+	slli t0, 6
+	ori ac, t0, 1
+	b #emit_ac
+
+imm:
+	pop.16 t3
+	pop.16 t2
+	pop.16 t1
+	pop.16 t0
+	get16 ac, 2047
+	and t3, t3, ac
+imm_regs:
+	push.32 rp
+	slli t0, 6
+	slli t2, 1
+	or ac, t0, t2
+	blink21 #emit_ac
+	mv ac, t3
+	srli ac, 1
+	slli ac, 6
+	slli t1, 1
+	ora t1
+	andi t3, t3, 1
+	ora t3
+	pop.32 rp
+	b #emit_ac
+
+sh:
+	pop.16 t2
+	pop.16 t1
+	pop.16 t0
+	beq t2, z0, #emit_done
+	slli t0, 11
+	slli t1, 1
+	dec t2, 1
+	slli t2, 6
+	or ac, t0, t1
+	ora t2
+	b #emit_ac
+
+/: Token scanner uses pointer subtraction instead of incrementing length.
+scan:
+	ld.32 t0, [s7, 18]
+	st.16 z0, [s7, 26]
+	st.16 z0, [s7, 28]
+	get t1, 32
+	get t2, 35
+	get t3, 34
+scan_skip:
+	lda.8 [t0]
+	baeqz #scan_token
+	beq ac, t2, #scan_comment
+	bltu t1, ac, #scan_token
+	inc t0, 1
+	b #scan_skip
+scan_comment:
+	get t4, 10
+scan_comment_loop:
+	lda.8 [t0]
+	baeqz #scan_token
+	inc t0, 1
+	bneq ac, t4, #scan_comment_loop
+	b #scan_skip
+scan_token:
+	beq ac, t3, #scan_quote
+	mv t4, t0
+scan_plain:
+	bgeu t1, ac, #scan_finish
+	beq ac, t2, #scan_finish
+	inc t0, 1
+	lda.8 [t0]
+	b #scan_plain
+scan_quote:
+	geta 1
+	n.st.16 ac, [s7, 28]
+	inc t0, 1
+	mv t4, t0
+	get t5, 92
+scan_string:
+	lda.8 [t0]
+	baeqz #scan_error
+	beq ac, t3, #scan_string_done
+	bneq ac, t5, #scan_string_inc
+	inc t0, 1
+	lda.8 [t0]
+	baeqz #scan_error
+scan_string_inc:
+	inc t0, 1
+	b #scan_string
+scan_string_done:
+	sub t0, t4
+	n.st.16 ac, [s7, 26]
+	inc t0, 1
+	b #scan_store
+scan_error:
+	geta 2
+	sta.16 [s7, 12]
+scan_finish:
+	sub t0, t4
+	n.st.16 ac, [s7, 26]
+scan_store:
+	st.32 t4, [s7, 22]
+	st.32 t0, [s7, 18]
+	j rp
+
+kw:
+	pop.32 t0
+	n.ld.16 ac, [s7, 28]
+	baneqz #return_zero
+	ld.32 t1, [s7, 22]
+	ld.16 t2, [s7, 26]
+kw_loop:
+	beq t2, z0, #kw_end
+	ld+a.8 [t0+]
+	baeqz #return_zero
+	mv t3, ac
+	ld+a.8 [t1+]
+	bneq t3, ac, #return_zero
+	dec t2, 1
+	b #kw_loop
+kw_end:
+	lda.8 [t0]
+	ceq ac, ac, z0
+	j rp
+eqname:
+	pop.16 t2
+	pop.32 t1
+	pop.32 t0
+eqname_loop:
+	beq t2, z0, #return_one
+	ld+a.8 [t0+]
+	mv t3, ac
+	ld+a.8 [t1+]
+	bneq t3, ac, #return_zero
+	dec t2, 1
+	b #eqname_loop
+
+find:
+	pop.16 t1
+	pop.16 t0
+	get16 ac, 4038
+	adda t2, s7
+	ld.32 t3, [t2]
+	ld.16 t2, [t2, 4]
+	ld.16 t5, [s7, 38]
+	mv ac, t5
+	slli ac, 2
+	slli t5, 4
+	adda t4, t5
+	srli t5, 4
+	addi ac, s7, 962
+	adda t4, t4
+find_next:
+	beq t5, z0, #find_missing
+	dec t5, 1
+	dec t4, 20
+	lda.16 [t4, 6]
+	bneq ac, t0, #find_next
+	lda.16 [t4, 14]
+	bneq ac, t1, #find_next
+	lda.16 [t4, 4]
+	bneq ac, t2, #find_next
+	ld.32 a0, [t4]
+	mv a1, t3
+	mv a2, t2
+find_compare:
+	beq a2, z0, #find_found
+	ld+a.8 [a0+]
+	mv a3, ac
+	ld+a.8 [a1+]
+	bneq ac, a3, #find_next
+	dec a2, 1
+	b #find_compare
+find_found:
+	mv ac, t5
+	j rp
+find_missing:
+	get16 ac, 65535
+	j rp
+
+idtoken:
+	get16 ac, 4038
+	adda t0, s7
+	ld.32 t1, [s7, 22]
+	st.32 t1, [t0]
+	n.ld.16 ac, [s7, 26]
+	sta.16 [t0, 4]
+	j rp
+
+getpart:
+	get16 ac, 4034
+	adda t0, s7
+	ld.32 t1, [t0]
+	st.32 t1, [t0, 4]
+	ld.32 t2, [s7, 22]
+	n.ld.16 ac, [s7, 26]
+	adda t2, t2
+	get t3, 46
+	get t4, 91
+	get t5, 93
+	get a0, 45
+getpart_loop:
+	bgeu t1, t2, #getpart_done
+	lda.8 [t1]
+	beq ac, t3, #getpart_done
+	beq ac, t4, #getpart_done
+	beq ac, t5, #getpart_done
+	beq ac, a0, #getpart_done
+	inc t1, 1
+	b #getpart_loop
+getpart_done:
+	ld.32 t2, [t0, 4]
+	sub t1, t2
+	sta.16 [t0, 8]
+	st.32 t1, [t0]
+	j rp
+
+sbase:
+	pop.16 t0
+	mv ac, t0
+	slli ac, 2
+	slli t0, 4
+	adda t0, t0
+	addi ac, s7, 962
+	adda t0, t0
+	lda.16 [t0, 6]
+	get t0, 2
+	beq ac, t0, #sbase_local
+	geta 21
+	j rp
+sbase_local:
+	geta 23
+	j rp
+
+alu:
+	pop.16 t3
+	pop.16 t2
+	pop.16 t1
+	pop.16 t0
+alu_regs:
+	get a5, 1
+	bneq t1, a5, #alu_right
+	beq t2, a5, #alu_other_b
+	bneq t3, a5, #alu_accdest
+	mv a6, t2
+	b #alu_bit
+alu_other_b:
+	mv a6, t3
+alu_bit:
+	get16 a5, 305
+	beq t0, a5, #alu_and
+	get16 a5, 304
+	beq t0, a5, #alu_or
+	get16 a5, 303
+	beq t0, a5, #alu_xor
+alu_accdest:
+	get16 a5, 298
+	beq t0, a5, #alu_add
+	get16 a5, 299
+	beq t0, a5, #alu_sub
+	b #alu_major
+alu_and:
+	get16 t0, 233
+	b #alu_bit_one
+alu_or:
+	get16 t0, 235
+	b #alu_bit_one
+alu_xor:
+	get16 t0, 234
+alu_bit_one:
+	mv t1, a6
+	b #one_regs
+alu_add:
+	get t0, 1
+	b #alu_minor_ab
+alu_sub:
+	get t0, 3
+alu_minor_ab:
+	mv t1, t2
+	mv t2, t3
+	b #minor_regs
+alu_right:
+	get16 a5, 298
+	bneq t0, a5, #alu_major
+	get a5, 1
+	beq t2, a5, #alu_add_b
+	beq t3, a5, #alu_add_a
+	b #alu_major
+alu_add_b:
+	mv t2, t3
+alu_add_a:
+	get t0, 2
+	b #minor_regs
+alu_major:
+	push.32 rp
+	slli t0, 6
+	slli t2, 1
+	or ac, t0, t2
+	blink21 #emit_ac
+	slli t1, 11
+	slli t3, 1
+	or ac, t1, t3
+	pop.32 rp
+	b #emit_ac
+
+delta:
+	pop.16 t1
+	pop.16 t0
+	beq t1, z0, #emit_done
+	get t2, 32
+	bgeu t2, t1, #delta_small
+	get16 t2, 1023
+	bgeu t2, t1, #delta_imm
+	push.32 rp
+	mv a0, t0
+	get t0, 11
+	blink21 #get_regs
+	get16 t0, 298
+	mv t1, a0
+	mv t2, a0
+	get t3, 11
+	pop.32 rp
+	b #alu_regs
+delta_imm:
+	mv t3, t1
+	mv t2, t0
+	mv t1, t0
+	get16 t0, 291
+	b #imm_regs
+delta_small:
+	dec t1, 1
+	slli t1, 6
+	slli t0, 1
+	or ac, t0, t1
+	b #emit_ac
+
+norm:
+	pop.16 t1
+	pop.16 ac
+norm_regs:
+	push.32 rp
+	mv t2, ac
+	blink21 #size_ac
+	pop.32 rp
+	get t0, 4
+	bgeu ac, t0, #emit_done
+	addi t3, t2, -4
+	get t0, 3
+	bltu t3, t0, #norm_signed
+	get t0, 1
+	beq ac, t0, #norm_byte
+	get16 t0, 305
+	mv t2, t1
+	get t3, 20
+	b #alu_regs
+norm_signed:
+	slli ac, 3
+	mv t3, ac
+	get16 t0, 312
+	mv t2, t1
+	b #imm_regs
+norm_byte:
+	get16 t0, 310
+	mv t2, t1
+	get16 t3, 255
+	b #imm_regs
+
+mem:
+	pop.16 a4
+	pop.16 a3
+	pop.16 a2
+	pop.16 a1
+	pop.16 a0
+	push.32 rp
+	get16 t0, 255
+	bgeu t0, a4, #mem_base
+	get t0, 11
+	mv t1, a4
+	blink21 #get_regs
+	get16 t0, 298
+	get t1, 11
+	mv t2, a3
+	get t3, 11
+	blink21 #alu_regs
+	get a3, 11
+	get a4, 0
+mem_base:
+	get t0, 1
+	bneq a2, t0, #mem_major
+	get t1, 8
+	sll t1, t1, a1
+	bgeu a4, t1, #mem_major
+	sll t0, t0, a1
+	dec t0, 1
+	and ac, a4, t0
+	baneqz #mem_major
+	mv t0, a0
+	slli t0, 1
+	inc t0, 9
+	slli t0, 11
+	mv t1, a1
+	slli t1, 9
+	or t0, t0, t1
+	srl t1, a4, a1
+	slli t1, 6
+	or t0, t0, t1
+	mv ac, a3
+	slli ac, 1
+	ora t0
+	ori ac, ac, 1
+	pop.32 rp
+	b21 #emit_ac
+mem_major:
+	get16 t0, 288
+	add t0, t0, a0
+	mv t1, a3
+	blink21 #one_regs
+	mv t0, a4
+	srli t0, 4
+	slli t0, 11
+	mv t1, a1
+	slli t1, 9
+	or t0, t0, t1
+	mv t1, a4
+	srli t1, 1
+	andi t1, t1, 7
+	slli t1, 6
+	or t0, t0, t1
+	mv t1, a2
+	slli t1, 1
+	or ac, t0, t1
+	andi t1, a4, 1
+	ora t1
+	pop.32 rp
+	b21 #emit_ac
+
+patch:
+	pop.16 t1
+	pop.16 t0
+patch_regs:
+	ld.16 t2, [s7, 12]
+	bneq t2, z0, #emit_done
+	ld.16 t2, [s7, 10]
+	addi t3, t0, 4
+	bltu t2, t3, #emit_full
+	sub t1, t1, t0
+	srli t1, 1
+	get32 t2, 0x1fffff
+	and t1, t1, t2
+	ld.32 t2, [s7, 4]
+	add t0, t0, t2
+	lda.16 [t0]
+	andi ac, ac, -64
+	mv t2, t1
+	srli t2, 16
+	slli t2, 1
+	ora t2
+	sta.16 [t0]
+	st.16 t1, [t0, 2]
+	j rp
+
+jump:
+	pop.16 t1
+	pop.16 t0
+jump_regs:
+	ld.16 a0, [s7, 10]
+	mv a1, t1
+	push.32 rp
+	beq t1, z0, #jump_long
+	sub t2, t1, a0
+	get16 t3, 1022
+	blt t3, t2, #jump_long
+	get32 t3, 0xfffffc00
+	blt t2, t3, #jump_long
+	srai t2, 1
+	andi t2, t2, 1023
+	slli t2, 1
+	get16 t3, 323
+	beq t0, t3, #jump_short
+	get16 t3, 322
+	bneq t0, t3, #jump_long
+	get16 t3, 0xc801
+	b #jump_short_emit
+jump_short:
+	get16 t3, 0x3001
+jump_short_emit:
+	or ac, t2, t3
+	blink21 #emit_ac
+	b #jump_done
+jump_long:
+	get t1, 0
+	blink21 #one_regs
+	geta 0
+	blink21 #emit_ac
+	mv t0, a0
+	mv t1, a1
+	blink21 #patch_regs
+jump_done:
+	mv ac, a0
+	pop.32 rp
+	j rp
+
+branchfalse:
+	push.32 rp
+	get16 ac, 0x4007
+	blink21 #emit_ac
+	get16 t0, 323
+	get t1, 0
+	pop.32 rp
+	b #jump_regs
+
+pushreg:
+	pop.16 a0
+	pop.16 ac
+pushreg_regs:
+	push.32 rp
+	blink21 #size_ac
+	pop.32 rp
+	get t0, 2
+	bltu t0, ac, #pushreg_wide
+	get16 t0, 225
+	b #pushreg_emit
+pushreg_wide:
+	get16 t0, 226
+pushreg_emit:
+	mv t1, a0
+	b21 #one_regs
+
+popreg:
+	pop.16 a0
+	pop.16 ac
+popreg_regs:
+	mv a1, ac
+	push.32 rp
+	blink21 #size_ac
+	get t0, 2
+	bltu t0, ac, #popreg_wide
+	get16 t0, 228
+	b #popreg_emit
+popreg_wide:
+	get16 t0, 229
+popreg_emit:
+	mv t1, a0
+	blink21 #one_regs
+	pop.32 rp
+	addi t0, a1, -4
+	get t1, 3
+	bgeu t0, t1, #emit_done
+	mv ac, a1
+	mv t1, a0
+	b #norm_regs
+
+topval:
+	n.ld.16 ac, [s7, 54]
+	baeqz #top_empty
+	dec ac, 1
+	slli ac, 1
+	addi t0, s7, 66
+	adda t0, t0
+	lda.16 [t0]
+	j rp
+top_empty:
+	geta 4
+	sta.16 [s7, 12]
+	b21 #return_two
+
+/: Parse unsigned magnitude without touching evaluation memory.
+parse_number:
+	pop.16 t1
+	pop.32 t0
+	st.32 z0, [s7, 30]
+	beq t1, z0, #return_zero
+	add t1, t1, t0
+	get t2, 0
+	get t3, 10
+	get t4, 45
+	lda.8 [t0]
+	bneq ac, t4, #num_prefix
+	get t2, 1
+	inc t0, 1
+num_prefix:
+	bgeu t0, t1, #return_zero
+	lda.8 [t0]
+	addi t4, ac, -48
+	get t5, 10
+	bgeu t4, t5, #return_zero
+	bneq t4, z0, #num_start
+	addi t4, t0, 1
+	bgeu t4, t1, #num_start
+	lda.8 [t4]
+	get16 t5, 120
+	bneq ac, t5, #num_start
+	get t3, 16
+	inc t0, 2
+num_start:
+	bgeu t0, t1, #num_error
+	get a0, 0
+	get a1, 16
+	get32 a2, 0x0fffffff
+	get32 a3, 429496729
+	get a4, 5
+num_loop:
+	ld+a.8 [t0+]
+	addi t4, ac, -48
+	get t5, 10
+	bltu t4, t5, #num_digit
+	ori ac, ac, 32
+	addi t4, ac, -87
+num_digit:
+	bgeu t4, t3, #num_error
+	bneq t3, a1, #num_dec
+	bltu a2, a0, #num_error
+	slli a0, 4
+	b #num_add
+num_dec:
+	bltu a3, a0, #num_error
+	bneq a0, a3, #num_dec_mul
+	bltu a4, t4, #num_error
+num_dec_mul:
+	mv ac, a0
+	slli ac, 3
+	slli a0, 1
+	adda a0, a0
+num_add:
+	add a0, a0, t4
+	bltu t0, t1, #num_loop
+	beq t2, z0, #num_unsigned
+	get32 t0, 0x80000000
+	bltu t0, a0, #num_error
+	get16 t0, 32768
+	get t1, 5
+	bgeu t0, a0, #num_negate
+	get t1, 6
+num_negate:
+	sub a0, z0, a0
+	b #num_store
+num_unsigned:
+	get16 t0, 65535
+	get t1, 2
+	bgeu t0, a0, #num_store
+	get t1, 3
+num_store:
+	st.32 a0, [s7, 30]
+	st.16 t1, [s7, 34]
+	b21 #return_one
+num_error:
+	geta 2
+	sta.16 [s7, 12]
+	b21 #return_zero
+
+pushval:
+	pop.16 a2
+	n.ld.16 t0, [s7, 54]
+	get t1, 64
+	bgeu t0, t1, #top_empty
+	addi t1, s7, 66
+	mv ac, t0
+	slli ac, 1
+	adda a3, t1
+	beq t0, z0, #pushval_write
+	push.32 rp
+	mv t0, a3
+	dec t0, 2
+	lda.16 [t0]
+	get a0, 1
+	blink21 #pushreg_regs
+	pop.32 rp
+pushval_write:
+	st.16 a2, [a3]
+	n.ld.16 ac, [s7, 54]
+	inc ac, 1
+	n.st.16 ac, [s7, 54]
+	n.ld.16 t0, [s7, 16]
+	bgeu t0, ac, #pushval_done
+	n.st.16 ac, [s7, 16]
+pushval_done:
+	j rp
+
+popval:
+	n.ld.16 ac, [s7, 54]
+	baeqz #top_empty
+	dec ac, 1
+	n.st.16 ac, [s7, 54]
+	baeqz #pushval_done
+	dec ac, 1
+	slli ac, 1
+	addi t0, s7, 66
+	adda t0, t0
+	lda.16 [t0]
+	get a0, 1
+	b21 #popreg_regs
+
+/: Symbol table: convert index in AC to address in AC (20-byte record).
+symaddr:
+	mv t0, ac
+	slli ac, 2
+	slli t0, 4
+	add t0, t0, ac
+	addi ac, s7, 962
+	add t0, ac
+	j rp
+
+new_symbol:
+	pop.16 a5
+	pop.16 a4
+	n.ld.16 t0, [s7, 38]
+	get16 t1, 144
+	bgeu t0, t1, #symbol_limit
+	get16 ac, 4038
+	adda a6, s7
+	lda.16 [a6, 4]
+	baeqz #symbol_syntax
+	get t0, 31
+	bltu t0, ac, #symbol_syntax
+	push.32 rp
+	push.16 a4
+	push.16 a5
+	blink21 #find
+	get16 t0, 65535
+	bneq ac, t0, #symbol_duplicate
+	n.ld.16 ac, [s7, 38]
+	mv a3, ac
+	blink21 #symaddr
+	mv t0, ac
+	ld.32 t1, [a6]
+	st.32 t1, [t0]
+	lda.16 [a6, 4]
+	sta.16 [t0, 4]
+	st.16 a4, [t0, 6]
+	st.16 a5, [t0, 14]
+	st.16 z0, [t0, 12]
+	st.16 z0, [t0, 18]
+	mv ac, a3
+	inc a3, 1
+	st.16 a3, [s7, 38]
+	pop.32 rp
+	j rp
+symbol_duplicate:
+	pop.32 rp
+	geta 3
+	b #symbol_error
+symbol_limit:
+	geta 1
+	b #symbol_error
+symbol_syntax:
+	geta 2
+symbol_error:
+	sta.16 [s7, 12]
+	geta 0
+	j rp
+
+typepart:
+	get16 ac, 4038
+	adda a6, s7
+	ld.32 a4, [a6]
+	ld.16 a5, [a6, 4]
+	get t0, 4
+	bgeu t0, a5, #type_lookup
+	lda.32 [a4]
+	get32 t0, 0x2e727470
+	bneq ac, t0, #type_lookup
+	addi t0, a4, 4
+	st.32 t0, [a6]
+	addi t0, a5, -4
+	st.16 t0, [a6, 4]
+type_lookup:
+	push.32 rp
+	geta 4
+	push.16 ac
+	push.16 z0
+	blink21 #find
+	get16 t0, 65535
+	beq ac, t0, #type_missing
+	blink21 #symaddr
+	lda.16 [ac, 8]
+	ld.16 t0, [a6, 4]
+	st.32 a4, [a6]
+	st.16 a5, [a6, 4]
+	beq t0, a5, #type_done
+	inc ac, 32
+	inc ac, 32
+type_done:
+	pop.32 rp
+	j rp
+type_missing:
+	pop.32 rp
+	geta 3
+	b #symbol_error
+
+readtype:
+	push.32 rp
+	blink21 #scan
+	blink21 #idtoken
+	pop.32 rp
+	b21 #typepart
+
+variable:
+	push.32 rp
+	geta 2
+	push.16 ac
+	n.ld.16 ac, [s7, 42]
+	push.16 ac
+	blink21 #find
+	get16 t0, 65535
+	bneq ac, t0, #variable_done
+	geta 1
+	push.16 ac
+	push.16 z0
+	blink21 #find
+	get16 t0, 65535
+	beq ac, t0, #type_missing
+variable_done:
+	pop.32 rp
+	j rp
+
+/: Table-driven postfix expression dispatch. Relative addresses keep ROM relocatable.
+expression:
+	push.32 rp
+	st.16 z0, [s7, 58]
+	get16 ac, 4052
+	adda t0, s7
+	lda.16 [t0]
+	sta.16 [t0, 2]
+	get16 ac, 65535
+	sta.16 [t0]
+	n.ld.16 ac, [s7, 28]
+	baneqz #expr_string
+	ld.32 ac, [s7, 22]
+	push.32 ac
+	n.ld.16 ac, [s7, 26]
+	push.16 ac
+	blink21 #parse_number
+	baneqz #expr_num
+	ld.32 t0, [s7, 22]
+	lda.8 [t0]
+	get16 t1, 36
+	beq ac, t1, #expr_access
+	get16 t1, 64
+	beq ac, t1, #expr_access
+	get16 t1, 38
+	bneq ac, t1, #expr_dispatch
+	n.ld.16 t1, [s7, 26]
+	get t2, 1
+	bltu t2, t1, #expr_access
+expr_dispatch:
+	get16 ac, &expr_table - &expr_pc
+expr_pc:
+	addpc t4
+	mv t0, t4
+	n.ld.16 t1, [s7, 26]
+	ld.32 t2, [s7, 22]
+expr_find:
+	lda.8 [t0]
+	baeqz #expr_cast
+	bneq ac, t1, #expr_next
+	addi a0, t0, 1
+	mv a1, t2
+	mv a2, t1
+expr_compare:
+	beq a2, z0, #expr_found
+	ld+a.8 [a0+]
+	mv a3, ac
+	ld+a.8 [a1+]
+	bneq ac, a3, #expr_next
+	dec a2, 1
+	b #expr_compare
+expr_next:
+	inc t0, 10
+	b #expr_find
+expr_found:
+	n.ld.32 ac, [t0, 6]
+	mv t3, ac
+	srli t3, 16
+	add t3, t3, t4
+	get16 t1, 65535
+	anda t1
+	mv t1, ac
+	j t3
+expr_string:
+	pop.32 rp
+	b21 #ext_string
+expr_num:
+	n.ld.16 ac, [s7, 54]
+	baeqz #expr_num_push
+	lda.16 [s7, 10]
+	get16 t0, 4052
+	add t0, t0, s7
+	sta.16 [t0]
+expr_num_push:
+	n.ld.16 ac, [s7, 34]
+	push.16 ac
+	blink21 #pushval
+	pop.32 rp
+	get t0, 1
+	ld.32 t1, [s7, 30]
+	b21 #get_regs
+expr_access:
+	mv t0, ac
+	pop.32 rp
+	push.16 t0
+	b21 #ext_access
+expr_cast:
+	blink21 #idtoken
+	blink21 #typepart
+	mv a4, ac
+	push.16 ac
+	blink21 #scalar
+	baeqz #expr_bad_cast
+	blink21 #topval
+	push.16 a4
+	push.16 a4
+	geta 1
+	push.16 ac
+	blink21 #norm
+	pop.16 t1
+	b #expr_set_type
+expr_bad_cast:
+	geta 3
+	sta.16 [s7, 12]
+	b #expr_done
+expr_set_type:
+	n.ld.16 ac, [s7, 54]
+	dec ac, 1
+	slli ac, 1
+	addi t0, s7, 66
+	adda t0, t0
+	st.16 t1, [t0]
+expr_done:
+	pop.32 rp
+	j rp
+
+/: 10-byte entries: length, five name bytes, packed handler-relative offset and argument.
+expr_table:
+	!db 4, 99, 97, 108, 108, 0 /: call
+	!dw (&expr_call - &expr_table) * 65536 + 0
+	!db 3, 114, 101, 116, 0, 0 /: ret
+	!dw (&expr_ret - &expr_table) * 65536 + 0
+	!db 2, 105, 102, 0, 0, 0 /: if
+	!dw (&expr_block - &expr_table) * 65536 + 1
+	!db 4, 116, 104, 101, 110, 0 /: then
+	!dw (&expr_cond - &expr_table) * 65536 + 513
+	!db 4, 101, 108, 115, 101, 0 /: else
+	!dw (&expr_else - &expr_table) * 65536 + 0
+	!db 5, 119, 104, 105, 108, 101 /: while
+	!dw (&expr_block - &expr_table) * 65536 + 4
+	!db 2, 100, 111, 0, 0, 0 /: do
+	!dw (&expr_cond - &expr_table) * 65536 + 1284
+	!db 1, 43, 0, 0, 0, 0 /: +
+	!dw (&expr_bin - &expr_table) * 65536 + 298
+	!db 1, 45, 0, 0, 0, 0 /: -
+	!dw (&expr_bin - &expr_table) * 65536 + 299
+	!db 1, 42, 0, 0, 0, 0 /: *
+	!dw (&expr_bin - &expr_table) * 65536 + 0
+	!db 1, 47, 0, 0, 0, 0 /: /
+	!dw (&expr_bin - &expr_table) * 65536 + 400
+	!db 1, 37, 0, 0, 0, 0 /: %
+	!dw (&expr_bin - &expr_table) * 65536 + 401
+	!db 1, 38, 0, 0, 0, 0 /: &
+	!dw (&expr_bin - &expr_table) * 65536 + 305
+	!db 1, 124, 0, 0, 0, 0 /: |
+	!dw (&expr_bin - &expr_table) * 65536 + 304
+	!db 1, 94, 0, 0, 0, 0 /: ^
+	!dw (&expr_bin - &expr_table) * 65536 + 303
+	!db 2, 60, 60, 0, 0, 0 /: <<
+	!dw (&expr_bin - &expr_table) * 65536 + 300
+	!db 2, 62, 62, 0, 0, 0 /: >>
+	!dw (&expr_bin - &expr_table) * 65536 + 301
+	!db 1, 61, 0, 0, 0, 0 /: =
+	!dw (&expr_bin - &expr_table) * 65536 + 317
+	!db 2, 33, 61, 0, 0, 0 /: !=
+	!dw (&expr_bin - &expr_table) * 65536 + 318
+	!db 1, 60, 0, 0, 0, 0 /: <
+	!dw (&expr_bin - &expr_table) * 65536 + 315
+	!db 1, 62, 0, 0, 0, 0 /: >
+	!dw (&expr_bin - &expr_table) * 65536 + 33083
+	!db 2, 62, 61, 0, 0, 0 /: >=
+	!dw (&expr_bin - &expr_table) * 65536 + 316
+	!db 2, 60, 61, 0, 0, 0 /: <=
+	!dw (&expr_bin - &expr_table) * 65536 + 33084
+	!db 3, 100, 117, 112, 0, 0 /: dup
+	!dw (&expr_dup - &expr_table) * 65536 + 0
+	!db 4, 100, 114, 111, 112, 0 /: drop
+	!dw (&expr_drop - &expr_table) * 65536 + 0
+	!db 4, 115, 119, 97, 112, 0 /: swap
+	!dw (&expr_swap - &expr_table) * 65536 + 0
+	!db 4, 111, 118, 101, 114, 0 /: over
+	!dw (&expr_swap - &expr_table) * 65536 + 1
+	!db 1, 126, 0, 0, 0, 0 /: ~
+	!dw (&expr_not - &expr_table) * 65536 + 0
+	!db 3, 115, 116, 56, 0, 0 /: st8
+	!dw (&expr_store - &expr_table) * 65536 + 0
+	!db 4, 115, 116, 49, 54, 0 /: st16
+	!dw (&expr_store - &expr_table) * 65536 + 1
+	!db 4, 115, 116, 51, 50, 0 /: st32
+	!dw (&expr_store - &expr_table) * 65536 + 2
+	!db 3, 108, 100, 56, 0, 0 /: ld8
+	!dw (&expr_load - &expr_table) * 65536 + 1
+	!db 4, 108, 100, 49, 54, 0 /: ld16
+	!dw (&expr_load - &expr_table) * 65536 + 2
+	!db 4, 108, 100, 51, 50, 0 /: ld32
+	!dw (&expr_load - &expr_table) * 65536 + 3
+	!db 0, 0
+expr_call:
+	pop.32 rp
+	b21 #ext_usercall
+expr_ret:
+	pop.32 rp
+	b21 #ext_return
+expr_else:
+	pop.32 rp
+	b21 #ext_otherwise
+expr_block:
+	pop.32 rp
+	push.16 t1
+	b21 #ext_block
+expr_cond:
+	pop.32 rp
+	andi ac, t1, 255
+	push.16 ac
+	srli t1, 8
+	push.16 t1
+	b21 #ext_cond
+expr_bin:
+	pop.32 rp
+	mv ac, t1
+	get16 t0, 32767
+	anda t0
+	push.16 ac
+	srli t1, 15
+	push.16 t1
+	b21 #ext_bin
+expr_dup:
+	lda.16 [s7, 10]
+	get16 t0, 4052
+	add t0, t0, s7
+	sta.16 [t0]
+	blink21 #topval
+	pop.32 rp
+	push.16 ac
+	b21 #pushval
+expr_drop:
+	pop.32 rp
+	b21 #popval
+expr_swap:
+	pop.32 rp
+	push.16 t1
+	b21 #ext_swapover
+expr_not:
+	blink21 #topval
+	push.16 ac
+	get16 t0, 309
+	get t1, 1
+	get t2, 1
+	get16 t3, 2047
+	blink21 #imm_regs
+	pop.16 ac
+	pop.32 rp
+	get t1, 1
+	b21 #norm_regs
+expr_store:
+	pop.32 rp
+	push.16 t1
+	b21 #ext_store
+expr_load:
+	push.16 t1
+	blink21 #topval
+	pop.16 t1
+	push.16 t1
+	push.16 z0
+	dec t1, 1
+	push.16 t1
+	geta 1
+	push.16 ac
+	push.16 ac
+	push.16 z0
+	blink21 #mem
+	pop.16 t1
+	b21 #expr_set_type
+
+/: Linker replaces these two-parcel branches with external procedure targets.
+ext_string:
+	b21 #ext_string
+ext_access:
+	b21 #ext_access
+ext_usercall:
+	b21 #ext_usercall
+ext_return:
+	b21 #ext_return
+ext_otherwise:
+	b21 #ext_otherwise
+ext_block:
+	b21 #ext_block
+ext_cond:
+	b21 #ext_cond
+ext_bin:
+	b21 #ext_bin
+ext_swapover:
+	b21 #ext_swapover
+ext_store:
+	b21 #ext_store
+
+/: Set up the compiler directly, with ROM-resident primitive type names.
+main:
+	push.32 rp
+	ld.32 t0, [s7]
+	st.32 t0, [s7, 18]
+	st.32 z0, [s7, 10]
+	st.32 z0, [s7, 14]
+	st.32 z0, [s7, 38]
+	st.32 z0, [s7, 54]
+	st.16 z0, [s7, 44]
+	st.16 z0, [s7, 62]
+	get16 ac, 4052
+	adda t0, s7
+	get16 ac, 65535
+	sta.16 [t0]
+	get16 ac, &primitive_table - &main_pc
+main_pc:
+	addpc t0
+	addi t1, s7, 962
+	addi t2, s7, 194
+	addi t3, s7, 322
+	get t4, 0
+	get t5, 8
+main_types:
+	addi ac, t0, 1
+	sta.32 [t1]
+	lda.8 [t0]
+	sta.16 [t1, 4]
+	geta 4
+	sta.16 [t1, 6]
+	st.16 t4, [t1, 8]
+	st.16 z0, [t1, 12]
+	st.16 z0, [t1, 14]
+	st.16 z0, [t1, 18]
+	lda.8 [t0, 5]
+	sta.16 [t2]
+	lda.8 [t0, 6]
+	sta.16 [t3]
+	inc t0, 8
+	inc t1, 20
+	inc t2, 2
+	inc t3, 2
+	inc t4, 1
+	bneq t4, t5, #main_types
+	st.16 t4, [s7, 36]
+	st.16 t4, [s7, 38]
+	get t0, 20
+	get16 t1, 65535
+	blink21 #get_regs
+	get16 t0, 323
+	get t1, 0
+	blink21 #jump_regs
+	n.st.16 ac, [s7, 60]
+main_loop:
+	blink21 #scan
+	lda.16 [s7, 12]
+	baneqz #main_finish_error
+	n.ld.16 t0, [s7, 26]
+	n.ld.16 t1, [s7, 28]
+	or ac, t0, t1
+	baeqz #main_finish
+	bneq t1, z0, #main_ordinary
+	ld.32 t1, [s7, 22]
+	get16 ac, &main_keywords - &main_key_pc
+main_key_pc:
+	addpc t2
+	mv t3, t2
+main_find:
+	lda.8 [t3]
+	baeqz #main_ordinary
+	bneq ac, t0, #main_next
+	addi a0, t3, 1
+	mv a1, t1
+	mv a2, t0
+main_compare:
+	beq a2, z0, #main_match
+	ld+a.8 [a0+]
+	mv a3, ac
+	ld+a.8 [a1+]
+	bneq ac, a3, #main_next
+	dec a2, 1
+	b #main_compare
+main_next:
+	inc t3, 12
+	b #main_find
+main_match:
+	lda.8 [t3, 7]
+	n.ld.16 t0, [s7, 44]
+	srl ac, ac, t0
+	andi ac, ac, 1
+	baeqz #main_ordinary
+	lda.32 [t3, 8]
+	adda t2, t2
+	j t2
+main_ordinary:
+	n.ld.16 ac, [s7, 44]
+	get t0, 2
+	bneq ac, t0, #main_syntax
+	blink21 #ext_prologue
+	blink21 #expression
+	b #main_loop
+main_struct:
+	blink21 #ext_startstruct
+	b #main_loop
+main_proc:
+	blink21 #ext_startproc
+	b #main_loop
+main_global:
+	geta 1
+	push.16 ac
+	push.16 z0
+	blink21 #ext_decl
+	b #main_loop
+main_arg:
+	n.ld.16 ac, [s7, 46]
+	baneqz #main_phase
+	geta 2
+	push.16 ac
+	geta 1
+	push.16 ac
+	blink21 #ext_decl
+	b #main_loop
+main_local:
+	n.ld.16 ac, [s7, 44]
+	get t0, 1
+	bneq t0, ac, #main_proc_local
+	geta 3
+	b #main_local_decl
+main_proc_local:
+	n.ld.16 ac, [s7, 46]
+	get t0, 2
+	beq ac, t0, #main_phase
+	geta 1
+	n.st.16 ac, [s7, 46]
+	geta 2
+main_local_decl:
+	push.16 ac
+	push.16 z0
+	blink21 #ext_decl
+	b #main_loop
+main_end:
+	n.ld.16 ac, [s7, 44]
+	get t0, 1
+	bneq ac, t0, #main_proc_end
+	n.ld.16 t0, [s7, 52]
+	slli t0, 1
+	addi ac, s7, 194
+	adda t1, t0
+	lda.16 [t1]
+	baeqz #main_bad_type
+	push.16 ac
+	addi t2, t1, 128
+	lda.16 [t2]
+	push.16 ac
+	blink21 #round
+	/: round clobbers t0,t1; recompute element address.
+	n.ld.16 t0, [s7, 52]
+	slli t0, 1
+	addi t1, s7, 194
+	add t1, t1, t0
+	sta.16 [t1]
+	st.16 z0, [s7, 44]
+	b #main_loop
+main_proc_end:
+	n.ld.16 ac, [s7, 56]
+	baeqz #main_end_proc
+	blink21 #ext_closeblock
+	st.16 z0, [s7, 58]
+	get16 ac, 4052
+	adda t0, s7
+	get16 ac, 65535
+	sta.16 [t0]
+	b #main_loop
+main_end_proc:
+	blink21 #ext_finishproc
+	b #main_loop
+main_bad_type:
+	geta 3
+	b #main_error
+main_syntax:
+	geta 2
+	b #main_error
+main_phase:
+	geta 5
+main_error:
+	sta.16 [s7, 12]
+	b #main_loop
+main_finish:
+	n.ld.16 t0, [s7, 44]
+	n.ld.16 t1, [s7, 56]
+	or ac, t0, t1
+	baneqz #main_incomplete
+	n.ld.16 ac, [s7, 62]
+	baeqz #main_incomplete
+	n.ld.16 t0, [s7, 60]
+	n.ld.16 t1, [s7, 64]
+	pop.32 rp
+	b21 #patch_regs
+main_incomplete:
+	geta 5
+	sta.16 [s7, 12]
+main_finish_error:
+	st.16 z0, [s7, 10]
+	pop.32 rp
+	j rp
+
+primitive_table:
+	!db 4, 118, 111, 105, 100, 0, 1, 0
+	!db 2, 117, 56, 0, 0, 1, 1, 0
+	!db 3, 117, 49, 54, 0, 2, 2, 0
+	!db 3, 117, 51, 50, 0, 4, 2, 0
+	!db 2, 105, 56, 0, 0, 1, 1, 0
+	!db 3, 105, 49, 54, 0, 2, 2, 0
+	!db 3, 105, 51, 50, 0, 4, 2, 0
+	!db 3, 112, 116, 114, 0, 4, 2, 0
+/: length, six name bytes, valid mode mask, handler displacement
+main_keywords:
+	!db 6, 115, 116, 114, 117, 99, 116, 1
+	!dw 4294967296 + &main_struct - &main_keywords
+	!db 4, 112, 114, 111, 99, 0, 0, 1
+	!dw 4294967296 + &main_proc - &main_keywords
+	!db 6, 103, 108, 111, 98, 97, 108, 1
+	!dw 4294967296 + &main_global - &main_keywords
+	!db 3, 97, 114, 103, 0, 0, 0, 4
+	!dw 4294967296 + &main_arg - &main_keywords
+	!db 5, 108, 111, 99, 97, 108, 0, 6
+	!dw 4294967296 + &main_local - &main_keywords
+	!db 3, 101, 110, 100, 0, 0, 0, 6
+	!dw 4294967296 + &main_end - &main_keywords
+	!db 0, 0
+ext_prologue:
+	b21 #ext_prologue
+ext_startstruct:
+	b21 #ext_startstruct
+ext_startproc:
+	b21 #ext_startproc
+ext_decl:
+	b21 #ext_decl
+ext_closeblock:
+	b21 #ext_closeblock
+ext_finishproc:
+	b21 #ext_finishproc
+
+builtin_type:
+	pop.16 t3
+	pop.16 t2
+	pop.16 t1
+	pop.16 t0
+	pop.32 ac
+	push.32 rp
+	push.16 t1
+	push.16 t2
+	push.16 t3
+	get16 t1, 4038
+	add t1, t1, s7
+	sta.32 [t1]
+	st.16 t0, [t1, 4]
+	geta 4
+	push.16 ac
+	push.16 z0
+	blink21 #new_symbol
+	blink21 #symaddr
+	mv t0, ac
+	pop.16 t3
+	pop.16 t2
+	pop.16 t1
+	st.16 t1, [t0, 8]
+	slli t1, 1
+	addi t0, s7, 194
+	add t0, t0, t1
+	st.16 t2, [t0]
+	addi t0, t0, 128
+	st.16 t3, [t0]
+	pop.32 rp
+	j rp
+
+/: Control table: each block is kind, start, patch.
+blockaddr:
+	mv t0, ac
+	slli ac, 2
+	slli t0, 1
+	add t0, ac
+	get16 t0, 3842
+	adda ac, t0
+	adda ac, s7
+	j rp
+
+block:
+	pop.16 a2
+	n.ld.16 t0, [s7, 54]
+	bneq t0, z0, #block_error
+	n.ld.16 ac, [s7, 56]
+	get t0, 32
+	bgeu ac, t0, #block_error
+	push.32 rp
+	blink21 #blockaddr
+	st.16 a2, [ac]
+	ld.16 t0, [s7, 10]
+	st.16 t0, [ac, 2]
+	n.ld.16 ac, [s7, 56]
+	inc ac, 1
+	n.st.16 ac, [s7, 56]
+	pop.32 rp
+	j rp
+block_error:
+	geta 5
+	sta.16 [s7, 12]
+	j rp
+
+cond:
+	pop.16 a3
+	pop.16 a4
+	n.ld.16 ac, [s7, 54]
+	get t0, 1
+	bneq ac, t0, #block_error
+	n.ld.16 ac, [s7, 56]
+	baeqz #block_error
+	dec ac, 1
+	n.st.16 ac, [s7, 56]
+	push.32 rp
+	blink21 #blockaddr
+	mv a2, ac
+	lda.16 [a2]
+	bneq ac, a4, #block_error_pop
+	st.16 z0, [s7, 54]
+	blink21 #branchfalse
+	sta.16 [a2, 4]
+	st.16 a3, [a2]
+	b #block_restore
+block_error_pop:
+	pop.32 rp
+	b #block_error
+block_restore:
+	n.ld.16 ac, [s7, 56]
+	inc ac, 1
+	n.st.16 ac, [s7, 56]
+	pop.32 rp
+	j rp
+otherwise:
+	n.ld.16 ac, [s7, 54]
+	baneqz #block_error
+	n.ld.16 ac, [s7, 56]
+	baeqz #block_error
+	dec ac, 1
+	n.st.16 ac, [s7, 56]
+	push.32 rp
+	blink21 #blockaddr
+	mv a2, ac
+	lda.16 [a2]
+	get t0, 2
+	bneq ac, t0, #block_error_pop
+	get16 t0, 323
+	get t1, 0
+	blink21 #jump_regs
+	mv a3, ac
+	ld.16 t0, [a2, 4]
+	ld.16 t1, [s7, 10]
+	blink21 #patch_regs
+	st.16 a3, [a2, 4]
+	geta 3
+	sta.16 [a2]
+	b #block_restore
+closeblock:
+	n.ld.16 ac, [s7, 54]
+	baneqz #block_error
+	n.ld.16 ac, [s7, 56]
+	baeqz #block_error
+	dec ac, 1
+	n.st.16 ac, [s7, 56]
+	push.32 rp
+	blink21 #blockaddr
+	mv a2, ac
+	lda.16 [a2]
+	get t0, 5
+	beq ac, t0, #close_loop
+	get t0, 2
+	beq ac, t0, #close_patch
+	get t0, 3
+	bneq ac, t0, #block_error_pop
+	b #close_patch
+close_loop:
+	get16 t0, 323
+	ld.16 t1, [a2, 2]
+	blink21 #jump_regs
+close_patch:
+	ld.16 t0, [a2, 4]
+	ld.16 t1, [s7, 10]
+	pop.32 rp
+	b21 #patch_regs
+
+string:
+	push.32 rp
+	get16 ac, 65
+	push.16 ac
+	blink21 #pushval
+	get t0, 1
+	get t1, 6
+	blink21 #get_regs
+	get16 t0, 240
+	get t1, 1
+	blink21 #one_regs
+	get16 t0, 323
+	get t1, 0
+	blink21 #jump_regs
+	mv a3, ac
+	ld.32 t0, [s7, 22]
+	n.ld.16 ac, [s7, 26]
+	adda t1, t0
+	get t3, 0
+string_loop:
+	bgeu t0, t1, #string_end
+	ld+a.8 [t0+]
+	get16 a4, 92
+	bneq ac, a4, #string_char
+	ld+a.8 [t0+]
+	get16 a5, 110
+	beq ac, a5, #string_newline
+	get16 a5, 116
+	beq ac, a5, #string_tab
+	beq ac, a4, #string_char
+	get16 a5, 34
+	bneq ac, a5, #string_error
+	b #string_char
+string_newline:
+	geta 10
+	b #string_char
+string_tab:
+	geta 9
+string_char:
+	beq t3, z0, #string_pending
+	slli ac, 8
+	ora t2
+	blink21 #emit_ac
+	get t3, 0
+	b #string_loop
+string_pending:
+	mv t2, ac
+	get t3, 1
+	b #string_loop
+string_end:
+	geta 0
+	beq t3, z0, #string_terminate
+	mv ac, t2
+string_terminate:
+	blink21 #emit_ac
+	mv t0, a3
+	ld.16 t1, [s7, 10]
+	pop.32 rp
+	b21 #patch_regs
+string_error:
+	geta 2
+	sta.16 [s7, 12]
+	pop.32 rp
+	j rp

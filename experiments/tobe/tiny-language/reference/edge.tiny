@@ -1,0 +1,41 @@
+struct node local i16 value local ptr.node next end
+global node nodes[2]
+global u32 quotient
+global u32 remainder
+global u16 factorial
+global u16 checksum
+global u8 invert
+global u16 zero_div
+global u16 zero_rem
+global i16 signed_test
+global u32 swap_result
+global u8 empty_string
+
+proc u16 factorial_fn
+	arg u16 x
+	if $x 2 < then 1 ret end
+	$x $x 1 - call factorial_fn * ret
+end
+
+proc void main
+	local u16 i
+	local ptr.node p
+
+	0 @i
+	100 @nodes[i].value
+	1 @i
+	-8 @nodes[i].value
+	&nodes[1] @nodes[0].next
+	$nodes[0].next @p
+	$p->value @signed_test
+	0xffffffff 0x80000001 / @quotient
+	0xffffffff 0x80000001 % @remainder
+	6 call factorial_fn @factorial
+	2 3 over + + @checksum
+	0x12345678 40 swap @swap_result drop
+	0 u8 ~ @invert
+	9 0 / @zero_div
+	9 0 % @zero_rem
+	"" ld8 @empty_string
+	ret
+end
