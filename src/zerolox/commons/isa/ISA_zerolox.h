@@ -186,7 +186,7 @@ extern ZLX_ISA_minor_format_type_t ZLX_ISA_Minor_operation_formats[];
 //
 //
 //
-//inc x0 is all zero's 
+//inc x0 is all zero's
 //these familes are designed around each operation being the same size in them.
 typedef enum ZLX_ISA_major_family
 {
@@ -270,6 +270,13 @@ typedef enum ZLX_ISA_major_operation
 	ZLX_ISA_major_operation_addpc,
 	ZLX_ISA_major_operation_push3,
 	ZLX_ISA_major_operation_pop3,
+	ZLX_ISA_major_operation_mul,
+	ZLX_ISA_major_operation_mulhi,
+	ZLX_ISA_major_operation_mulhiu,
+	ZLX_ISA_major_operation_div,
+	ZLX_ISA_major_operation_divu,
+	ZLX_ISA_major_operation_remu,
+	ZLX_ISA_major_operation_rem,
 	/* Start of decoded family IDs. Wire classes are assigned separately. */
 	FOR32(ENUM_ENTRY,ZLX_ISA_major_operation_inc)
 	FOR32(ENUM_ENTRY,ZLX_ISA_major_operation_dec)
