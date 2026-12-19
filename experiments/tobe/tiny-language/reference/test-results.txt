@@ -1,0 +1,31 @@
+25547 source bytes -> 21220 native bytes; 4058 global bytes; max expression depth 5; 10 cached-stack spill bytes
+Native compiler ROM 21220 bytes, 25547 source bytes -> 20610 code bytes, status=0; 20501124 compiler instructions; 12 evaluation stack bytes; 106 frame bytes; program globals 4058
+Native compiler ROM 20610 bytes, 25547 source bytes -> 20610 code bytes, status=0; 19690518 compiler instructions; 12 evaluation stack bytes; 106 frame bytes; program globals 4058
+PASS native compiler reproduces itself byte-for-byte
+Native compiler ROM 20610 bytes, 655 source bytes -> 352 code bytes, status=0; 203965 compiler instructions; 12 evaluation stack bytes; 100 frame bytes; program globals 16
+PASS 793 instructions / 352 code bytes / 8 evaluation stack bytes / 42 frame bytes
+Native compiler ROM 20610 bytes, 796 source bytes -> 618 code bytes, status=0; 269022 compiler instructions; 12 evaluation stack bytes; 100 frame bytes; program globals 37
+PASS 2561 instructions / 618 code bytes / 12 evaluation stack bytes / 74 frame bytes
+Native compiler ROM 20610 bytes, 284 source bytes -> 938 code bytes, status=0; 147498 compiler instructions; 12 evaluation stack bytes; 116 frame bytes; program globals 18
+PASS 3262 instructions / 938 code bytes / 4 evaluation stack bytes / 8 frame bytes
+Native compiler ROM 20610 bytes, 2438 source bytes -> 4848 code bytes, status=0; 1121757 compiler instructions; 12 evaluation stack bytes; 100 frame bytes; program globals 256
+PASS 33652 instructions / 4848 code bytes / 4 evaluation stack bytes / 8 frame bytes
+PASS 32 unsigned division/remainder cases (64 asserted values)
+Native compiler ROM 20610 bytes, 655 source bytes -> 352 code bytes, status=0; 203965 compiler instructions; 12 evaluation stack bytes; 100 frame bytes; program globals 16
+PASS one-line source byte-identical
+PASS rejected: proc void main local u16 x arg u16 y end
+PASS rejected: proc void main 1 drop local u16 x end
+PASS rejected: proc void main 1 if then end end
+PASS rejected: struct x local void y end proc void main end
+PASS rejected: struct x local x self end proc void main end
+PASS rejected: proc void main local u8 a[2] 1 @a[2] end
+PASS rejected: proc void main call unknown end
+PASS rejected: proc void main 1 ret end
+PASS rejected: proc u16 main ret end
+PASS rejected: proc void main local u16 x while $x 3 < do end
+PASS rejected: proc void main "unterminated
+PASS rejected: proc void f arg u32 x end proc void main 1 call f end
+Native compiler ROM 20610 bytes, 55 source bytes -> 44 code bytes, status=0; 19921 compiler instructions; 12 evaluation stack bytes; 92 frame bytes; program globals 2
+PASS 16 instructions / 44 code bytes / 0 evaluation stack bytes / 8 frame bytes
+Native compiler ROM 20610 bytes, 55 source bytes -> 44 code bytes, status=0; 19921 compiler instructions; 12 evaluation stack bytes; 92 frame bytes; program globals 2
+PASS all 44 insufficient output capacities and exact capacity 44

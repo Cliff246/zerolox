@@ -1,0 +1,44 @@
+25547 source bytes -> 12214 native bytes; 4058 global bytes; max expression depth 5; 8 cached-stack spill bytes
+46 handwritten replacements, 4342 native bytes in core.zlx
+Native compiler ROM 20610 bytes, 655 source bytes -> 352 code bytes, status=0; 203965 compiler instructions; 12 evaluation stack bytes; 100 frame bytes; program globals 16
+Native compiler ROM 12214 bytes, 655 source bytes -> 352 code bytes, status=0; 48911 compiler instructions; 20 evaluation stack bytes; 36 frame bytes; program globals 16
+PASS byte-identical to reference: example
+Native compiler ROM 20610 bytes, 796 source bytes -> 618 code bytes, status=0; 269022 compiler instructions; 12 evaluation stack bytes; 100 frame bytes; program globals 37
+Native compiler ROM 12214 bytes, 796 source bytes -> 618 code bytes, status=0; 59789 compiler instructions; 20 evaluation stack bytes; 36 frame bytes; program globals 37
+PASS byte-identical to reference: edge
+Native compiler ROM 20610 bytes, 284 source bytes -> 938 code bytes, status=0; 147498 compiler instructions; 12 evaluation stack bytes; 116 frame bytes; program globals 18
+Native compiler ROM 12214 bytes, 284 source bytes -> 938 code bytes, status=0; 35697 compiler instructions; 16 evaluation stack bytes; 48 frame bytes; program globals 18
+PASS byte-identical to reference: signed
+Native compiler ROM 20610 bytes, 2438 source bytes -> 4848 code bytes, status=0; 1121757 compiler instructions; 12 evaluation stack bytes; 100 frame bytes; program globals 256
+Native compiler ROM 12214 bytes, 2438 source bytes -> 4848 code bytes, status=0; 275210 compiler instructions; 16 evaluation stack bytes; 32 frame bytes; program globals 256
+PASS byte-identical to reference: division
+Native compiler ROM 20610 bytes, 25547 source bytes -> 20610 code bytes, status=0; 19690518 compiler instructions; 12 evaluation stack bytes; 106 frame bytes; program globals 4058
+Native compiler ROM 12214 bytes, 25547 source bytes -> 20610 code bytes, status=0; 3144318 compiler instructions; 20 evaluation stack bytes; 36 frame bytes; program globals 4058
+PASS byte-identical to reference: compiler
+PASS hybrid rebuilds the preserved self-hosting fixed point
+PASS 793 instructions / 352 code bytes / 8 evaluation stack bytes / 42 frame bytes
+PASS 2561 instructions / 618 code bytes / 12 evaluation stack bytes / 74 frame bytes
+PASS 3262 instructions / 938 code bytes / 4 evaluation stack bytes / 8 frame bytes
+PASS 33652 instructions / 4848 code bytes / 4 evaluation stack bytes / 8 frame bytes
+Native compiler ROM 12214 bytes, 655 source bytes -> 352 code bytes, status=0; 48911 compiler instructions; 20 evaluation stack bytes; 36 frame bytes; program globals 16
+PASS one-line source byte-identical
+PASS both reject: proc void main local u16 x arg u16 y end
+PASS both reject: proc void main 1 drop local u16 x end
+PASS both reject: proc void main 1 if then end end
+PASS both reject: struct x local void y end proc void main end
+PASS both reject: struct x local x self end proc void main end
+PASS both reject: proc void main local u8 a[2] 1 @a[2] end
+PASS both reject: proc void main call unknown end
+PASS both reject: proc void main 1 ret end
+PASS both reject: proc u16 main ret end
+PASS both reject: proc void main local u16 x while $x 3 < do end
+PASS both reject: proc void main "unterminated
+PASS both reject: proc void f arg u32 x end proc void main 1 call f end
+PASS both reject: proc void main 4294967296 drop end
+PASS both reject: proc void main 0x100000000 drop end
+PASS both reject: proc void main -2147483649 drop end
+PASS both reject: proc void main 0x drop end
+Native compiler ROM 12214 bytes, 55 source bytes -> 44 code bytes, status=0; 4185 compiler instructions; 16 evaluation stack bytes; 26 frame bytes; program globals 2
+PASS 16 instructions / 44 code bytes / 0 evaluation stack bytes / 8 frame bytes
+Native compiler ROM 12214 bytes, 55 source bytes -> 44 code bytes, status=0; 4185 compiler instructions; 16 evaluation stack bytes; 26 frame bytes; program globals 2
+PASS all 44 insufficient output capacities and exact capacity 44
