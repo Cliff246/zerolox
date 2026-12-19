@@ -10,18 +10,18 @@ set(EMU_CFILE ${EMU_CFILE}
 	${CMAKE_CURRENT_SOURCE_DIR}/EMU_Display.c
 )
 
-add_executable(ZLX_emu ${EMU_CFILE})
+add_executable(zlx-emu ${EMU_CFILE})
 
-include_directories(ZLX_emu)
+include_directories(zlx-emu)
 
-target_link_libraries(ZLX_emu 
+target_link_libraries(zlx-emu
 	PUBLIC
 
 	ZLX_commons
 	MY_library
 )
 
-target_include_directories(ZLX_emu
+target_include_directories(zlx-emu
 	PUBLIC
 
 	ZLX_commons

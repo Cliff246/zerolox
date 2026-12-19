@@ -126,4 +126,4 @@ add_custom_target(copy_networking ALL
 	VERBATIM
 )
 
-add_dependencies(ZLX_emu copy_asm copy_pyasm copy_networking)
+add_dependencies(zlx-emu copy_asm copy_pyasm copy_networking)
