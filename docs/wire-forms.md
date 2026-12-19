@@ -25,11 +25,7 @@ Unallocated indices fault. The all-zero parcel encodes `inc z0, 1`
 (a no-op); compact shift-by-32 produces zero for logical shifts or sign
 fill for arithmetic shifts. Earlier binaries must be reassembled for v7.
 
-## Historical encoding (v6)
-
-The remaining opcode assignments and byte examples describe
-`zerolox1-emu-v6`; the operand layout descriptions remain useful for v7.
-The experimental W v1 map still uses v6 R encodings.
+For `zerolox1-emu-v6` and the experimental W v1 map (which still uses v6 R encodings), see the [archived v6 wire table](https://github.com/Cliff246/zerolox/blob/c0ba3f09dd7e9752a169bfd492b001dc860cdbd1/docs/wire-forms.md#historical-encoding-v6). All opcode assignments and byte examples below are v7.
 
 ## Parcel order and field order
 
@@ -55,11 +51,13 @@ The experimental W v1 map still uses v6 R encodings.
 | X | 0 | P1 family tag. In P2, a low immediate bit, extension bit, or direction bit, as specified by the form. |
 
 A P1 tag of `1` selects a minor with one parcel and a five-bit opcode
-in `[15:11]`. A P1 tag of `0` selects a major. Major classes `0x00` and
-`0x01` use the ten-bit opcode in `[15:6]`. Classes `0x02–0x08` use a
-five-bit class and one parcel. Classes `0x09–0x1F` have no defined length
-or execution. For an assigned major, fetch obtains the parcel count from P1.
-A known parcel count does not make a reserved encoding executable.
+in `[15:11]`. A P1 tag of `0` selects a major. The family is `[15:11]`
+and the index is `[10:6]`. For an ordinary major, `op10 = family * 32 + index`;
+P1 is `(op10 << 6) | (F << 1)`. Compact families use the index for magnitude
+minus one. A known parcel count does not make a reserved encoding executable.
+
+Register numbers: `z0=0`, `ac=1`, `sp=2`, `rp=3`, `ix=4`, `iy=5`,
+`cx=6`, `cy=7`, `t0–t5=8–13`, `s0–s9=14–23`, `a0–a7=24–31`.
 
 ## Hex form names
 
@@ -79,7 +77,7 @@ so a full parcel is written as `g`.
 | Form | Parcels | P1 · bits 15:0 | P2 · bits 15:0 | P3 · bits 15:0 |
 | --- | ---: | --- | --- | --- |
 | `5` | 1 | `[op10][reg5][0]` | — | — |
-| `55` | 1 | `[class5][magnitude5][reg5][0]` | — | — |
+| `55` | 1 | `[family5][index5][reg5][0]` | — | — |
 | `5_5551` | 2 | `[op10][rs1_5][0]` | `[rd5][move-reg5][rs2_5][direction1]` | — |
 | `5_5b` | 2 | `[op10][rs1_5][0]` | `[imm[10:6]][imm[5:1]][reg5][imm[0]]` | — |
 | `5_529` | 2 | `[op10][base5][0]` | `[off[8:4]][width2][off[3:1]][value-reg5][off[0]]` | — |
@@ -88,28 +86,32 @@ so a full parcel is written as `g`.
 | `5_g` · relative control transfer | 2 | `[op10][disp[20:16]][0]` | `[disp[15:0]]` | — |
 | `5_g_g` · literal | 3 | `[op10][rd5][0]` | `[literal[31:16]]` | `[literal[15:0]]` |
 
-### Major opcode assignments
+### Major opcode assignments (v7)
+
+Ordinary codes below are hexadecimal ten-bit wire values (`family * 32 +
+index`), not decoded enum IDs or v6 codes. For the one-parcel stack forms,
+`push.16 ac` is `3842` (bytes `42 38`), `pop.16 ac` is `3902` (bytes `02 39`).
 
 | Form | Opcode assignments | Operand role or interpretation |
 | --- | --- | --- |
-| `5` | `02` push8, `03` push16, `04` push32 | P1 register is the store source. |
-| `5` | `06` pop8, `07` pop16, `08` pop32 | P1 register is the load destination. |
-| `5` | `13` jlink, `15` jcall, `32` j | P1 register supplies the target byte address. |
-| `5` | `16` jret | P1 register receives the old accumulator. The old return pointer supplies the target. |
-| `5` | `26` anda, `27` xora, `28` ora | P1 register is the explicit source. The accumulator is the other source and the destination. |
-| `5` | `29` aand, `2A` axor, `2B` aor | P1 register is both an input and the destination. The accumulator is the other source. |
-| `5` | `38` addpc | P1 register receives the instruction PC plus the accumulator. |
-| `55` | classes `02` inc, `03` dec, `04` shift left, `05` shift right, `06` arithmetic shift right, `07` getpos, `08` getneg | Classes 02, 03, 07 and 08 interpret magnitude zero as 32. Classes 04–06 reserve zero and accept 1–31. |
-| `5_5551` | `17` add, `18` sub, `19` sll, `1A` srl, `1B` sra, `1C` xor, `1D` or, `1E` and, `2C` clt, `2D` cge, `2E` cltu, `2F` cgeu, `30` ceq, `31` cneq, `33` andn | P1 F is the left source. P2 F is the right source. P2 S is the move register. P2 T is the destination. X=0 copies ac to the move register. X=1 copies the move register to ac. X=0 with move=z0 discards that write. The move feeds any matching ALU input. Duplicate nonzero destinations fault before either write. |
-| `5_5b` | `0C` addi, `22` xori, `23` andi, `24` ori | P2 F is the destination. Sign-extend the 11-bit immediate. |
-| `5_5b` | `1F` slli, `20` srli, `21` srai | P2 F is the destination. The shift count is the low five bits of the 11-bit field. |
-| `5_5b` | `25` sext, `34` extb | P2 F is the destination. Treat the field as unsigned and validate the whole field. Sext accepts 1–32. Extb accepts 0–31. |
-| `5_5b` | `0D` bneq, `0E` beq, `0F` blt, `10` bge, `11` bltu, `12` bgeu | P2 F is the right comparison source. Sign-extend an 11-bit **parcel** displacement and multiply by two. |
-| `5_529` | `00` ld, `01` st | P1 F is the base. P2 F is the load destination or store source. Sign-extend a nine-bit **byte** offset. |
-| `5_556` | `39` push3, `3A` pop3 | Width pairs `[1:0]`, `[3:2]`, `[5:4]` belong to r1, r2, r3. Push writes in operand order with predecrement. Pop loads in reverse order. The stack update occurs once. Precheck the whole span. Nonzero pop destinations must be distinct and exclude sp. |
-| `5_g` · literal | `0A` get16 | Zero-extend P2. |
-| `5_g` · relative control transfer | `35` bcall21, `36` blink21, `37` b21 | Concatenate P1 F as `disp[20:16]` and P2 as `disp[15:0]`. Sign-extend, then multiply by two to get bytes. |
-| `5_g_g` · literal | `0B` get32 | Concatenate P2 as high half and P3 as low half. |
+| `5` | `0E0` push8, `0E1` push16, `0E2` push32 | P1 register is the store source. |
+| `5` | `0E3` pop8, `0E4` pop16, `0E5` pop32 | P1 register is the load destination. |
+| `5` | `0E6` jlink, `0E7` jcall, `0EF` j | P1 register supplies the target byte address. |
+| `5` | `0E8` jret | P1 register receives the old accumulator. The old return pointer supplies the target. |
+| `5` | `0E9` anda, `0EA` xora, `0EB` ora | P1 register is the explicit source. The accumulator is the other source and the destination. |
+| `5` | `0EC` aand, `0ED` axor, `0EE` aor | P1 register is both an input and the destination. The accumulator is the other source. |
+| `5` | `0F0` addpc | P1 register receives the instruction PC plus the accumulator. |
+| `55` | families `00` inc, `01` dec, `02` shl, `03` shr, `04` sha, `05` get5p, `06` get5n | Index 0–31 encodes magnitude 1–32. Logical shift-by-32 produces zero; arithmetic shift-by-32 produces sign fill. |
+| `5_5551` | `12A` add, `12B` sub, `12C` shll, `12D` shrl, `12E` shra, `12F` xor, `130` or, `131` and, `139` clt, `13A` cge, `13B` cltu, `13C` cgeu, `13D` ceq, `13E` cneq, `13F` andn | P1 F is the left source. P2 F is the right source. P2 S is the move register. P2 T is the destination. X=0 copies ac to the move register. X=1 copies the move register to ac. X=0 with move=z0 discards that write. The move feeds any matching ALU input. Duplicate nonzero destinations fault before either write. |
+| `5_5b` | `123` addi, `135` xori, `136` andi, `137` ori | P2 F is the destination. Sign-extend the 11-bit immediate. |
+| `5_5b` | `132` shlli, `133` shrli, `134` shrai | P2 F is the destination. The shift count is the low five bits of the 11-bit field. |
+| `5_5b` | `138` sext, `140` extb | P2 F is the destination. Treat the field as unsigned and validate the whole field. Sext accepts 1–32. Extb accepts 0–31. |
+| `5_5b` | `124` bneq, `125` beq, `126` blt, `127` bge, `128` bltu, `129` bgeu | P2 F is the right comparison source. Sign-extend an 11-bit **parcel** displacement and multiply by two. |
+| `5_529` | `120` ld, `121` st | P1 F is the base. P2 F is the load destination or store source. Sign-extend a nine-bit **byte** offset. |
+| `5_556` | `144` push3, `145` pop3 | Width pairs `[1:0]`, `[3:2]`, `[5:4]` belong to r1, r2, r3. Push writes in operand order with predecrement. Pop loads in reverse order. The stack update occurs once. Precheck the whole span. Nonzero pop destinations must be distinct and exclude sp. |
+| `5_g` · literal | `122` get16 | Zero-extend P2. |
+| `5_g` · relative control transfer | `141` bcall21, `142` blink21, `143` b21 | Concatenate P1 F as `disp[20:16]` and P2 as `disp[15:0]`. Sign-extend, then multiply by two to get bytes. |
+| `5_g_g` · literal | `1A0` get32 | Concatenate P2 as high half and P3 as low half. |
 
 ## Minor forms
 
@@ -157,10 +159,9 @@ duplicate nonzero destinations; zero destinations discard writes. Source
 
 | Space | Decision |
 | --- | --- |
-| Major `05` pushp and `09` popp | Retired one-parcel slots. Fault. |
-| Major `14` reserved ret | Unassigned format. Fault. |
-| Remaining ordinary majors `3B–3F` | Unassigned. Fault. These numbers are ordinary opcodes, not compact class numbers. |
-| Major classes `09–1F` | Unassigned. Fault. |
+| Major family `07` indices 17–31, family `0A` indices 6–31, family `0D` indices 1–31 | Unassigned. Fault. |
+| Major families `08`, `0B`, `0C`, `0E–1F` | Reserved or unassigned. Fault. |
+| `pushp`, `popp`, `reserved_ret` | No v7 wire allocation. Legacy numeric codes must not be reused. |
 | Minor `16–18` | Reserved W-transfer slots. Fault on ZLX-1. |
 | Minor `1F` | Unassigned. Fault. |
 | Major form `23` and `5_52351` | Reserved extraction forms. No ZLX-1 opcode selects them. |
@@ -172,12 +173,12 @@ increasing memory addresses.
 
 | Source | Parcels in hex | Bytes in hex |
 | --- | --- | --- |
-| `n.add t1, t2, t3 ; mva t0` | `05D4 4A17` | `D4 05 17 4A` |
-| `n.addi t0, t1, 0x12D` | `0312 2591` | `12 03 91 25` |
-| `n.ld.32 t0, [t1, -91]` | `0012 D491` | `12 00 91 D4` |
-| `bcall21 0x22468` | `0D42 1234` | `42 0D 34 12` |
-| `get32 t0, 0x11223344` | `02D0 1122 3344` | `D0 02 22 11 44 33` |
-| `push3 t0.8, t1.16, t2.32` | `0E50 9292` | `50 0E 92 92` |
+| `n.add t1, t2, t3 ; mva t0` | `4A94 4A17` | `94 4A 17 4A` |
+| `n.addi t0, t1, 0x12D` | `48D2 2591` | `D2 48 91 25` |
+| `n.ld.32 t0, [t1, -91]` | `4812 D491` | `12 48 91 D4` |
+| `bcall21 0x22468` | `5042 1234` | `42 50 34 12` |
+| `get32 t0, 0x11223344` | `6810 1122 3344` | `10 68 22 11 44 33` |
+| `push3 t0.8, t1.16, t2.32` | `5110 9292` | `10 51 92 92` |
 
 ## Decoder and flat images
 
@@ -192,6 +193,6 @@ disp21 = {p1[5:1], p2};
 literal32 = {p2, p3};
 ```
 
-Reassemble flat images from v5 or earlier before running them on v6. The
+Reassemble flat images from v6 or earlier before running them on v7. The
 [Python assembler](../experiments/tobe/assembler/README.md) can still emit
 the older layouts for those targets.
