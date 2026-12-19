@@ -1,0 +1,48 @@
+struct list
+	local u16 size
+	local ptr.u8 array
+end
+
+global u16 sum
+global u32 wide
+global u8 character
+global i16 signed_value
+global list result
+
+proc u16 square
+	arg u16 x
+	$x $x * ret
+end
+
+proc u32 add_wide
+	arg u32 a
+	arg u32 b
+	$a $b + ret
+end
+
+proc void main
+	local u16 i
+	local u8 data[10]
+	local ptr.list p
+	local i8 negative
+
+	0 @i
+	0 @sum
+	while $i 10 < do
+		$i @data[i]
+		$sum $data[i] call square + @sum
+		$i 1 + @i
+	end
+	0x12345678 0x11111111 call add_wide @wide
+	&result @p
+	$sum @p->size
+	"hello" @p->array
+	$p->array 1 + ld8 @character
+	-5 @negative
+	if $negative -1 < then
+		$negative @signed_value
+	else
+		0 @signed_value
+	end
+	ret
+end

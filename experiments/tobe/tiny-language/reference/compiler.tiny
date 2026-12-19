@@ -1,0 +1,1305 @@
+# Native compiler bootstrap. Compile this source using the v1 C compiler.
+# Public globals at offsets 0,4,8,10,12,14,16.
+global ptr.u8 source
+global ptr.u8 output
+global u16 capacity
+global u16 written
+global u16 status
+global u16 globalsize
+global u16 maxdepth
+
+global ptr.u8 src
+global ptr.u8 token
+global u16 length
+global u16 quoted
+global u32 num
+global u16 numtype
+global u16 nt
+global u16 ns
+global u16 na
+global u16 active
+global u16 mode
+global u16 phase
+global u16 firstlocal
+global u16 framesize
+global u16 structid
+global u16 depth
+global u16 nb
+global u16 lastret
+global u16 mainpatch
+global u16 mainfound
+global u16 mainaddr
+global u16 eval[64]
+global u16 sizes[64]
+global u16 aligns[64]
+global u16 args[256]
+
+struct Symbol
+	local ptr.u8 name
+	local u16 len
+	local u16 kind
+	local u16 type
+	local u16 off
+	local u16 count
+	local u16 owner
+	local u16 first
+	local u16 argc
+end
+global Symbol syms[144]
+
+struct Block
+	local u16 kind
+	local u16 start
+	local u16 patch
+end
+global Block blocks[32]
+
+global ptr.u8 part
+global ptr.u8 ident
+global u16 ilen
+global u16 reftype
+global u16 refcount
+global u16 refbase
+global u16 refoff
+global u16 recent
+global u16 prior
+global u16 usesindex
+
+# Type IDs: 0 void, 1/2/3 unsigned, 4/5/6 signed, 7 ptr; 8..63 structs; 64+t typed ptr.
+# Symbol kinds: 1 global, 2 local, 3 field, 4 type, 5 proc.
+# Modes: 0 top level, 1 struct, 2 proc. Phase 0 args, 1 locals, 2 body.
+# Errors: 1 bounds, 2 syntax, 3 symbol/type, 4 stack, 5 scope, 6 unsupported.
+proc u16 sz
+	arg u16 t
+	if $t 64 >= then 4 ret end
+	$sizes[t] ret
+end
+
+proc u16 al
+	arg u16 t
+	if $t 64 >= then 2 ret end
+	$aligns[t] ret
+end
+
+proc u16 sign
+	arg u16 t
+	$t 4 >= $t 6 <= & ret
+end
+
+proc u16 scalar
+	arg u16 t
+	$t 0 != $t 8 < & $t 64 >= | ret
+end
+
+proc u16 spill
+	arg u16 t
+	if $t call sz 2 > then 4 ret end
+	2 ret
+end
+
+proc u16 width
+	arg u16 t
+	$t call sz @t
+	if $t 4 = then 2 ret end
+	if $t 2 = then 1 ret end
+	0 ret
+end
+
+proc u16 round
+	arg u16 v
+	arg u16 a
+	$v $a 1 - + $a 1 - ~ & ret
+end
+
+proc void em
+	arg u16 p
+	if $status 0 = then
+		if $capacity $written - 2 < then
+			1 @status
+		else
+			$p $output $written + st16
+			$written 2 + @written
+		end
+	end
+	ret
+end
+
+proc void one
+	arg u16 op
+	arg u16 r
+	$op 6 << $r 1 << | call em
+	ret
+end
+
+proc void minor
+	arg u16 op
+	arg u16 a
+	arg u16 b
+	$op 11 << $a 6 << | $b 1 << | 1 | call em
+	ret
+end
+
+proc void mov
+	arg u16 d
+	arg u16 s
+	if $d $s != then 0 $d $s call minor end
+	ret
+end
+
+proc void get
+	arg u16 r
+	arg u32 v
+	if $v 0 = then $r 0 call mov ret end
+	if $r 1 = then
+		if $v 511 <= $v 0xfffffe00 >= | then
+			0x2001 $v u16 1023 & 1 << | call em ret
+		end
+	end
+	if $v 32 <= then
+		0x2800 $v u16 1 - 6 << | $r 1 << | call em ret
+	end
+	if $v 0xffffffe0 >= then
+		0x3000 0 $v u16 - 1 - 6 << | $r 1 << | call em ret
+	end
+	if $v 65535 <= then
+		290 $r call one
+		$v u16 call em
+	else
+		416 $r call one
+		$v 16 >> u16 call em
+		$v u16 call em
+	end
+	ret
+end
+
+proc void alu
+	arg u16 op
+	arg u16 d
+	arg u16 a
+	arg u16 b
+	local u16 other
+	if $d 1 = $a 1 = $b 1 = | & then
+		if $a 1 = then $b @other else $a @other end
+		if $op 305 = then 233 $other call one ret end
+		if $op 304 = then 235 $other call one ret end
+		if $op 303 = then 234 $other call one ret end
+	end
+	if $op 298 = $d 1 = & then
+		1 $a $b call minor
+	else
+		if $op 299 = $d 1 = & then
+			3 $a $b call minor
+		else
+			if $op 298 = $a 1 = & then
+				2 $d $b call minor
+			else
+				if $op 298 = $b 1 = & then
+					2 $d $a call minor
+				else
+					$op $a call one
+					$d 11 << $b 1 << | call em
+				end
+			end
+		end
+	end
+	ret
+end
+
+proc void imm
+	arg u16 op
+	arg u16 d
+	arg u16 r
+	arg u16 v
+	$v 2047 & @v
+	$op $r call one
+	$v 1 >> 6 << $d 1 << | $v 1 & | call em
+	ret
+end
+
+proc void delta
+	arg u16 r
+	arg u16 v
+	if $v 0 != then
+		if $v 32 <= then
+			$v 1 - 6 << $r 1 << | call em
+		else
+			if $v 1023 <= then
+				291 $r $r $v call imm
+			else
+				11 $v u32 call get
+				298 $r $r 11 call alu
+			end
+		end
+	end
+	ret
+end
+
+proc void sh
+	arg u16 cls
+	arg u16 r
+	arg u16 bits
+	if $bits 0 != then
+		$cls 11 << $bits 1 - 6 << | $r 1 << | call em
+	end
+	ret
+end
+
+proc void norm
+	arg u16 t
+	arg u16 r
+	if $t call sz 4 < then
+		if $t call sign then
+			312 $r $r $t call sz 8 * call imm
+		else
+			if $t call sz 1 = then
+				310 $r $r 255 call imm
+			else
+				305 $r $r 20 call alu
+			end
+		end
+	end
+	ret
+end
+
+proc void mem
+	arg u16 store
+	arg u16 w
+	arg u16 r
+	arg u16 b
+	arg u16 o
+	local u16 op
+	if $o 255 > then
+		11 $o u32 call get
+		298 11 $b 11 call alu
+		11 @b
+		0 @o
+	end
+	if $r 1 = $o 8 $w << < & $o 1 $w << 1 - & 0 = & then
+		9 $store 2 * + 11 << $w 9 << | $o $w >> 6 << | $b 1 << | 1 | call em
+	else
+		288 $store + $b call one
+		$o 4 >> 11 << $w 9 << | $o 1 >> 7 & 6 << | $r 1 << | $o 1 & | call em
+	end
+	ret
+end
+
+proc void patch
+	arg u16 at
+	arg u16 dest
+	local u32 disp
+	local u16 p
+	if $status then ret end
+	if $at u32 4 + $written u32 > then 1 @status ret end
+	$dest u32 $at u32 - 1 >> 0x1fffff & @disp
+	$output $at + ld16 0xffc0 & $disp 16 >> u16 1 << | @p
+	$p $output $at + st16
+	$disp u16 $output $at + 2 + st16
+	ret
+end
+
+proc u16 jump
+	arg u16 op
+	arg u16 dest
+	local u16 a
+	local i32 d
+	$written @a
+	if $dest 0 != then
+		$dest i32 $a i32 - @d
+		if $d -1024 i32 >= $d 1022 i32 <= & then
+			$d 1 >> u16 1023 & 1 << @dest
+			if $op 323 = then 0x3001 $dest | call em $a ret end
+			if $op 322 = then 0xc801 $dest | call em $a ret end
+		end
+	end
+	$op 0 call one
+	0 call em
+	if $status 0 = then $a $dest call patch end
+	$a ret
+end
+
+proc u16 branchfalse
+	0x4007 call em
+	323 0 call jump ret
+end
+
+proc void pushreg
+	arg u16 t
+	arg u16 r
+	if $t call spill 4 = then 226 $r call one else 225 $r call one end
+	ret
+end
+
+proc void popreg
+	arg u16 t
+	arg u16 r
+	if $t call spill 4 = then 229 $r call one else 228 $r call one end
+	if $t call sign then $t $r call norm end
+	ret
+end
+
+proc void pushval
+	arg u16 t
+	if $depth 64 >= then 4 @status ret end
+	if $depth 0 > then
+		$depth 1 - @depth
+		$eval[depth] 1 call pushreg
+		$depth 1 + @depth
+	end
+	$t @eval[depth]
+	$depth 1 + @depth
+	if $depth $maxdepth > then $depth @maxdepth end
+	ret
+end
+
+proc void popval
+	if $depth 0 = then 4 @status ret end
+	$depth 1 - @depth
+	if $depth 0 > then
+		$depth 1 - @depth
+		$eval[depth] 1 call popreg
+		$depth 1 + @depth
+	end
+	ret
+end
+
+proc u16 topval
+	local u16 i
+	if $depth 0 = then 4 @status 2 ret end
+	$depth 1 - @i
+	$eval[i] ret
+end
+
+proc void scan
+	local u16 c
+	0 @length
+	0 @quoted
+	$src ld8 @c
+	while $c 0 != $c 32 <= $c 35 = | & do
+		if $c 35 = then
+			while $c 0 != $c 10 != & do
+				$src 1 + @src
+				$src ld8 @c
+			end
+		else
+			$src 1 + @src
+			$src ld8 @c
+		end
+	end
+	if $c 34 = then
+		1 @quoted
+		$src 1 + @src
+		$src @token
+		$src ld8 @c
+		while $c 0 != $c 34 != & do
+			if $c 92 = then
+				$src 1 + @src
+				$length 1 + @length
+				if $src ld8 0 = then 2 @status ret end
+			end
+			$src 1 + @src
+			$length 1 + @length
+			$src ld8 @c
+		end
+		if $c 34 != then 2 @status else $src 1 + @src end
+	else
+		$src @token
+		while $c 32 > $c 35 != & do
+			$length 1 + @length
+			$src 1 + @src
+			$src ld8 @c
+		end
+	end
+	ret
+end
+
+proc u16 kw
+	arg ptr.u8 p
+	local u16 i
+	if $quoted then 0 ret end
+	0 @i
+	while $i $length < do
+		if $token $i + ld8 $p $i + ld8 != then 0 ret end
+		if $p $i + ld8 0 = then 0 ret end
+		$i 1 + @i
+	end
+	$p $i + ld8 0 = ret
+end
+
+proc u16 eqname
+	arg ptr.u8 a
+	arg ptr.u8 b
+	arg u16 len
+	local u16 i
+	0 @i
+	while $i $len < do
+		if $a $i + ld8 $b $i + ld8 != then 0 ret end
+		$i 1 + @i
+	end
+	1 ret
+end
+
+proc u16 find
+	arg u16 kind
+	arg u16 owner
+	local u16 i
+	$ns @i
+	while $i 0 > do
+		$i 1 - @i
+		if $syms[i].kind $kind = $syms[i].owner $owner = & $syms[i].len $ilen = & then
+			if $syms[i].name $ident $ilen call eqname then $i ret end
+		end
+	end
+	65535 ret
+end
+
+proc void idtoken
+	$token @ident
+	$length @ilen
+	ret
+end
+
+proc u16 new_symbol
+	arg u16 kind
+	arg u16 owner
+	local u16 i
+	if $ns 144 >= then 1 @status 0 ret end
+	if $ilen 0 = $ilen 31 > | then 2 @status 0 ret end
+	if $kind $owner call find 65535 != then 3 @status 0 ret end
+	$ns @i
+	$ns 1 + @ns
+	$ident @syms[i].name
+	$ilen @syms[i].len
+	$kind @syms[i].kind
+	$owner @syms[i].owner
+	0 @syms[i].count
+	0 @syms[i].argc
+	$i ret
+end
+
+proc u16 typepart
+	local u16 i
+	local u16 ptrflag
+	local ptr.u8 old
+	local u16 oldlen
+	0 @ptrflag
+	$ident @old
+	$ilen @oldlen
+	if $ilen 4 > then
+		if $ident ld8 112 = $ident 1 + ld8 116 = & $ident 2 + ld8 114 = & $ident 3 + ld8 46 = & then
+			1 @ptrflag
+			$ident 4 + @ident
+			$ilen 4 - @ilen
+		end
+	end
+	4 0 call find @i
+	if $i 65535 = then 3 @status 0 ret end
+	$syms[i].type @i
+	$old @ident
+	$oldlen @ilen
+	if $ptrflag then $i 64 + @i end
+	$i ret
+end
+
+proc u16 readtype
+	call scan
+	call idtoken
+	call typepart ret
+end
+
+proc void builtin_type
+	arg ptr.u8 name
+	arg u16 len
+	arg u16 id
+	arg u16 size
+	arg u16 align
+	local u16 i
+	$name @ident
+	$len @ilen
+	4 0 call new_symbol @i
+	$id @syms[i].type
+	$size @sizes[id]
+	$align @aligns[id]
+	ret
+end
+
+proc u16 parse_number
+	arg ptr.u8 p
+	arg u16 len
+	local u16 i
+	local u16 neg
+	local u16 base
+	local u16 c
+	local u16 d
+	0 @i
+	0 @neg
+	10 @base
+	0 u32 @num
+	if $len 0 = then 0 ret end
+	if $p ld8 45 = then
+		1 @neg
+		1 @i
+	end
+	if $i $len >= then 0 ret end
+	if $p $i + ld8 48 < $p $i + ld8 57 > | then 0 ret end
+	if $len $i - 2 >= then
+		if $p $i + ld8 48 = $p $i + 1 + ld8 120 = & then
+			16 @base
+			$i 2 + @i
+		end
+	end
+	if $i $len >= then 2 @status 0 ret end
+	while $i $len < do
+		$p $i + ld8 @c
+		if $c 48 >= $c 57 <= & then $c 48 - @d else
+			$c 32 | 97 - 10 + @d
+		end
+		if $d $base >= then 2 @status 0 ret end
+		if $base 16 = then
+			if $num 0x0fffffff > then 2 @status 0 ret end
+			$num 4 << $d + @num
+		else
+			if $num 429496729 > then 2 @status 0 ret end
+			if $num 429496729 = $d 5 > & then 2 @status 0 ret end
+			$num 3 << $num 1 << + $d + @num
+		end
+		$i 1 + @i
+	end
+	if $neg then
+		if $num 0x80000000 > then 2 @status 0 ret end
+		if $num 32768 <= then 5 @numtype else 6 @numtype end
+		0 u32 $num - @num
+	else
+		if $num 65535 <= then 2 @numtype else 3 @numtype end
+	end
+	1 ret
+end
+
+# Extract identifier at a reference cursor, stopping at '.', '[', '->' or end of token.
+proc void getpart
+	local u16 c
+	$part @ident
+	0 @ilen
+	while $part $token $length + < do
+		$part ld8 @c
+		if $c 46 = $c 91 = | $c 93 = | $c 45 = | then ret end
+		$part 1 + @part
+		$ilen 1 + @ilen
+	end
+	ret
+end
+
+proc u16 variable
+	local u16 i
+	2 $active call find @i
+	if $i 65535 = then 1 0 call find @i end
+	if $i 65535 = then 3 @status 0 ret end
+	$i ret
+end
+
+proc u16 sbase
+	arg u16 i
+	if $syms[i].kind 2 = then 23 ret end
+	21 ret
+end
+
+proc void decl
+	arg u16 kind
+	arg u16 isarg
+	local u16 t
+	local u16 i
+	local u16 count
+	local u16 owner
+	local u16 size
+	local u16 off
+	call readtype @t
+	if $t call sz 0 = then 3 @status ret end
+	call scan
+	$token @part
+	call getpart
+	0 @count
+	if $part $token $length + < then
+		if $part ld8 91 != then 2 @status ret end
+		if $token $length + 1 - ld8 93 != then 2 @status ret end
+		$part 1 + @part
+		$token $length + $part - 1 - u16 @size
+		if $part $size call parse_number 0 = then 2 @status ret end
+		if $num 32767 > then 1 @status ret end
+		$num u16 @count
+		if $count 0 = then 2 @status ret end
+	end
+	# getpart left ident and ilen intact across parse_number
+	0 @owner
+	if $kind 2 = then $active @owner end
+	if $kind 3 = then $structid @owner end
+	$kind $owner call new_symbol @i
+	$t @syms[i].type
+	$count @syms[i].count
+	$t call sz @size
+	if $count then
+		if $size u32 $count * 65535 > then 1 @status ret end
+		$size $count * @size
+	end
+	if $kind 1 = then
+		$globalsize $t call al call round @off
+		if $off u32 $size + 65534 > then 1 @status ret end
+		$off $size + @globalsize
+	end
+	if $kind 2 = then
+		$framesize $t call al call round @off
+		if $off u32 $size + 65534 > then 1 @status ret end
+		$off $size + @framesize
+	end
+	if $kind 3 = then
+		$sizes[structid] $t call al call round @off
+		if $off u32 $size + 65534 > then 1 @status ret end
+		$off $size + @sizes[structid]
+		if $t call al $aligns[structid] > then $t call al @aligns[structid] end
+	end
+	$off @syms[i].off
+	if $isarg then
+		if $na 256 >= $count 0 != | $t call scalar 0 = | then 1 @status ret end
+		$t @args[na]
+		$na 1 + @na
+		$syms[active].argc 1 + @syms[active].argc
+	end
+	ret
+end
+
+proc void mat
+	8 $refbase call mov
+	8 $refoff call delta
+	8 @refbase
+	0 @refoff
+	ret
+end
+
+proc void indexmul
+	arg u16 stride
+	if $stride 1 != then
+		10 0 call mov
+		while $stride 0 > do
+			if $stride 1 & then 298 10 10 9 call alu end
+			$stride 1 >> @stride
+			if $stride then 2 9 1 call sh end
+		end
+		9 10 call mov
+	end
+	ret
+end
+
+proc void reference
+	local u16 i
+	local u16 stride
+	local u16 v
+	0 @usesindex
+	$token 1 + @part
+	call getpart
+	call variable @i
+	$syms[i].type @reftype
+	$syms[i].count @refcount
+	$i call sbase @refbase
+	$syms[i].off @refoff
+	while $part $token $length + < $status 0 = & do
+		if $part ld8 91 = then
+			$part 1 + @part
+			call getpart
+			if $part ld8 93 != then 2 @status ret end
+			$part 1 + @part
+			if $reftype 64 >= then
+				0 2 8 $refbase $refoff call mem
+				8 @refbase
+				0 @refoff
+				$reftype 64 - @reftype
+			else
+				if $refcount 0 = then 2 @status ret end
+			end
+			$reftype call sz @stride
+			if $ident $ilen call parse_number then
+				$num u16 @v
+				if $refcount 0 != $v $refcount >= & then 2 @status ret end
+				$refoff $v $stride * + @refoff
+			else
+				1 @usesindex
+				call mat
+				call variable @i
+				0 $syms[i].type call width 9 $i call sbase $syms[i].off call mem
+				if $syms[i].type call sign then $syms[i].type 9 call norm end
+				$stride call indexmul
+				298 8 8 9 call alu
+			end
+			0 @refcount
+		else
+			if $part ld8 45 = then
+				if $part 1 + ld8 62 != $reftype 64 < | then 2 @status ret end
+				0 2 8 $refbase $refoff call mem
+				8 @refbase
+				0 @refoff
+				$reftype 64 - @reftype
+				$part 2 + @part
+			else
+				if $part ld8 46 != then 2 @status ret end
+				$part 1 + @part
+			end
+			if $refcount then 2 @status ret end
+			call getpart
+			3 $reftype call find @i
+			if $i 65535 = then 3 @status ret end
+			$syms[i].type @reftype
+			$syms[i].count @refcount
+			$refoff $syms[i].off + @refoff
+		end
+	end
+	ret
+end
+
+proc void access
+	arg u16 op
+	local u16 at
+	if $op 64 = then
+		if $depth 0 = then 4 @status ret end
+		call reference
+		if $reftype call scalar 0 = $refcount 0 != | then 3 @status ret end
+		1 $reftype call width 1 $refbase $refoff call mem
+		call popval
+	else
+		# Spill old cached value before generating any address.
+		65535 @at
+		if $depth then $written @at end
+		2 call pushval
+		call reference
+		if $usesindex 0 = then $at @recent end
+		if $op 38 = then
+			call mat
+			1 8 call mov
+			$reftype 64 + @reftype
+		else
+			if $reftype call scalar 0 = $refcount 0 != | then 3 @status ret end
+			0 $reftype call width 1 $refbase $refoff call mem
+			if $reftype call sign then $reftype 1 call norm end
+		end
+		$depth 1 - @depth
+		$reftype @eval[depth]
+		$depth 1 + @depth
+	end
+	ret
+end
+
+proc void prologue
+	local u16 i
+	local u16 left
+	if $phase 2 != then
+		if $mainfound $syms[active].off $mainaddr = & $syms[active].argc 0 != & then 5 @status ret end
+		2 @phase
+		1 2 3 22 0 call mem
+		1 2 23 22 4 call mem
+		23 22 call mov
+		22 $framesize 2 call round call delta
+		$syms[active].argc @left
+		while $left 0 > do
+			$left 1 - @left
+			$firstlocal $left + @i
+			$syms[i].type 1 call popreg
+			1 $syms[i].type call width 1 23 $syms[i].off call mem
+		end
+	end
+	ret
+end
+
+proc void return
+	local u16 t
+	$syms[active].type @t
+	if $t 0 = then
+		if $depth 0 != then 4 @status ret end
+	else
+		if $depth 1 != then 4 @status ret end
+		$t 1 call norm
+		0 @depth
+	end
+	22 23 call mov
+	0 2 3 22 0 call mem
+	0 2 23 22 4 call mem
+	239 3 call one
+	1 @lastret
+	ret
+end
+
+proc void usercall
+	local u16 i
+	local u16 ar
+	local u16 a
+	local u16 argindex
+	local u16 k
+	call scan
+	call idtoken
+	5 0 call find @i
+	if $i 65535 = then 3 @status ret end
+	$syms[i].argc @ar
+	if $depth $ar < then 4 @status ret end
+	0 @k
+	while $k $ar < do
+		$depth $ar - $k + @a
+		$eval[a] call spill @a
+		$syms[i].first $k + @argindex
+		if $a $args[argindex] call spill != then 4 @status ret end
+		$k 1 + @k
+	end
+	if $depth then call topval 1 call pushreg end
+	322 $syms[i].off call jump drop
+	$depth $ar - @depth
+	if $syms[i].type then
+		if $depth 64 >= then 4 @status ret end
+		$syms[i].type @eval[depth]
+		$depth 1 + @depth
+	else
+		if $depth then call topval 1 call popreg end
+	end
+	ret
+end
+
+proc void block
+	arg u16 kind
+	if $nb 32 >= $depth 0 != | then 5 @status ret end
+	$kind @blocks[nb].kind
+	$written @blocks[nb].start
+	$nb 1 + @nb
+	ret
+end
+
+proc void cond
+	arg u16 kind
+	arg u16 body
+	if $nb 0 = $depth 1 != | then 5 @status ret end
+	$nb 1 - @nb
+	if $blocks[nb].kind $kind != then 5 @status ret end
+	0 @depth
+	call branchfalse @blocks[nb].patch
+	$body @blocks[nb].kind
+	$nb 1 + @nb
+	ret
+end
+
+proc void otherwise
+	local u16 a
+	if $depth $nb 0 = | then 5 @status ret end
+	$nb 1 - @nb
+	if $blocks[nb].kind 2 != then 5 @status ret end
+	323 0 call jump @a
+	$blocks[nb].patch $written call patch
+	$a @blocks[nb].patch
+	3 @blocks[nb].kind
+	$nb 1 + @nb
+	ret
+end
+
+proc void closeblock
+	if $depth $nb 0 = | then 5 @status ret end
+	$nb 1 - @nb
+	if $blocks[nb].kind 5 = then
+		323 $blocks[nb].start call jump drop
+	else
+		if $blocks[nb].kind 2 != $blocks[nb].kind 3 != & then 5 @status ret end
+	end
+	$blocks[nb].patch $written call patch
+	ret
+end
+
+proc void mult
+	local u16 loop
+	local u16 done
+	local u16 skip
+	8 0 call mov
+	10 1 call mov
+	$written @loop
+	1 10 call mov
+	call branchfalse @done
+	310 1 1 1 call imm
+	call branchfalse @skip
+	298 8 8 9 call alu
+	$skip $written call patch
+	2 9 1 call sh
+	3 10 1 call sh
+	323 $loop call jump drop
+	$done $written call patch
+	1 8 call mov
+	ret
+end
+
+proc void divide
+	arg u16 rem
+	local u16 loop
+	local u16 skip
+	10 1 call mov
+	8 0 call mov
+	11 0 call mov
+	12 32 u32 call get
+	$written @loop
+	13 11 call mov
+	3 13 31 call sh
+	2 11 1 call sh
+	1 9 call mov
+	3 1 31 call sh
+	304 11 11 1 call alu
+	2 9 1 call sh
+	2 8 1 call sh
+	316 1 11 10 call alu
+	235 13 call one
+	call branchfalse @skip
+	299 11 11 10 call alu
+	8 1 call delta
+	$skip $written call patch
+	2048 12 1 << | call em
+	1 12 call mov
+	0x3807 call em
+	323 0 call jump @skip
+	$skip $loop call patch
+	if $rem then 1 11 call mov else 1 8 call mov end
+	ret
+end
+
+proc void sdivide
+	arg u16 rem
+	local u16 zero
+	local u16 skip
+	local u16 done
+	call branchfalse @zero
+	10 1 call mov
+	313 1 9 0 call alu
+	14 1 call mov
+	call branchfalse @skip
+	299 9 0 9 call alu
+	$skip $written call patch
+	313 1 10 0 call alu
+	if $rem 0 = then 237 14 call one end
+	call branchfalse @skip
+	299 10 0 10 call alu
+	$skip $written call patch
+	1 10 call mov
+	$rem call divide
+	299 14 0 14 call alu
+	234 14 call one
+	3 1 14 call minor
+	323 0 call jump @done
+	$zero $written call patch
+	if $rem then 1 9 call mov else 1 0xffffffff call get end
+	$done $written call patch
+	ret
+end
+
+proc void bin
+	arg u16 op
+	arg u16 reverse
+	local u16 left
+	local u16 right
+	local u16 t
+	if $depth 2 < then 4 @status ret end
+	call topval @right
+	$depth 1 - @depth
+	call topval @left
+	if $prior 65535 != then
+		0x0243 $output $prior + st16
+	else
+		$left 9 call popreg
+	end
+	if $left call sz $right call sz >= then $left @t else $right @t end
+	if $op 0 = then
+		call mult
+	else
+		if $op 400 >= then
+			if $left call sign $right call sign != then 6 @status ret end
+			if $left call sign then $op 401 = call sdivide else $op 401 = call divide end
+		else
+		if $op 300 = $op 301 = | then
+			$left @t
+			if $op 301 = $left call sign & then 302 @op end
+		end
+		if $op 315 = $op 316 = | then
+			if $left call sign $right call sign & then $op 2 - @op end
+		end
+		if $reverse then $op 1 1 9 call alu else $op 1 9 1 call alu end
+		end
+	end
+	if $op 313 >= $op 318 <= & then 2 @t else $t 1 call norm end
+	$depth 1 - @depth
+	$t @eval[depth]
+	$depth 1 + @depth
+	ret
+end
+
+proc void string
+	local u16 skip
+	local u16 i
+	local u16 c
+	local u16 pending
+	local u16 odd
+	65 call pushval
+	1 6 u32 call get
+	240 1 call one
+	323 0 call jump @skip
+	0 @i
+	0 @odd
+	while $i $length < do
+		$token $i + ld8 @c
+		if $c 92 = then
+			$i 1 + @i
+			$token $i + ld8 @c
+			if $c 110 = then 10 @c else
+				if $c 116 = then 9 @c else
+					if $c 92 != $c 34 != & then 2 @status ret end
+				end
+			end
+		end
+		if $odd then
+			$pending $c 8 << | call em
+			0 @odd
+		else
+			$c @pending
+			1 @odd
+		end
+		$i 1 + @i
+	end
+	if $odd then $pending call em else 0 call em end
+	$skip $written call patch
+	ret
+end
+
+proc void swapover
+	arg u16 over
+	local u16 a
+	local u16 b
+	local u16 i
+	if $depth 2 < then 4 @status ret end
+	call topval @b
+	$depth 2 - @i
+	$eval[i] @a
+	$a 9 call popreg
+	if $over then
+		if $depth 64 >= then 4 @status ret end
+		$a 9 call pushreg
+		$b 1 call pushreg
+		1 9 call mov
+		$a @eval[depth]
+		$depth 1 + @depth
+	else
+		$b 1 call pushreg
+		1 9 call mov
+		$b @eval[i]
+		$i 1 + @i
+		$a @eval[i]
+	end
+	ret
+end
+
+proc void store
+	arg u16 w
+	if $depth 2 < then 4 @status ret end
+	8 1 call mov
+	call popval
+	1 $w 1 8 0 call mem
+	call popval
+	ret
+end
+
+proc void expression
+	local u16 c
+	local u16 t
+	0 @lastret
+	$recent @prior
+	65535 @recent
+	if $quoted then call string ret end
+	if $token $length call parse_number then
+		if $depth then $written @recent end
+		$numtype call pushval
+		1 $num call get
+		ret
+	end
+	$token ld8 @c
+	if $c 36 = $c 64 = | $c 38 = $length 1 > & | then
+		$c call access ret
+	end
+	if "call" call kw then call usercall ret end
+	if "ret" call kw then call return ret end
+	if "if" call kw then 1 call block ret end
+	if "then" call kw then 1 2 call cond ret end
+	if "else" call kw then call otherwise ret end
+	if "while" call kw then 4 call block ret end
+	if "do" call kw then 4 5 call cond ret end
+	if "+" call kw then 298 0 call bin ret end
+	if "-" call kw then 299 0 call bin ret end
+	if "*" call kw then 0 0 call bin ret end
+	if "/" call kw then 400 0 call bin ret end
+	if "%" call kw then 401 0 call bin ret end
+	if "&" call kw then 305 0 call bin ret end
+	if "|" call kw then 304 0 call bin ret end
+	if "^" call kw then 303 0 call bin ret end
+	if "<<" call kw then 300 0 call bin ret end
+	if ">>" call kw then 301 0 call bin ret end
+	if "=" call kw then 317 0 call bin ret end
+	if "!=" call kw then 318 0 call bin ret end
+	if "<" call kw then 315 0 call bin ret end
+	if ">" call kw then 315 1 call bin ret end
+	if ">=" call kw then 316 0 call bin ret end
+	if "<=" call kw then 316 1 call bin ret end
+	if "dup" call kw then $written @recent call topval call pushval ret end
+	if "drop" call kw then call popval ret end
+	if "swap" call kw then 0 call swapover ret end
+	if "over" call kw then 1 call swapover ret end
+	if "~" call kw then
+		call topval @t
+		309 1 1 2047 call imm
+		$t 1 call norm
+		ret
+	end
+	if "st8" call kw then 0 call store ret end
+	if "st16" call kw then 1 call store ret end
+	if "st32" call kw then 2 call store ret end
+	if "ld8" call kw then
+		call topval drop
+		0 0 1 1 0 call mem
+		$depth 1 - @depth
+		1 @eval[depth]
+		$depth 1 + @depth
+		ret
+	end
+	if "ld16" call kw then
+		call topval drop
+		0 1 1 1 0 call mem
+		$depth 1 - @depth
+		2 @eval[depth]
+		$depth 1 + @depth
+		ret
+	end
+	if "ld32" call kw then
+		call topval drop
+		0 2 1 1 0 call mem
+		$depth 1 - @depth
+		3 @eval[depth]
+		$depth 1 + @depth
+		ret
+	end
+	call idtoken
+	call typepart @t
+	if $t call scalar 0 = then 3 @status ret end
+	call topval drop
+	$t 1 call norm
+	$depth 1 - @depth
+	$t @eval[depth]
+	$depth 1 + @depth
+	ret
+end
+
+proc void startstruct
+	local u16 i
+	if $nt 64 >= then 1 @status ret end
+	call scan
+	call idtoken
+	4 0 call new_symbol @i
+	$nt @structid
+	$nt @syms[i].type
+	0 @sizes[nt]
+	1 @aligns[nt]
+	$nt 1 + @nt
+	1 @mode
+	ret
+end
+
+proc void startproc
+	local u16 t
+	call readtype @t
+	call scan
+	call idtoken
+	5 0 call new_symbol @active
+	$t @syms[active].type
+	$written @syms[active].off
+	$na @syms[active].first
+	$ns @firstlocal
+	8 @framesize
+	0 @phase
+	0 @lastret
+	65535 @recent
+	2 @mode
+	if "main" call kw then
+		1 @mainfound
+		$written @mainaddr
+	end
+	ret
+end
+
+proc void finishproc
+	call prologue
+	if $depth then 4 @status ret end
+	if $lastret 0 = then
+		if $syms[active].type then 5 @status ret end
+		call return
+	end
+	$firstlocal @ns
+	0 @mode
+	ret
+end
+
+proc void main
+	$source @src
+	0 @written
+	0 @status
+	0 @globalsize
+	0 @maxdepth
+	0 @ns
+	0 @na
+	0 @depth
+	0 @nb
+	0 @mode
+	0 @mainfound
+	65535 @recent
+	8 @nt
+	"void" 4 0 0 1 call builtin_type
+	"u8" 2 1 1 1 call builtin_type
+	"u16" 3 2 2 2 call builtin_type
+	"u32" 3 3 4 2 call builtin_type
+	"i8" 2 4 1 1 call builtin_type
+	"i16" 3 5 2 2 call builtin_type
+	"i32" 3 6 4 2 call builtin_type
+	"ptr" 3 7 4 2 call builtin_type
+	20 65535 u32 call get
+	323 0 call jump @mainpatch
+	call scan
+	while $length 0 != $quoted | $status 0 = & do
+		if $mode 0 = then
+			if "struct" call kw then call startstruct else
+				if "proc" call kw then call startproc else
+					if "global" call kw then 1 0 call decl else 2 @status end
+				end
+			end
+		else
+			if $mode 1 = then
+				if "local" call kw then 3 0 call decl else
+					if "end" call kw then
+						if $sizes[structid] 0 = then 3 @status else
+							$sizes[structid] $aligns[structid] call round @sizes[structid]
+							0 @mode
+						end
+					else 2 @status end
+				end
+			else
+				if "arg" call kw then
+					if $phase 0 != then 5 @status else 2 1 call decl end
+				else
+					if "local" call kw then
+						if $phase 2 = then 5 @status else 1 @phase 2 0 call decl end
+					else
+						if "end" call kw then
+							if $nb then call closeblock 0 @lastret 65535 @recent else call finishproc end
+						else
+							call prologue
+							call expression
+						end
+					end
+				end
+			end
+		end
+		call scan
+	end
+	if $status 0 = then
+		if $mode $nb | $mainfound 0 = | then 5 @status end
+	end
+	if $status 0 = then $mainpatch $mainaddr call patch else 0 @written end
+	ret
+end

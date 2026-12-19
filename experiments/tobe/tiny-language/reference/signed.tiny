@@ -1,0 +1,17 @@
+global i16 one
+global i16 two
+global i16 three
+global i16 four
+global i16 five
+global i32 six
+global i32 seven
+proc void main
+  -9 2 i16 / @one
+  -9 2 i16 % @two
+  9 i16 -2 / @three
+  -9 -2 / @four
+  -9 0 i16 / @five
+  -2147483648 -1 i32 / @six
+  -2147483648 3 i32 % @seven
+  ret
+end
