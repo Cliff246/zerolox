@@ -126,7 +126,7 @@ class WideStateV2(WideState):
                 flags |= Status.CARRY
             if not -(1 << (dw-1)) <= signed_src < (1 << (dw-1)):
                 flags |= Status.SIGNED_OVERFLOW
-            self.write_low(v['d'], raw, mask)
+            self.write_result(v['d'], raw, mask)
             self.write_status(v['c'], flags)
             return
         if op in ('ldsw', 'ldwx', 'stwx'):
@@ -197,8 +197,7 @@ class WideStateV2(WideState):
                 raise ValueError('reserved FP POST action')
             if action == 1:
                 replacement = raw ^ (1 << ((32 << fmt) - 1))
-            elif action == 2:
-                replacement = self.registers[v['d']]
+            # KEEP is a true no-write result, never an old-D merge.
             if not (hit and action == 2):
                 self.registers[v['d']] = (replacement if hit else raw) & ((1 << (32 << fmt)) - 1)
             self.write_c(v['c'], fp_condition(flags | (cmp_flags & FP_EXCEPTIONS)) | int(hit))
@@ -232,9 +231,9 @@ class WideStateV2(WideState):
                     result = min(32767, abs(result))
                 elif action == 2:
                     result = max(0, result)
-                elif action == 3 and result != rounded:
-                    result = self.registers[v['d']]
-                self.write_low(v['d'], result, 65535)
+                # Saturation KEEP leaves the entire old register untouched.
+                if not (action == 3 and result != rounded):
+                    self.write_result(v['d'], result, 65535)
             self.write_q_status(v['c'], flags)
             return
         if op in ('fma', 'fmamix', 'ffused'):
@@ -265,7 +264,7 @@ class WideStateV2(WideState):
             raw, mask, flags = self.product_division_result(
                 v, operation, [WIDTHS[v['width']]] * 3, [v['signed']] * 3)
             if raw is not None:
-                self.write_low(v['d'], raw, mask)
+                self.write_result(v['d'], raw, mask)
             self.write_status(c, flags)
         elif op in ('addwu','subwu','negwu','abswu','cmpwu'):
             short=op[:-1]
@@ -391,7 +390,7 @@ class WideStateV2(WideState):
             if op == 'fmovpost':
                 self.registers[v['d']] = result & mask
             else:
-                self.write_low(v['d'],result,mask)
+                self.write_result(v['d'],result,mask)
         self.write_c(v['c'],status | int(hit))
         if op == 'fmovpost':
             machine._u_exceptions |= int(flags & FP_EXCEPTIONS)
@@ -433,7 +432,7 @@ class WideStateV2(WideState):
             # There is no independent unsigned carry in these signed-only
             # rescaled operations. Q arithmetic never changes sticky FP U.
             status = Condition(int(flags) << 4)
-            self.write_low(v['d'],raw,mask)
+            self.write_result(v['d'],raw,mask)
         if family == 'gc':
             status |= int(group_hit(status,v['outsel']))
         self.write_c(v['c'],status)
@@ -517,12 +516,16 @@ class WideStateV2(WideState):
         operation = 'sub' if op.startswith('sub') else 'add'
         wrapped, mask, flags, hit = self.typed_result(v, operation, widths, signs)
         dest = v['d']
-        chosen = self.registers[v.get('e', dest)] if hit else wrapped
-        self.write_low(dest, chosen, mask)
+        # Compact KEEP on range failure is an actual no-write. A mixed
+        # replacement explicitly consumes the selected-width bits of E.
+        if not hit or 'e' in v:
+            chosen = self.registers[v['e']] if hit else wrapped
+            self.write_result(dest, chosen, mask)
         self.write_c(v['c'], (int(flags) << 4) | int(hit))
 
-    def write_low(self, dest, value, mask):
-        self.registers[dest] = (self.registers[dest] & ~mask) | (value & mask)
+    def write_result(self, dest, value, mask):
+        """Commit a full register; the narrow result is zero-extended."""
+        self.registers[dest] = value & mask & self.mask
 
     @staticmethod
     def narrow_integer(exact, width, signed, saturating):
@@ -585,11 +588,18 @@ class WideStateV2(WideState):
             bound = self.integer_value(v['e'], widths[2], signs[2])
             hit = bool(relation(value, bound) & v['rel'])
             if hit:
-                raw = (self.registers[v['f']], -raw, self.registers[v['d']])[v['action']]
+                # The correction itself is still destination-width. KEEP
+                # writes no W bits; C flags still describe the candidate.
+                if v['action'] == 0:
+                    raw = self.registers[v['f']]
+                elif v['action'] == 1:
+                    raw = -raw
+                else:
+                    raw = None
         elif family == 'gc':
             hit = group_hit(status, v['outsel'])
         if raw is not None:
-            self.write_low(v['d'], raw, mask)
+            self.write_result(v['d'], raw, mask)
         self.write_c(v['c'], status | int(hit))
 
     def bitop(self,op,v):
@@ -656,7 +666,7 @@ class WideStateV2(WideState):
         else:raise ValueError('unknown bit operation')
         r &= m
         d=v['d']
-        self.registers[d]=(self.registers[d]&self.mask&~m)|r
+        self.write_result(d,r,m)
         flags=Status.ZERO if not r else Status.NEGATIVE if r>>(w-1) else Status(0)
         flags |= relation(sx(r,w),0)
         self.write_status(c,flags)

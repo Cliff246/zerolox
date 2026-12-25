@@ -1,0 +1,292 @@
+operation,tier,family,major,bytes,parcels,payload_bits,padding_bits,fields_low_to_high,hypothetical_5B_eligible,notes
+ADDV,core,integer,0x280,4,2,19,2,A:5 B:5 D:5 W:2 S:1 SAT:1,False,SAT meaningful for range-producing operations; otherwise zero. Divide/REM exceptional-lane policy pending.
+SUBV,core,integer,0x281,4,2,19,2,A:5 B:5 D:5 W:2 S:1 SAT:1,False,SAT meaningful for range-producing operations; otherwise zero. Divide/REM exceptional-lane policy pending.
+MULV,core,integer,0x282,4,2,19,2,A:5 B:5 D:5 W:2 S:1 SAT:1,False,SAT meaningful for range-producing operations; otherwise zero. Divide/REM exceptional-lane policy pending.
+MULHIV,core,integer,0x283,4,2,19,2,A:5 B:5 D:5 W:2 S:1 SAT:1,False,SAT meaningful for range-producing operations; otherwise zero. Divide/REM exceptional-lane policy pending.
+DIVV,core,integer,0x284,4,2,19,2,A:5 B:5 D:5 W:2 S:1 SAT:1,False,SAT meaningful for range-producing operations; otherwise zero. Divide/REM exceptional-lane policy pending.
+REMV,core,integer,0x285,4,2,19,2,A:5 B:5 D:5 W:2 S:1 SAT:1,False,SAT meaningful for range-producing operations; otherwise zero. Divide/REM exceptional-lane policy pending.
+MINV,core,integer,0x286,4,2,19,2,A:5 B:5 D:5 W:2 S:1 SAT:1,False,SAT meaningful for range-producing operations; otherwise zero. Divide/REM exceptional-lane policy pending.
+MAXV,core,integer,0x287,4,2,19,2,A:5 B:5 D:5 W:2 S:1 SAT:1,False,SAT meaningful for range-producing operations; otherwise zero. Divide/REM exceptional-lane policy pending.
+ABDIFFV,core,integer,0x288,4,2,19,2,A:5 B:5 D:5 W:2 S:1 SAT:1,False,SAT meaningful for range-producing operations; otherwise zero. Divide/REM exceptional-lane policy pending.
+NEGV,core,integer,0x289,4,2,14,7,A:5 D:5 W:2 S:1 SAT:1,False,SAT optional; minimum signed value requires defined behavior.
+ABSV,core,integer,0x28a,4,2,14,7,A:5 D:5 W:2 S:1 SAT:1,False,SAT optional; minimum signed value requires defined behavior.
+AVGV,candidate,integer,0x28b,4,2,19,2,A:5 B:5 D:5 W:2 S:1 ROUND:1,False,Floor / rounded average; signed rounding policy pending.
+ADCV,candidate,integer,0x300,6,3,23,14,A:5 B:5 D:5 M:5 W:2 S:1,True,"M=R carry/borrow-in, one bit per lane; no interlane carry."
+SBBV,candidate,integer,0x301,6,3,23,14,A:5 B:5 D:5 M:5 W:2 S:1,True,"M=R carry/borrow-in, one bit per lane; no interlane carry."
+MACV,core,multiply,0x302,6,3,24,13,A:5 B:5 E:5 D:5 W:2 S:1 SAT:1,True,Explicit accumulator E; SAT after accumulation.
+MULLV,core,multiply,0x28c,4,2,19,2,A:5 B:5 D:5 W:2 AS:1 BS:1,False,"Low/high *source half*, input W=0/1 V128; destination 2W. AS/BS independent signedness."
+MULHV,core,multiply,0x28d,4,2,19,2,A:5 B:5 D:5 W:2 AS:1 BS:1,False,"Low/high *source half*, input W=0/1 V128; destination 2W. AS/BS independent signedness."
+MACLV,core,multiply,0x303,6,3,25,12,A:5 B:5 E:5 D:5 W:2 AS:1 BS:1 SAT:1,True,E widened accumulator; input lane half by major.
+MACHV,core,multiply,0x304,6,3,25,12,A:5 B:5 E:5 D:5 W:2 AS:1 BS:1 SAT:1,True,E widened accumulator; input lane half by major.
+DOTV,core,multiply,0x305,6,3,27,10,A:5 B:5 E:5 D:5 W:2 AS:1 BS:1 GROUP:2 SAT:1,True,Group 2 or 4 source products into wider destination lane; 8->16/32 and 16->32 where legal; E full destination-width accumulator.
+FADDV,core,float,0x28e,4,2,20,1,A:5 B:5 D:5 FMT:2 RM:3,False,Same-format lane arithmetic; RM=0..4 (U rounding at 4); zero if irrelevant.
+FSUBV,core,float,0x28f,4,2,20,1,A:5 B:5 D:5 FMT:2 RM:3,False,Same-format lane arithmetic; RM=0..4 (U rounding at 4); zero if irrelevant.
+FMULV,core,float,0x290,4,2,20,1,A:5 B:5 D:5 FMT:2 RM:3,False,Same-format lane arithmetic; RM=0..4 (U rounding at 4); zero if irrelevant.
+FDIVV,core,float,0x291,4,2,20,1,A:5 B:5 D:5 FMT:2 RM:3,False,Same-format lane arithmetic; RM=0..4 (U rounding at 4); zero if irrelevant.
+FMINV,core,float,0x292,4,2,20,1,A:5 B:5 D:5 FMT:2 RM:3,False,Same-format lane arithmetic; RM=0..4 (U rounding at 4); zero if irrelevant.
+FMAXV,core,float,0x293,4,2,20,1,A:5 B:5 D:5 FMT:2 RM:3,False,Same-format lane arithmetic; RM=0..4 (U rounding at 4); zero if irrelevant.
+FREMV,core,float,0x294,4,2,20,1,A:5 B:5 D:5 FMT:2 RM:3,False,Same-format lane arithmetic; RM=0..4 (U rounding at 4); zero if irrelevant.
+FMODV,core,float,0x295,4,2,20,1,A:5 B:5 D:5 FMT:2 RM:3,False,Same-format lane arithmetic; RM=0..4 (U rounding at 4); zero if irrelevant.
+FSQRTV,core,float,0x296,4,2,15,6,A:5 D:5 FMT:2 RM:3,False,RM reserved zero for raw sign operations.
+FNEGV,core,float,0x297,4,2,15,6,A:5 D:5 FMT:2 RM:3,False,RM reserved zero for raw sign operations.
+FABSV,core,float,0x298,4,2,15,6,A:5 D:5 FMT:2 RM:3,False,RM reserved zero for raw sign operations.
+FROUNDV,core,float,0x299,4,2,15,6,A:5 D:5 FMT:2 RM:3,False,RM reserved zero for raw sign operations.
+FRECIPV,core,float,0x29a,4,2,15,6,A:5 D:5 FMT:2 RM:3,False,RM reserved zero for raw sign operations.
+FRSQRTV,core,float,0x29b,4,2,15,6,A:5 D:5 FMT:2 RM:3,False,RM reserved zero for raw sign operations.
+FMAV,core,float,0x306,6,3,27,10,A:5 B:5 E:5 D:5 FMT:2 RM:3 SIGNS:2,True,Four fused sign variants; E explicit accumulator.
+FMALV,core,float,0x307,6,3,29,8,A:5 B:5 E:5 D:5 SF:2 DF:2 RM:3 SIGNS:2,True,"Widening FP MAC, source half by major, E/D destination format."
+FMAHV,core,float,0x308,6,3,29,8,A:5 B:5 E:5 D:5 SF:2 DF:2 RM:3 SIGNS:2,True,"Widening FP MAC, source half by major, E/D destination format."
+FDOTV,candidate,float,0x309,6,3,29,8,A:5 B:5 E:5 D:5 SF:2 DF:2 GROUP:2 RM:3,True,Grouped product accumulation; rounding/evaluation order must be fixed.
+QMULV,core,fixed,0x30a,6,3,27,10,A:5 B:5 D:5 QT:8 RM:3 SAT:1,True,QT uses existing 8-bit W descriptor; 64-bit lane illegal V128; Q divide-zero policy pending.
+QDIVV,core,fixed,0x30b,6,3,27,10,A:5 B:5 D:5 QT:8 RM:3 SAT:1,True,QT uses existing 8-bit W descriptor; 64-bit lane illegal V128; Q divide-zero policy pending.
+QMACV,core,fixed,0x30c,6,3,32,5,A:5 B:5 E:5 D:5 QT:8 RM:3 SAT:1,False,Exact product/add then round and saturate once; Q width+fraction uniform.
+QRESCALEV,core,fixed,0x30d,6,3,28,9,A:5 D:5 W:2 SF:6 DF:6 RM:3 SAT:1,True,"Same storage width, explicit source/destination binary points."
+QMUL15V,core,fixed,0x29c,4,2,16,5,A:5 B:5 D:5 SAT:1,False,"Q1.15 compact dedicated operation, nearest-even; SAT=1 clamp."
+QPACKV,core,fixed,0x30e,6,3,33,4,A:5 B:5 D:5 SW:2 SF:6 DF:6 RM:3 SAT:1,False,"Narrow to half-width, concatenate; scales explicit."
+ITOFV,core,conversion,0x29d,4,2,19,2,A:5 D:5 SW:2 DF:2 S:1 HALF:1 RM:3,False,Wider dest takes selected source half; narrower dest has zero unused output lanes.
+FTOIV,core,conversion,0x29e,4,2,20,1,A:5 D:5 SF:2 DW:2 S:1 HALF:1 RM:3 SAT:1,False,Explicit signed/saturation; narrowing unused lanes zero.
+FCVTV,core,conversion,0x29f,4,2,18,3,A:5 D:5 SF:2 DF:2 HALF:1 RM:3,False,"Same/larger/smaller format; wider source half, narrowed unused lanes zero."
+EXTLV,core,conversion,0x2a0,4,2,13,8,A:5 D:5 W:2 S:1,False,Widen chosen source half; no 64-bit V128 numeric lanes.
+EXTHV,core,conversion,0x2a1,4,2,13,8,A:5 D:5 W:2 S:1,False,Widen chosen source half; no 64-bit V128 numeric lanes.
+PACKV,core,conversion,0x2a2,4,2,21,0,A:5 B:5 D:5 W:2 AS:1 DS:1 SAT:1 ROUND:1,False,Two vectors to half-width lanes; ROUND reserved zero in this non-shifting form; use RSHRPACKV for rounded shift/narrow.
+RSHRPACKV,core,conversion,0x30f,6,3,29,8,A:5 B:5 D:5 W:2 AS:1 DS:1 SAT:1 COUNT:6 RM:3,True,"Rounded shift and narrow, with explicit count and rounding."
+ANDV,core,bitwise,0x2a3,4,2,17,4,A:5 B:5 D:5 W:2,False,Full bitwise operation; W selects lane interpretation (value unaffected).
+ORV,core,bitwise,0x2a4,4,2,17,4,A:5 B:5 D:5 W:2,False,Full bitwise operation; W selects lane interpretation (value unaffected).
+XORV,core,bitwise,0x2a5,4,2,17,4,A:5 B:5 D:5 W:2,False,Full bitwise operation; W selects lane interpretation (value unaffected).
+ANDNV,core,bitwise,0x2a6,4,2,17,4,A:5 B:5 D:5 W:2,False,Full bitwise operation; W selects lane interpretation (value unaffected).
+ORNV,core,bitwise,0x2a7,4,2,17,4,A:5 B:5 D:5 W:2,False,Full bitwise operation; W selects lane interpretation (value unaffected).
+XNORV,core,bitwise,0x2a8,4,2,17,4,A:5 B:5 D:5 W:2,False,Full bitwise operation; W selects lane interpretation (value unaffected).
+NOTV,core,bitwise,0x2a9,4,2,12,9,A:5 D:5 W:2,False,Bitwise complement.
+LOG3V,core,bitwise,0x310,6,3,28,9,A:5 B:5 E:5 D:5 TRUTH:8,True,"Arbitrary ternary logical function, per bit."
+SHLV,core,shift,0x2aa,4,2,19,2,A:5 B:5 D:5 W:2 CM:2,False,"B source bank: CM=0 per-lane V, 1 R scalar count, 2 W scalar count; 3 reserved."
+SHRV,core,shift,0x2ab,4,2,19,2,A:5 B:5 D:5 W:2 CM:2,False,"B source bank: CM=0 per-lane V, 1 R scalar count, 2 W scalar count; 3 reserved."
+SARV,core,shift,0x2ac,4,2,19,2,A:5 B:5 D:5 W:2 CM:2,False,"B source bank: CM=0 per-lane V, 1 R scalar count, 2 W scalar count; 3 reserved."
+ROLV,core,shift,0x2ad,4,2,19,2,A:5 B:5 D:5 W:2 CM:2,False,"B source bank: CM=0 per-lane V, 1 R scalar count, 2 W scalar count; 3 reserved."
+RORV,core,shift,0x2ae,4,2,19,2,A:5 B:5 D:5 W:2 CM:2,False,"B source bank: CM=0 per-lane V, 1 R scalar count, 2 W scalar count; 3 reserved."
+SHLIV,core,shift,0x2af,4,2,18,3,A:5 D:5 W:2 COUNT:6,False,Immediate count; overshift/rotate as W lane semantics.
+SHRIV,core,shift,0x2b0,4,2,18,3,A:5 D:5 W:2 COUNT:6,False,Immediate count; overshift/rotate as W lane semantics.
+SARIV,core,shift,0x2b1,4,2,18,3,A:5 D:5 W:2 COUNT:6,False,Immediate count; overshift/rotate as W lane semantics.
+ROLIV,core,shift,0x2b2,4,2,18,3,A:5 D:5 W:2 COUNT:6,False,Immediate count; overshift/rotate as W lane semantics.
+RORIV,core,shift,0x2b3,4,2,18,3,A:5 D:5 W:2 COUNT:6,False,Immediate count; overshift/rotate as W lane semantics.
+FSHV,core,shift,0x311,6,3,25,12,A:5 B:5 E:5 D:5 W:2 DIR:1 CM:2,True,"A/B data, E count source; W lane funnel not whole-vector funnel."
+RSHRV,core,shift,0x312,6,3,23,14,A:5 B:5 D:5 W:2 S:1 CM:2 RM:3,True,"Rounded right shift, common or per-lane counts."
+RSHRIV,core,shift,0x313,6,3,22,15,A:5 D:5 W:2 S:1 COUNT:6 RM:3,True,"Rounded right shift, immediate."
+POPCNTV,core,bitcount,0x2b4,4,2,12,9,A:5 D:5 W:2,False,Within each lane; REVBYTEV is identity on 8-bit lanes.
+CLZV,core,bitcount,0x2b5,4,2,12,9,A:5 D:5 W:2,False,Within each lane; REVBYTEV is identity on 8-bit lanes.
+CTZV,core,bitcount,0x2b6,4,2,12,9,A:5 D:5 W:2,False,Within each lane; REVBYTEV is identity on 8-bit lanes.
+CLSV,core,bitcount,0x2b7,4,2,12,9,A:5 D:5 W:2,False,Within each lane; REVBYTEV is identity on 8-bit lanes.
+REVBITV,core,bitcount,0x2b8,4,2,12,9,A:5 D:5 W:2,False,Within each lane; REVBYTEV is identity on 8-bit lanes.
+REVBYTEV,core,bitcount,0x2b9,4,2,12,9,A:5 D:5 W:2,False,Within each lane; REVBYTEV is identity on 8-bit lanes.
+BSETV,core,bittest,0x2ba,4,2,19,2,A:5 B:5 D:5 W:2 CM:2,False,Index source as shift count mode.
+BCLRV,core,bittest,0x2bb,4,2,19,2,A:5 B:5 D:5 W:2 CM:2,False,Index source as shift count mode.
+BTOGV,core,bittest,0x2bc,4,2,19,2,A:5 B:5 D:5 W:2 CM:2,False,Index source as shift count mode.
+BGETV,core,bittest,0x2bd,4,2,19,2,A:5 B:5 D:5 W:2 CM:2,False,Index source as shift count mode.
+BTESTV,core,bittest,0x2be,4,2,20,1,A:5 B:5 D:5 W:2 TEST:2 BANK:1,False,"D R or W, bit test or mask test; select contextual response."
+MASKTESTV,core,bittest,0x2bf,4,2,20,1,A:5 B:5 D:5 W:2 TEST:2 BANK:1,False,"D R or W, bit test or mask test; select contextual response."
+BFEXTV,candidate,bitfield,0x314,6,3,26,11,A:5 D:5 W:2 START:6 LEN:7 S:1,True,Per-lane immediate field; LEN encoded 1..64; out-of-range rejected.
+BFINSV,candidate,bitfield,0x315,6,3,30,7,A:5 B:5 D:5 W:2 START:6 LEN:7,False,"A base, B insertion payload."
+CLMULV,candidate,bitfield,0x2c0,4,2,17,4,A:5 B:5 D:5 W:2,False,Per-lane carry-less product low/high or bit deposit/compress; no whole V wide integer.
+CLMULHIV,candidate,bitfield,0x2c1,4,2,17,4,A:5 B:5 D:5 W:2,False,Per-lane carry-less product low/high or bit deposit/compress; no whole V wide integer.
+BDEPOSITV,candidate,bitfield,0x2c2,4,2,17,4,A:5 B:5 D:5 W:2,False,Per-lane carry-less product low/high or bit deposit/compress; no whole V wide integer.
+BCOMPRESSV,candidate,bitfield,0x2c3,4,2,17,4,A:5 B:5 D:5 W:2,False,Per-lane carry-less product low/high or bit deposit/compress; no whole V wide integer.
+MOVV,core,move,0x2c4,4,2,10,11,A:5 D:5,False,Raw complete vector copy.
+RV,core,move,0x2c5,4,2,21,0,A:5 D:5 W:2 MODE:3 INDEX:5 SIGN:1,False,4-byte four-direction majors. RV scalar splat/zero-fill; VR extract + sign/zero extend. WV raw half or splat/single-lane; VW raw half or lane extract. Reserved option combinations reject.
+VR,core,move,0x2c6,4,2,21,0,A:5 D:5 W:2 MODE:3 INDEX:5 SIGN:1,False,4-byte four-direction majors. RV scalar splat/zero-fill; VR extract + sign/zero extend. WV raw half or splat/single-lane; VW raw half or lane extract. Reserved option combinations reject.
+WV,core,move,0x2c7,4,2,21,0,A:5 D:5 W:2 MODE:3 INDEX:5 SIGN:1,False,4-byte four-direction majors. RV scalar splat/zero-fill; VR extract + sign/zero extend. WV raw half or splat/single-lane; VW raw half or lane extract. Reserved option combinations reject.
+VW,core,move,0x2c8,4,2,21,0,A:5 D:5 W:2 MODE:3 INDEX:5 SIGN:1,False,4-byte four-direction majors. RV scalar splat/zero-fill; VR extract + sign/zero extend. WV raw half or splat/single-lane; VW raw half or lane extract. Reserved option combinations reject.
+SPLATV,core,move,0x2c9,4,2,17,4,A:5 D:5 W:2 INDEX:5,False,Broadcast selected V lane.
+INSERTV,core,move,0x316,6,3,23,14,A:5 B:5 D:5 W:2 INDEX:5 BANK:1,True,"A explicit V base, B scalar R/W source, D; index explicit."
+EXCHV,core,move,0x317,6,3,22,15,A:5 D:5 W:2 I:5 J:5,True,"Exchange two lanes of A, write whole D."
+ZIPLV,core,route,0x2ca,4,2,17,4,A:5 B:5 D:5 W:2,False,"Distinct low/high/even/odd majors; JOIN acts on raw halves, W reserved zero for JOIN."
+ZIPHV,core,route,0x2cb,4,2,17,4,A:5 B:5 D:5 W:2,False,"Distinct low/high/even/odd majors; JOIN acts on raw halves, W reserved zero for JOIN."
+UZPEV,core,route,0x2cc,4,2,17,4,A:5 B:5 D:5 W:2,False,"Distinct low/high/even/odd majors; JOIN acts on raw halves, W reserved zero for JOIN."
+UZPOV,core,route,0x2cd,4,2,17,4,A:5 B:5 D:5 W:2,False,"Distinct low/high/even/odd majors; JOIN acts on raw halves, W reserved zero for JOIN."
+TRNEV,core,route,0x2ce,4,2,17,4,A:5 B:5 D:5 W:2,False,"Distinct low/high/even/odd majors; JOIN acts on raw halves, W reserved zero for JOIN."
+TRNOV,core,route,0x2cf,4,2,17,4,A:5 B:5 D:5 W:2,False,"Distinct low/high/even/odd majors; JOIN acts on raw halves, W reserved zero for JOIN."
+JOINLV,core,route,0x2d0,4,2,17,4,A:5 B:5 D:5 W:2,False,"Distinct low/high/even/odd majors; JOIN acts on raw halves, W reserved zero for JOIN."
+JOINHV,core,route,0x2d1,4,2,17,4,A:5 B:5 D:5 W:2,False,"Distinct low/high/even/odd majors; JOIN acts on raw halves, W reserved zero for JOIN."
+ALIGNV,core,route,0x2d2,4,2,20,1,A:5 B:5 D:5 OFF:5,False,Select V-width contiguous byte window from A||B; OFF=0..16 V128.
+REVERSEV,core,route,0x2d3,4,2,12,9,A:5 D:5 W:2,False,Reverse element ordering.
+ROTLANEV,core,route,0x2d4,4,2,17,4,A:5 D:5 W:2 INDEX:5,False,Rotate lane positions by immediate count.
+SHUFFLEV,core,route,0x2d5,4,2,20,1,A:5 D:5 W:2 IMM:8,False,Common immediate shuffle with per-128-block semantics; define narrow pattern.
+PERMV,core,route,0x2d6,4,2,18,3,A:5 B:5 D:5 W:2 OOR:1,False,"A data, B V indices; out-of-range zero vs fault mode; TBL byte width only."
+TBLV,core,route,0x2d7,4,2,18,3,A:5 B:5 D:5 W:2 OOR:1,False,"A data, B V indices; out-of-range zero vs fault mode; TBL byte width only."
+PERM2V,core,route,0x318,6,3,23,14,A:5 B:5 E:5 D:5 W:2 OOR:1,True,"A/B data, E V index; full-width two-input selection."
+COMPRESSV,candidate,route,0x319,6,3,28,9,A:5 B:5 D:5 M:5 W:2 Z:1 K:1 SEL:4,True,"A input, B explicit merge, M R/W; compact/expand lanes in ascending order."
+EXPANDV,candidate,route,0x31a,6,3,28,9,A:5 B:5 D:5 M:5 W:2 Z:1 K:1 SEL:4,True,"A input, B explicit merge, M R/W; compact/expand lanes in ascending order."
+PREFIXV,candidate,route,0x2d8,4,2,16,5,A:5 D:5 W:2 S:1 OP:2 EXCL:1,False,Prefix sum/min/max/bitwise selected; order fixed.
+CMPV.R,core,compare,0x2d9,4,2,21,0,A:5 B:5 D:5 W:2 S:1 REL:3,False,Direct R mask; 3-bit integer relation.
+CMPV.W,core,compare,0x2da,4,2,18,3,A:5 B:5 D:5 W:2 S:1,False,"Direct W, all four relation flags."
+FCMPV.R,core,compare,0x2db,4,2,21,0,A:5 B:5 D:5 FMT:2 REL:4,False,Direct R predicate chosen from relation group.
+FCMPV.W,core,compare,0x2dc,4,2,17,4,A:5 B:5 D:5 FMT:2,False,Direct W relation group.
+QCMPV.R,core,compare,0x31b,6,3,26,11,A:5 B:5 D:5 QT:8 REL:3,True,"Signed Q, same scale (integer relation)."
+QCMPV.W,core,compare,0x31c,6,3,23,14,A:5 B:5 D:5 QT:8,True,"Rich W relation; equal scale, aliased to signed integer compare where compiler can."
+CMP3V.R,core,compare,0x31d,6,3,34,3,A:5 B:5 E:5 D:5 W:2 S:1 R1:3 R2:3 TRUTH:4 ADJ:1,False,Two lane comparisons on three sources; adj selects chain vs common-left. D bank by major; W result predicate in P0/remaining bits zero.
+CMP3V.W,core,compare,0x31e,6,3,34,3,A:5 B:5 E:5 D:5 W:2 S:1 R1:3 R2:3 TRUTH:4 ADJ:1,False,Two lane comparisons on three sources; adj selects chain vs common-left. D bank by major; W result predicate in P0/remaining bits zero.
+FCMP3V.R,core,compare,0x31f,6,3,35,2,A:5 B:5 E:5 D:5 FMT:2 R1:4 R2:4 TRUTH:4 ADJ:1,False,Same as integer 3-source with unordered relations.
+FCMP3V.W,core,compare,0x320,6,3,35,2,A:5 B:5 E:5 D:5 FMT:2 R1:4 R2:4 TRUTH:4 ADJ:1,False,Same as integer 3-source with unordered relations.
+CMP4V.R,core,compare,0x380,8,4,38,15,A:5 B:5 E:5 F:5 D:5 W:2 S:1 R1:3 R2:3 TRUTH:4,False,"Two independent pair comparisons, Boolean truth."
+CMP4V.W,core,compare,0x381,8,4,38,15,A:5 B:5 E:5 F:5 D:5 W:2 S:1 R1:3 R2:3 TRUTH:4,False,"Two independent pair comparisons, Boolean truth."
+FCMP4V.R,core,compare,0x382,8,4,39,14,A:5 B:5 E:5 F:5 D:5 FMT:2 R1:4 R2:4 TRUTH:4,False,"Two FP pair comparisons, Boolean truth; 39 payload bits."
+FCMP4V.W,core,compare,0x383,8,4,39,14,A:5 B:5 E:5 F:5 D:5 FMT:2 R1:4 R2:4 TRUTH:4,False,"Two FP pair comparisons, Boolean truth; 39 payload bits."
+PCHAINV.R,core,compare,0x321,6,3,31,6,A:5 B:5 E:5 F:5 D:5 W:2 S:1 REL:3,False,"Three adjacent comparisons, all true."
+PCHAINV.W,core,compare,0x322,6,3,31,6,A:5 B:5 E:5 F:5 D:5 W:2 S:1 REL:3,False,"Three adjacent comparisons, all true."
+FPCHAINV.R,core,compare,0x323,6,3,31,6,A:5 B:5 E:5 F:5 D:5 FMT:2 REL:4,False,"FP three comparison chain, all true."
+FPCHAINV.W,core,compare,0x324,6,3,31,6,A:5 B:5 E:5 F:5 D:5 FMT:2 REL:4,False,"FP three comparison chain, all true."
+CMPCV.R,core,compare,0x325,6,3,35,2,A:5 B:5 M:5 D:5 W:2 S:1 REL:3 K:1 SEL:4 TRUTH:4,False,Compare combined with old R/W mask; read bank K and output bank by major.
+CMPCV.W,core,compare,0x326,6,3,35,2,A:5 B:5 M:5 D:5 W:2 S:1 REL:3 K:1 SEL:4 TRUTH:4,False,Compare combined with old R/W mask; read bank K and output bank by major.
+FCMPCV.R,core,compare,0x327,6,3,35,2,A:5 B:5 M:5 D:5 FMT:2 REL:4 K:1 SEL:4 TRUTH:4,False,Same for FP.
+FCMPCV.W,core,compare,0x328,6,3,35,2,A:5 B:5 M:5 D:5 FMT:2 REL:4 K:1 SEL:4 TRUTH:4,False,Same for FP.
+SELECTV.R,core,mask,0x329,6,3,23,14,A:5 B:5 D:5 M:5 W:2 INV:1,True,R predicate per lane.
+SELECTV.W,core,mask,0x32a,6,3,27,10,A:5 B:5 D:5 M:5 W:2 SEL:4 INV:1,True,Selected W nibble hit per lane.
+SELECTPATV,core,mask,0x32b,6,3,31,6,A:5 B:5 D:5 M:5 W:2 CARE:4 EXPECT:4 INV:1,False,W pattern match per lane.
+MTEST,core,mask,0x2dd,4,2,17,4,A:5 D:5 W:2 SEL:4 INV:1,False,"W A -> R D: per-nibble any selected bit, optional invert."
+MEXPAND,core,mask,0x2de,4,2,16,5,A:5 D:5 W:2 PAT:4,False,R A -> W D: selected nibble pattern when predicate true.
+MASKFILLV,core,mask,0x2df,4,2,18,3,A:5 D:5 W:2 K:1 SEL:4 INV:1,False,"A R/W, D V; predicate fills lane all ones/zero."
+MASKGETV,core,mask,0x2e0,4,2,20,1,A:5 D:5 W:2 MODE:2 BIT:6,False,"V A -> R D, sign/nonzero/selected bit; raw sign not numeric FP negative."
+ANYV,core,mask,0x2e1,4,2,16,5,A:5 C:3 W:2 K:1 SEL:4 INV:1,False,"R/W A, writes scalar C predicate; compare only active lane count."
+ALLV,core,mask,0x2e2,4,2,16,5,A:5 C:3 W:2 K:1 SEL:4 INV:1,False,"R/W A, writes scalar C predicate; compare only active lane count."
+NONEV,core,mask,0x2e3,4,2,16,5,A:5 C:3 W:2 K:1 SEL:4 INV:1,False,"R/W A, writes scalar C predicate; compare only active lane count."
+COUNTMASKV,core,mask,0x2e4,4,2,18,3,A:5 D:5 W:2 K:1 SEL:4 INV:1,False,R/W A -> R D; FIRST/LAST no-hit sentinel to define.
+FIRSTMASKV,core,mask,0x2e5,4,2,18,3,A:5 D:5 W:2 K:1 SEL:4 INV:1,False,R/W A -> R D; FIRST/LAST no-hit sentinel to define.
+LASTMASKV,core,mask,0x2e6,4,2,18,3,A:5 D:5 W:2 K:1 SEL:4 INV:1,False,R/W A -> R D; FIRST/LAST no-hit sentinel to define.
+ADDV.RESP,core,response,0x32c,6,3,26,11,A:5 B:5 D:5 W:2 S:1 SAT:1 WD:5 G:2,True,Write V D and W WD condition group G; complete results together at macro boundary.
+SUBV.RESP,core,response,0x32d,6,3,26,11,A:5 B:5 D:5 W:2 S:1 SAT:1 WD:5 G:2,True,Write V D and W WD condition group G; complete results together at macro boundary.
+MULV.RESP,core,response,0x32e,6,3,26,11,A:5 B:5 D:5 W:2 S:1 SAT:1 WD:5 G:2,True,Write V D and W WD condition group G; complete results together at macro boundary.
+MULHIV.RESP,core,response,0x32f,6,3,26,11,A:5 B:5 D:5 W:2 S:1 SAT:1 WD:5 G:2,True,Write V D and W WD condition group G; complete results together at macro boundary.
+DIVV.RESP,core,response,0x330,6,3,26,11,A:5 B:5 D:5 W:2 S:1 SAT:1 WD:5 G:2,True,Write V D and W WD condition group G; complete results together at macro boundary.
+REMV.RESP,core,response,0x331,6,3,26,11,A:5 B:5 D:5 W:2 S:1 SAT:1 WD:5 G:2,True,Write V D and W WD condition group G; complete results together at macro boundary.
+NEGV.RESP,core,response,0x2e7,4,2,21,0,A:5 D:5 W:2 S:1 SAT:1 WD:5 G:2,False,Write V D and W WD condition group G; complete results together at macro boundary.
+ABSV.RESP,core,response,0x2e8,4,2,21,0,A:5 D:5 W:2 S:1 SAT:1 WD:5 G:2,False,Write V D and W WD condition group G; complete results together at macro boundary.
+FADDV.RESP,core,response,0x332,6,3,27,10,A:5 B:5 D:5 FMT:2 RM:3 WD:5 G:2,True,Write V D and W WD condition group G; complete results together at macro boundary.
+FSUBV.RESP,core,response,0x333,6,3,27,10,A:5 B:5 D:5 FMT:2 RM:3 WD:5 G:2,True,Write V D and W WD condition group G; complete results together at macro boundary.
+FMULV.RESP,core,response,0x334,6,3,27,10,A:5 B:5 D:5 FMT:2 RM:3 WD:5 G:2,True,Write V D and W WD condition group G; complete results together at macro boundary.
+FDIVV.RESP,core,response,0x335,6,3,27,10,A:5 B:5 D:5 FMT:2 RM:3 WD:5 G:2,True,Write V D and W WD condition group G; complete results together at macro boundary.
+FSQRTV.RESP,core,response,0x336,6,3,22,15,A:5 D:5 FMT:2 RM:3 WD:5 G:2,True,Write V D and W WD condition group G; complete results together at macro boundary.
+FRECIPV.RESP,core,response,0x337,6,3,22,15,A:5 D:5 FMT:2 RM:3 WD:5 G:2,True,Write V D and W WD condition group G; complete results together at macro boundary.
+FRSQRTV.RESP,core,response,0x338,6,3,22,15,A:5 D:5 FMT:2 RM:3 WD:5 G:2,True,Write V D and W WD condition group G; complete results together at macro boundary.
+FMAV.RESP,core,response,0x339,6,3,34,3,A:5 B:5 E:5 D:5 FMT:2 RM:3 SIGNS:2 WD:5 G:2,False,Write V D and W WD condition group G; complete results together at macro boundary.
+QMULV.RESP,core,response,0x33a,6,3,34,3,A:5 B:5 D:5 QT:8 RM:3 SAT:1 WD:5 G:2,False,Write V D and W WD condition group G; complete results together at macro boundary.
+QDIVV.RESP,core,response,0x33b,6,3,34,3,A:5 B:5 D:5 QT:8 RM:3 SAT:1 WD:5 G:2,False,Write V D and W WD condition group G; complete results together at macro boundary.
+QMACV.RESP,core,response,0x384,8,4,39,14,A:5 B:5 E:5 D:5 QT:8 RM:3 SAT:1 WD:5 G:2,False,Write V D and W WD condition group G; complete results together at macro boundary.
+ADDV.GP,core,guard-p,0x33c,6,3,34,3,A:5 B:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 P:2 INV:1 Z:1,False,"K=0 R dense lane mask (P=0); K=1 C scalar predicate P (M<8, X=Z=0). Lane Z=1 zero else explicit X merge. Whole scalar miss no-write."
+ADDV.GC,core,guard-c,0x385,8,4,46,7,A:5 B:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2 WE:1,False,"K=0 W nibble selector SEL low4 (top2=0); K=1 scalar C group selector SEL6 (M<8, X=Z=0). Optional W group output WD/G when WE=1, inactive status zero."
+SUBV.GP,core,guard-p,0x33d,6,3,34,3,A:5 B:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 P:2 INV:1 Z:1,False,"K=0 R dense lane mask (P=0); K=1 C scalar predicate P (M<8, X=Z=0). Lane Z=1 zero else explicit X merge. Whole scalar miss no-write."
+SUBV.GC,core,guard-c,0x386,8,4,46,7,A:5 B:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2 WE:1,False,"K=0 W nibble selector SEL low4 (top2=0); K=1 scalar C group selector SEL6 (M<8, X=Z=0). Optional W group output WD/G when WE=1, inactive status zero."
+MULV.GP,core,guard-p,0x33e,6,3,34,3,A:5 B:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 P:2 INV:1 Z:1,False,"K=0 R dense lane mask (P=0); K=1 C scalar predicate P (M<8, X=Z=0). Lane Z=1 zero else explicit X merge. Whole scalar miss no-write."
+MULV.GC,core,guard-c,0x387,8,4,46,7,A:5 B:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2 WE:1,False,"K=0 W nibble selector SEL low4 (top2=0); K=1 scalar C group selector SEL6 (M<8, X=Z=0). Optional W group output WD/G when WE=1, inactive status zero."
+MULHIV.GP,core,guard-p,0x33f,6,3,34,3,A:5 B:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 P:2 INV:1 Z:1,False,"K=0 R dense lane mask (P=0); K=1 C scalar predicate P (M<8, X=Z=0). Lane Z=1 zero else explicit X merge. Whole scalar miss no-write."
+MULHIV.GC,core,guard-c,0x388,8,4,46,7,A:5 B:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2 WE:1,False,"K=0 W nibble selector SEL low4 (top2=0); K=1 scalar C group selector SEL6 (M<8, X=Z=0). Optional W group output WD/G when WE=1, inactive status zero."
+DIVV.GP,core,guard-p,0x340,6,3,34,3,A:5 B:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 P:2 INV:1 Z:1,False,"K=0 R dense lane mask (P=0); K=1 C scalar predicate P (M<8, X=Z=0). Lane Z=1 zero else explicit X merge. Whole scalar miss no-write."
+DIVV.GC,core,guard-c,0x389,8,4,46,7,A:5 B:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2 WE:1,False,"K=0 W nibble selector SEL low4 (top2=0); K=1 scalar C group selector SEL6 (M<8, X=Z=0). Optional W group output WD/G when WE=1, inactive status zero."
+REMV.GP,core,guard-p,0x341,6,3,34,3,A:5 B:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 P:2 INV:1 Z:1,False,"K=0 R dense lane mask (P=0); K=1 C scalar predicate P (M<8, X=Z=0). Lane Z=1 zero else explicit X merge. Whole scalar miss no-write."
+REMV.GC,core,guard-c,0x38a,8,4,46,7,A:5 B:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2 WE:1,False,"K=0 W nibble selector SEL low4 (top2=0); K=1 scalar C group selector SEL6 (M<8, X=Z=0). Optional W group output WD/G when WE=1, inactive status zero."
+MINV.GP,core,guard-p,0x342,6,3,34,3,A:5 B:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 P:2 INV:1 Z:1,False,"K=0 R dense lane mask (P=0); K=1 C scalar predicate P (M<8, X=Z=0). Lane Z=1 zero else explicit X merge. Whole scalar miss no-write."
+MINV.GC,core,guard-c,0x38b,8,4,46,7,A:5 B:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2 WE:1,False,"K=0 W nibble selector SEL low4 (top2=0); K=1 scalar C group selector SEL6 (M<8, X=Z=0). Optional W group output WD/G when WE=1, inactive status zero."
+MAXV.GP,core,guard-p,0x343,6,3,34,3,A:5 B:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 P:2 INV:1 Z:1,False,"K=0 R dense lane mask (P=0); K=1 C scalar predicate P (M<8, X=Z=0). Lane Z=1 zero else explicit X merge. Whole scalar miss no-write."
+MAXV.GC,core,guard-c,0x38c,8,4,46,7,A:5 B:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2 WE:1,False,"K=0 W nibble selector SEL low4 (top2=0); K=1 scalar C group selector SEL6 (M<8, X=Z=0). Optional W group output WD/G when WE=1, inactive status zero."
+NEGV.GP,core,guard-p,0x344,6,3,29,8,A:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 P:2 INV:1 Z:1,True,"K=0 R dense lane mask (P=0); K=1 C scalar predicate P (M<8, X=Z=0). Lane Z=1 zero else explicit X merge. Whole scalar miss no-write."
+NEGV.GC,core,guard-c,0x38d,8,4,41,12,A:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2 WE:1,False,"K=0 W nibble selector SEL low4 (top2=0); K=1 scalar C group selector SEL6 (M<8, X=Z=0). Optional W group output WD/G when WE=1, inactive status zero."
+ABSV.GP,core,guard-p,0x345,6,3,29,8,A:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 P:2 INV:1 Z:1,True,"K=0 R dense lane mask (P=0); K=1 C scalar predicate P (M<8, X=Z=0). Lane Z=1 zero else explicit X merge. Whole scalar miss no-write."
+ABSV.GC,core,guard-c,0x38e,8,4,41,12,A:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2 WE:1,False,"K=0 W nibble selector SEL low4 (top2=0); K=1 scalar C group selector SEL6 (M<8, X=Z=0). Optional W group output WD/G when WE=1, inactive status zero."
+MACV.GP,core,guard-p,0x38f,8,4,39,14,A:5 B:5 E:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 P:2 INV:1 Z:1,False,"K=0 R dense lane mask (P=0); K=1 C scalar predicate P (M<8, X=Z=0). Lane Z=1 zero else explicit X merge. Whole scalar miss no-write."
+MACV.GC,core,guard-c,0x390,8,4,51,2,A:5 B:5 E:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2 WE:1,False,"K=0 W nibble selector SEL low4 (top2=0); K=1 scalar C group selector SEL6 (M<8, X=Z=0). Optional W group output WD/G when WE=1, inactive status zero."
+FADDV.GP,core,guard-p,0x346,6,3,35,2,A:5 B:5 D:5 FMT:2 RM:3 M:5 X:5 K:1 P:2 INV:1 Z:1,False,"K=0 R dense lane mask (P=0); K=1 C scalar predicate P (M<8, X=Z=0). Lane Z=1 zero else explicit X merge. Whole scalar miss no-write."
+FADDV.GC,core,guard-c,0x391,8,4,47,6,A:5 B:5 D:5 FMT:2 RM:3 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2 WE:1,False,"K=0 W nibble selector SEL low4 (top2=0); K=1 scalar C group selector SEL6 (M<8, X=Z=0). Optional W group output WD/G when WE=1, inactive status zero."
+FSUBV.GP,core,guard-p,0x347,6,3,35,2,A:5 B:5 D:5 FMT:2 RM:3 M:5 X:5 K:1 P:2 INV:1 Z:1,False,"K=0 R dense lane mask (P=0); K=1 C scalar predicate P (M<8, X=Z=0). Lane Z=1 zero else explicit X merge. Whole scalar miss no-write."
+FSUBV.GC,core,guard-c,0x392,8,4,47,6,A:5 B:5 D:5 FMT:2 RM:3 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2 WE:1,False,"K=0 W nibble selector SEL low4 (top2=0); K=1 scalar C group selector SEL6 (M<8, X=Z=0). Optional W group output WD/G when WE=1, inactive status zero."
+FMULV.GP,core,guard-p,0x348,6,3,35,2,A:5 B:5 D:5 FMT:2 RM:3 M:5 X:5 K:1 P:2 INV:1 Z:1,False,"K=0 R dense lane mask (P=0); K=1 C scalar predicate P (M<8, X=Z=0). Lane Z=1 zero else explicit X merge. Whole scalar miss no-write."
+FMULV.GC,core,guard-c,0x393,8,4,47,6,A:5 B:5 D:5 FMT:2 RM:3 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2 WE:1,False,"K=0 W nibble selector SEL low4 (top2=0); K=1 scalar C group selector SEL6 (M<8, X=Z=0). Optional W group output WD/G when WE=1, inactive status zero."
+FDIVV.GP,core,guard-p,0x349,6,3,35,2,A:5 B:5 D:5 FMT:2 RM:3 M:5 X:5 K:1 P:2 INV:1 Z:1,False,"K=0 R dense lane mask (P=0); K=1 C scalar predicate P (M<8, X=Z=0). Lane Z=1 zero else explicit X merge. Whole scalar miss no-write."
+FDIVV.GC,core,guard-c,0x394,8,4,47,6,A:5 B:5 D:5 FMT:2 RM:3 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2 WE:1,False,"K=0 W nibble selector SEL low4 (top2=0); K=1 scalar C group selector SEL6 (M<8, X=Z=0). Optional W group output WD/G when WE=1, inactive status zero."
+FMINV.GP,core,guard-p,0x34a,6,3,35,2,A:5 B:5 D:5 FMT:2 RM:3 M:5 X:5 K:1 P:2 INV:1 Z:1,False,"K=0 R dense lane mask (P=0); K=1 C scalar predicate P (M<8, X=Z=0). Lane Z=1 zero else explicit X merge. Whole scalar miss no-write."
+FMINV.GC,core,guard-c,0x395,8,4,47,6,A:5 B:5 D:5 FMT:2 RM:3 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2 WE:1,False,"K=0 W nibble selector SEL low4 (top2=0); K=1 scalar C group selector SEL6 (M<8, X=Z=0). Optional W group output WD/G when WE=1, inactive status zero."
+FMAXV.GP,core,guard-p,0x34b,6,3,35,2,A:5 B:5 D:5 FMT:2 RM:3 M:5 X:5 K:1 P:2 INV:1 Z:1,False,"K=0 R dense lane mask (P=0); K=1 C scalar predicate P (M<8, X=Z=0). Lane Z=1 zero else explicit X merge. Whole scalar miss no-write."
+FMAXV.GC,core,guard-c,0x396,8,4,47,6,A:5 B:5 D:5 FMT:2 RM:3 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2 WE:1,False,"K=0 W nibble selector SEL low4 (top2=0); K=1 scalar C group selector SEL6 (M<8, X=Z=0). Optional W group output WD/G when WE=1, inactive status zero."
+FSQRTV.GP,core,guard-p,0x34c,6,3,30,7,A:5 D:5 FMT:2 RM:3 M:5 X:5 K:1 P:2 INV:1 Z:1,False,"K=0 R dense lane mask (P=0); K=1 C scalar predicate P (M<8, X=Z=0). Lane Z=1 zero else explicit X merge. Whole scalar miss no-write."
+FSQRTV.GC,core,guard-c,0x397,8,4,42,11,A:5 D:5 FMT:2 RM:3 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2 WE:1,False,"K=0 W nibble selector SEL low4 (top2=0); K=1 scalar C group selector SEL6 (M<8, X=Z=0). Optional W group output WD/G when WE=1, inactive status zero."
+FRECIPV.GP,core,guard-p,0x34d,6,3,30,7,A:5 D:5 FMT:2 RM:3 M:5 X:5 K:1 P:2 INV:1 Z:1,False,"K=0 R dense lane mask (P=0); K=1 C scalar predicate P (M<8, X=Z=0). Lane Z=1 zero else explicit X merge. Whole scalar miss no-write."
+FRECIPV.GC,core,guard-c,0x398,8,4,42,11,A:5 D:5 FMT:2 RM:3 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2 WE:1,False,"K=0 W nibble selector SEL low4 (top2=0); K=1 scalar C group selector SEL6 (M<8, X=Z=0). Optional W group output WD/G when WE=1, inactive status zero."
+FRSQRTV.GP,core,guard-p,0x34e,6,3,30,7,A:5 D:5 FMT:2 RM:3 M:5 X:5 K:1 P:2 INV:1 Z:1,False,"K=0 R dense lane mask (P=0); K=1 C scalar predicate P (M<8, X=Z=0). Lane Z=1 zero else explicit X merge. Whole scalar miss no-write."
+FRSQRTV.GC,core,guard-c,0x399,8,4,42,11,A:5 D:5 FMT:2 RM:3 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2 WE:1,False,"K=0 W nibble selector SEL low4 (top2=0); K=1 scalar C group selector SEL6 (M<8, X=Z=0). Optional W group output WD/G when WE=1, inactive status zero."
+FMAV.GP,core,guard-p,0x39a,8,4,42,11,A:5 B:5 E:5 D:5 FMT:2 RM:3 SIGNS:2 M:5 X:5 K:1 P:2 INV:1 Z:1,False,"K=0 R dense lane mask (P=0); K=1 C scalar predicate P (M<8, X=Z=0). Lane Z=1 zero else explicit X merge. Whole scalar miss no-write."
+FMAV.GC,core,guard-c,0x39b,8,4,46,7,A:5 B:5 E:5 D:5 FMT:2 RM:3 SIGNS:2 M:5 X:5 K:1 SEL:6 INV:1 Z:1,False,"K=0 W nibble selector SEL low4 (top2=0); K=1 scalar C group selector SEL6 (M<8, X=Z=0). No optional response field; full combined response exceeds 64-bit budget."
+FMAV.GCR,core,guard-c,0x39c,8,4,53,0,A:5 B:5 E:5 D:5 FMT:2 RM:3 SIGNS:2 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2,False,"K=0 W nibble selector SEL low4 (top2=0); K=1 scalar C group selector SEL6 (M<8, X=Z=0). Mandatory W response, no WE bit, inactive status zero. Distinct major."
+QMULV.GP,core,guard-p,0x39d,8,4,42,11,A:5 B:5 D:5 QT:8 RM:3 SAT:1 M:5 X:5 K:1 P:2 INV:1 Z:1,False,"K=0 R dense lane mask (P=0); K=1 C scalar predicate P (M<8, X=Z=0). Lane Z=1 zero else explicit X merge. Whole scalar miss no-write."
+QMULV.GC,core,guard-c,0x39e,8,4,46,7,A:5 B:5 D:5 QT:8 RM:3 SAT:1 M:5 X:5 K:1 SEL:6 INV:1 Z:1,False,"K=0 W nibble selector SEL low4 (top2=0); K=1 scalar C group selector SEL6 (M<8, X=Z=0). No optional response field; full combined response exceeds 64-bit budget."
+QMULV.GCR,core,guard-c,0x39f,8,4,53,0,A:5 B:5 D:5 QT:8 RM:3 SAT:1 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2,False,"K=0 W nibble selector SEL low4 (top2=0); K=1 scalar C group selector SEL6 (M<8, X=Z=0). Mandatory W response, no WE bit, inactive status zero. Distinct major."
+QDIVV.GP,core,guard-p,0x3a0,8,4,42,11,A:5 B:5 D:5 QT:8 RM:3 SAT:1 M:5 X:5 K:1 P:2 INV:1 Z:1,False,"K=0 R dense lane mask (P=0); K=1 C scalar predicate P (M<8, X=Z=0). Lane Z=1 zero else explicit X merge. Whole scalar miss no-write."
+QDIVV.GC,core,guard-c,0x3a1,8,4,46,7,A:5 B:5 D:5 QT:8 RM:3 SAT:1 M:5 X:5 K:1 SEL:6 INV:1 Z:1,False,"K=0 W nibble selector SEL low4 (top2=0); K=1 scalar C group selector SEL6 (M<8, X=Z=0). No optional response field; full combined response exceeds 64-bit budget."
+QDIVV.GCR,core,guard-c,0x3a2,8,4,53,0,A:5 B:5 D:5 QT:8 RM:3 SAT:1 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2,False,"K=0 W nibble selector SEL low4 (top2=0); K=1 scalar C group selector SEL6 (M<8, X=Z=0). Mandatory W response, no WE bit, inactive status zero. Distinct major."
+QMACV.GP,core,guard-p,0x3a3,8,4,47,6,A:5 B:5 E:5 D:5 QT:8 RM:3 SAT:1 M:5 X:5 K:1 P:2 INV:1 Z:1,False,"K=0 R dense lane mask (P=0); K=1 C scalar predicate P (M<8, X=Z=0). Lane Z=1 zero else explicit X merge. Whole scalar miss no-write."
+QMACV.GC,core,guard-c,0x3a4,8,4,51,2,A:5 B:5 E:5 D:5 QT:8 RM:3 SAT:1 M:5 X:5 K:1 SEL:6 INV:1 Z:1,False,"K=0 W nibble selector SEL low4 (top2=0); K=1 scalar C group selector SEL6 (M<8, X=Z=0). No optional response field; full combined response exceeds 64-bit budget."
+BITV.GP,core,guard-p,0x34f,6,3,37,0,A:5 B:5 D:5 W:2 OP:5 M:5 X:5 K:1 P:2 INV:1 Z:1,False,Bitwise operation selector; B reserved zero for unary; GP mask rules.
+BITV.GC,core,guard-c,0x3a5,8,4,49,4,A:5 B:5 D:5 W:2 OP:5 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2 WE:1,False,Bitwise op selector; GC mask rules.
+ADDV.POST,core,post,0x350,6,3,32,5,A:5 B:5 D:5 W:2 S:1 SAT:1 F:5 SEL:6 ACT:2,False,"Fresh candidate condition group via SEL6; F replacement/base, ACT replace/negate/explicit keep/zero."
+ADDV.POSTCMP,core,post,0x351,6,3,34,3,A:5 B:5 D:5 W:2 S:1 SAT:1 F:5 EBOUND:5 REL:3 ACT:2,False,"Compare computed candidate with EBOUND, then correction; F explicit replacement/base."
+SUBV.POST,core,post,0x352,6,3,32,5,A:5 B:5 D:5 W:2 S:1 SAT:1 F:5 SEL:6 ACT:2,False,"Fresh candidate condition group via SEL6; F replacement/base, ACT replace/negate/explicit keep/zero."
+SUBV.POSTCMP,core,post,0x353,6,3,34,3,A:5 B:5 D:5 W:2 S:1 SAT:1 F:5 EBOUND:5 REL:3 ACT:2,False,"Compare computed candidate with EBOUND, then correction; F explicit replacement/base."
+MULV.POST,core,post,0x354,6,3,32,5,A:5 B:5 D:5 W:2 S:1 SAT:1 F:5 SEL:6 ACT:2,False,"Fresh candidate condition group via SEL6; F replacement/base, ACT replace/negate/explicit keep/zero."
+MULV.POSTCMP,core,post,0x355,6,3,34,3,A:5 B:5 D:5 W:2 S:1 SAT:1 F:5 EBOUND:5 REL:3 ACT:2,False,"Compare computed candidate with EBOUND, then correction; F explicit replacement/base."
+NEGV.POST,core,post,0x356,6,3,27,10,A:5 D:5 W:2 S:1 SAT:1 F:5 SEL:6 ACT:2,True,"Fresh candidate condition group via SEL6; F replacement/base, ACT replace/negate/explicit keep/zero."
+NEGV.POSTCMP,core,post,0x357,6,3,29,8,A:5 D:5 W:2 S:1 SAT:1 F:5 EBOUND:5 REL:3 ACT:2,True,"Compare computed candidate with EBOUND, then correction; F explicit replacement/base."
+ABSV.POST,core,post,0x358,6,3,27,10,A:5 D:5 W:2 S:1 SAT:1 F:5 SEL:6 ACT:2,True,"Fresh candidate condition group via SEL6; F replacement/base, ACT replace/negate/explicit keep/zero."
+ABSV.POSTCMP,core,post,0x359,6,3,29,8,A:5 D:5 W:2 S:1 SAT:1 F:5 EBOUND:5 REL:3 ACT:2,True,"Compare computed candidate with EBOUND, then correction; F explicit replacement/base."
+FADDV.POST,core,post,0x35a,6,3,33,4,A:5 B:5 D:5 FMT:2 RM:3 F:5 SEL:6 ACT:2,False,"Fresh candidate condition group via SEL6; F replacement/base, ACT replace/negate/explicit keep/zero."
+FADDV.POSTCMP,core,post,0x35b,6,3,36,1,A:5 B:5 D:5 FMT:2 RM:3 F:5 EBOUND:5 REL:4 ACT:2,False,"Compare computed candidate with EBOUND, then correction; F explicit replacement/base."
+FSUBV.POST,core,post,0x35c,6,3,33,4,A:5 B:5 D:5 FMT:2 RM:3 F:5 SEL:6 ACT:2,False,"Fresh candidate condition group via SEL6; F replacement/base, ACT replace/negate/explicit keep/zero."
+FSUBV.POSTCMP,core,post,0x35d,6,3,36,1,A:5 B:5 D:5 FMT:2 RM:3 F:5 EBOUND:5 REL:4 ACT:2,False,"Compare computed candidate with EBOUND, then correction; F explicit replacement/base."
+FMULV.POST,core,post,0x35e,6,3,33,4,A:5 B:5 D:5 FMT:2 RM:3 F:5 SEL:6 ACT:2,False,"Fresh candidate condition group via SEL6; F replacement/base, ACT replace/negate/explicit keep/zero."
+FMULV.POSTCMP,core,post,0x35f,6,3,36,1,A:5 B:5 D:5 FMT:2 RM:3 F:5 EBOUND:5 REL:4 ACT:2,False,"Compare computed candidate with EBOUND, then correction; F explicit replacement/base."
+FNEGV.POST,core,post,0x360,6,3,28,9,A:5 D:5 FMT:2 RM:3 F:5 SEL:6 ACT:2,True,"Fresh candidate condition group via SEL6; F replacement/base, ACT replace/negate/explicit keep/zero."
+FNEGV.POSTCMP,core,post,0x361,6,3,31,6,A:5 D:5 FMT:2 RM:3 F:5 EBOUND:5 REL:4 ACT:2,False,"Compare computed candidate with EBOUND, then correction; F explicit replacement/base."
+FABSV.POST,core,post,0x362,6,3,28,9,A:5 D:5 FMT:2 RM:3 F:5 SEL:6 ACT:2,True,"Fresh candidate condition group via SEL6; F replacement/base, ACT replace/negate/explicit keep/zero."
+FABSV.POSTCMP,core,post,0x363,6,3,31,6,A:5 D:5 FMT:2 RM:3 F:5 EBOUND:5 REL:4 ACT:2,False,"Compare computed candidate with EBOUND, then correction; F explicit replacement/base."
+FMAV.POST,core,post,0x3a6,8,4,40,13,A:5 B:5 E:5 D:5 FMT:2 RM:3 SIGNS:2 F:5 SEL:6 ACT:2,False,"Fresh candidate condition group via SEL6; F replacement/base, ACT replace/negate/explicit keep/zero."
+FMAV.POSTCMP,core,post,0x3a7,8,4,43,10,A:5 B:5 E:5 D:5 FMT:2 RM:3 SIGNS:2 F:5 EBOUND:5 REL:4 ACT:2,False,"Compare computed candidate with EBOUND, then correction; F explicit replacement/base."
+QMULV.POST,core,post,0x3a8,8,4,40,13,A:5 B:5 D:5 QT:8 RM:3 SAT:1 F:5 SEL:6 ACT:2,False,"Fresh candidate condition group via SEL6; F replacement/base, ACT replace/negate/explicit keep/zero."
+QMULV.POSTCMP,core,post,0x3a9,8,4,42,11,A:5 B:5 D:5 QT:8 RM:3 SAT:1 F:5 EBOUND:5 REL:3 ACT:2,False,"Compare computed candidate with EBOUND, then correction; F explicit replacement/base."
+QDIVV.POST,core,post,0x3aa,8,4,40,13,A:5 B:5 D:5 QT:8 RM:3 SAT:1 F:5 SEL:6 ACT:2,False,"Fresh candidate condition group via SEL6; F replacement/base, ACT replace/negate/explicit keep/zero."
+QDIVV.POSTCMP,core,post,0x3ab,8,4,42,11,A:5 B:5 D:5 QT:8 RM:3 SAT:1 F:5 EBOUND:5 REL:3 ACT:2,False,"Compare computed candidate with EBOUND, then correction; F explicit replacement/base."
+QMACV.POST,core,post,0x3ac,8,4,45,8,A:5 B:5 E:5 D:5 QT:8 RM:3 SAT:1 F:5 SEL:6 ACT:2,False,"Fresh candidate condition group via SEL6; F replacement/base, ACT replace/negate/explicit keep/zero."
+QMACV.POSTCMP,core,post,0x3ad,8,4,47,6,A:5 B:5 E:5 D:5 QT:8 RM:3 SAT:1 F:5 EBOUND:5 REL:3 ACT:2,False,"Compare computed candidate with EBOUND, then correction; F explicit replacement/base."
+MOVV.POST,core,post,0x364,6,3,27,10,A:5 D:5 W:2 S:1 SAT:1 F:5 SEL:6 ACT:2,True,"Fresh classification of A, not old arithmetic flags; use explicitly exported status for historical flags."
+MOVV.POSTCMP,core,post,0x365,6,3,29,8,A:5 D:5 W:2 S:1 SAT:1 F:5 EBOUND:5 REL:3 ACT:2,True,Move then conditional response to comparison.
+FMOVV.POST,core,post,0x366,6,3,25,12,A:5 D:5 FMT:2 F:5 SEL:6 ACT:2,True,"Fresh classification of A, not old arithmetic flags; use explicitly exported status for historical flags."
+FMOVV.POSTCMP,core,post,0x367,6,3,28,9,A:5 D:5 FMT:2 F:5 EBOUND:5 REL:4 ACT:2,True,Move then conditional response to comparison.
+QMOVV.POST,core,post,0x368,6,3,31,6,A:5 D:5 QT:8 F:5 SEL:6 ACT:2,False,"Fresh classification of A, not old arithmetic flags; use explicitly exported status for historical flags."
+QMOVV.POSTCMP,core,post,0x369,6,3,33,4,A:5 D:5 QT:8 F:5 EBOUND:5 REL:3 ACT:2,False,Move then conditional response to comparison.
+QMUL15V.POST,core,post,0x2e9,4,2,18,3,A:5 B:5 D:5 SAT:1 ACT:2,False,"Fixed Q1.15 short correction: ACT 0 identity, 1 saturating absolute value, 2 positive clamp, 3 zero on saturation; replaces old scalar KEEP with explicit zero (or use long POST with F explicit)."
+PAIRADDV,core,horizontal,0x2ea,4,2,19,2,A:5 B:5 D:5 W:2 S:1 SAT:1,False,Adjacent pair results from A then B fill D; SAT meaningful for ADD.
+PAIRMINV,core,horizontal,0x2eb,4,2,19,2,A:5 B:5 D:5 W:2 S:1 SAT:1,False,Adjacent pair results from A then B fill D; SAT meaningful for ADD.
+PAIRMAXV,core,horizontal,0x2ec,4,2,19,2,A:5 B:5 D:5 W:2 S:1 SAT:1,False,Adjacent pair results from A then B fill D; SAT meaningful for ADD.
+WPAIRADDV,core,horizontal,0x2ed,4,2,13,8,A:5 D:5 W:2 S:1,False,Pairwise widened sum from A into full D.
+FPAIRADDV,core,horizontal,0x2ee,4,2,20,1,A:5 B:5 D:5 FMT:2 RM:3,False,Pairwise FP; exact grouping and rounding policy.
+FPAIRMINV,core,horizontal,0x2ef,4,2,20,1,A:5 B:5 D:5 FMT:2 RM:3,False,Pairwise FP; exact grouping and rounding policy.
+FPAIRMAXV,core,horizontal,0x2f0,4,2,20,1,A:5 B:5 D:5 FMT:2 RM:3,False,Pairwise FP; exact grouping and rounding policy.
+SUMV,core,horizontal,0x2f1,4,2,14,7,A:5 D:5 W:2 S:1 SAT:1,False,"D=W; output width/extension per op; SUM full W, saturation if needed; bit reductions zero-extend."
+MINREDV,core,horizontal,0x2f2,4,2,14,7,A:5 D:5 W:2 S:1 SAT:1,False,"D=W; output width/extension per op; SUM full W, saturation if needed; bit reductions zero-extend."
+MAXREDV,core,horizontal,0x2f3,4,2,14,7,A:5 D:5 W:2 S:1 SAT:1,False,"D=W; output width/extension per op; SUM full W, saturation if needed; bit reductions zero-extend."
+ANDREDV,core,horizontal,0x2f4,4,2,14,7,A:5 D:5 W:2 S:1 SAT:1,False,"D=W; output width/extension per op; SUM full W, saturation if needed; bit reductions zero-extend."
+ORREDV,core,horizontal,0x2f5,4,2,14,7,A:5 D:5 W:2 S:1 SAT:1,False,"D=W; output width/extension per op; SUM full W, saturation if needed; bit reductions zero-extend."
+XORREDV,core,horizontal,0x2f6,4,2,14,7,A:5 D:5 W:2 S:1 SAT:1,False,"D=W; output width/extension per op; SUM full W, saturation if needed; bit reductions zero-extend."
+POPCNTREDV,core,horizontal,0x2f7,4,2,14,7,A:5 D:5 W:2 S:1 SAT:1,False,"D=W; output width/extension per op; SUM full W, saturation if needed; bit reductions zero-extend."
+DOTREDV,core,horizontal,0x2f8,4,2,20,1,A:5 B:5 D:5 W:2 AS:1 BS:1 SAT:1,False,"D=W, widened scalar reduction; overflow of W result explicit."
+SADREDV,core,horizontal,0x2f9,4,2,20,1,A:5 B:5 D:5 W:2 AS:1 BS:1 SAT:1,False,"D=W, widened scalar reduction; overflow of W result explicit."
+FSUMV,core,horizontal,0x2fa,4,2,17,4,A:5 D:5 SF:2 DF:2 RM:3,False,"D=W; evaluation order, signed zero NaN policy explicit."
+FMINREDV,core,horizontal,0x2fb,4,2,17,4,A:5 D:5 SF:2 DF:2 RM:3,False,"D=W; evaluation order, signed zero NaN policy explicit."
+FMAXREDV,core,horizontal,0x2fc,4,2,17,4,A:5 D:5 SF:2 DF:2 RM:3,False,"D=W; evaluation order, signed zero NaN policy explicit."
+FDOTREDV,core,horizontal,0x36a,6,3,23,14,A:5 B:5 D:5 SF:2 DF:2 RM:3 FUSED:1,True,D=W; fused vs non-fused dot and exact evaluation order.
+LDV,core,memory,0x2fd,4,2,21,0,BASE:5 D:5 DISP:11,False,R base+signed byte displacement; D V destination/source; width implicit V128.
+STV,core,memory,0x2fe,4,2,21,0,BASE:5 D:5 DISP:11,False,R base+signed byte displacement; D V destination/source; width implicit V128.
+LDSPLATV,core,memory,0x2ff,4,2,21,0,BASE:5 D:5 W:2 DISP:9,False,Load scalar and broadcast.
+LDLANEV,core,memory,0x36b,6,3,31,6,BASE:5 A:5 D:5 W:2 INDEX:5 DISP:9,False,"A explicit V base; load lane, write full D."
+STLANEV,core,memory,0x36c,6,3,26,11,BASE:5 A:5 W:2 INDEX:5 DISP:9,True,Store selected V lane.
+LDV.MR,core,memory,0x36d,6,3,33,4,BASE:5 D:5 M:5 X:5 W:2 DISP:9 INV:1 Z:1,False,"R base, R/W mask, explicit merge X or zero; inactive lanes make no access. Fault contract pending."
+STV.MR,core,memory,0x36e,6,3,27,10,BASE:5 A:5 M:5 W:2 DISP:9 INV:1,True,Inactive lane has no access. Store/fault/interrupt semantics pending.
+LDV.MW,core,memory,0x36f,6,3,37,0,BASE:5 D:5 M:5 X:5 W:2 DISP:9 INV:1 Z:1 SEL:4,False,"R base, R/W mask, explicit merge X or zero; inactive lanes make no access. Fault contract pending."
+STV.MW,core,memory,0x370,6,3,31,6,BASE:5 A:5 M:5 W:2 DISP:9 INV:1 SEL:4,False,Inactive lane has no access. Store/fault/interrupt semantics pending.
+GATHERV,candidate,memory,0x371,6,3,30,7,BASE:5 I:5 D:5 M:5 W:2 SCALE:2 K:1 SEL:4 INV:1,False,"Indexed R base, V indices, direct predication; all-or-nothing interrupt and faults separate; no implicit merging; gather zero inactive."
+SCATTERV,candidate,memory,0x372,6,3,30,7,BASE:5 I:5 D:5 M:5 W:2 SCALE:2 K:1 SEL:4 INV:1,False,"Indexed R base, V indices, direct predication; all-or-nothing interrupt and faults separate; no implicit merging; gather zero inactive."
+COMPRESSSTOREV,candidate,memory,0x373,6,3,32,5,BASE:5 D:5 M:5 W:2 DISP:9 K:1 SEL:4 INV:1,False,Packed memory by selected lanes; fault/interrupt semantics pending.
+EXPANDLOADV,candidate,memory,0x374,6,3,32,5,BASE:5 D:5 M:5 W:2 DISP:9 K:1 SEL:4 INV:1,False,Packed memory by selected lanes; fault/interrupt semantics pending.

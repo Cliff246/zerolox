@@ -1,0 +1,54 @@
+{
+  "operations": 291,
+  "core": 274,
+  "candidate": 17,
+  "bytes": {
+    "4": 128,
+    "6": 117,
+    "8": 46
+  },
+  "core_bytes": {
+    "4": 122,
+    "6": 106,
+    "8": 46
+  },
+  "families": {
+    "bitcount": 6,
+    "bitfield": 6,
+    "bittest": 6,
+    "bitwise": 8,
+    "compare": 22,
+    "conversion": 7,
+    "fixed": 6,
+    "float": 18,
+    "guard-c": 28,
+    "guard-p": 25,
+    "horizontal": 20,
+    "integer": 14,
+    "mask": 13,
+    "memory": 13,
+    "move": 8,
+    "multiply": 6,
+    "post": 35,
+    "response": 19,
+    "route": 18,
+    "shift": 13
+  },
+  "hypothetical_5B": 56,
+  "padding_bits": 1678,
+  "inherited_R": 280,
+  "inherited_W": 156,
+  "v_block_slots": 320,
+  "first_unallocated_V_block": "0x3c0",
+  "active_R_W_V": 727,
+  "old_length_free": {
+    "1": 11,
+    "2": 16,
+    "3": 67,
+    "4": 494
+  },
+  "round_trips": 37248,
+  "reserved_payload_rejections": 274,
+  "truncation_rejections": 291,
+  "headers_checked": 65536
+}

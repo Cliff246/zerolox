@@ -238,6 +238,8 @@ class WideState:
             flags |= Status.ZERO
         if final < 0:
             flags |= Status.NEGATIVE
-        old = self.registers[dest] & self.mask
-        self.registers[dest] = (old & ~(mask << shift)) | (bits << shift)
+        # The legacy chunk position still places the numerical result, but
+        # every successful W write defines the entire register. All other bits
+        # are zero; source chunk reads and result-width flags are unchanged.
+        self.registers[dest] = bits << shift
         self.write_status(condition, flags)
