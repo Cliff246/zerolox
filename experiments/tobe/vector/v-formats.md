@@ -252,6 +252,14 @@ Each row is a distinct proposed major (including GP, GC, POST and POSTCMP). Fiel
 | 0x375 | CMPIV.R | 6 | 32 | A:5 D:5 W:2 S:1 REL:3 IMM:16 | core |
 | 0x376 | CMPIV.W | 6 | 29 | A:5 D:5 W:2 S:1 IMM:16 | core |
 | 0x377 | FSHIV | 6 | 24 | A:5 B:5 D:5 W:2 DIR:1 COUNT:6 | core |
+| 0x378 | FMAV.S | 6 | 27 | A:5 B:5 E:5 D:5 FMT:2 RM:3 SIGNS:2 | core |
+| 0x379 | FMULV.L | 6 | 25 | A:5 B:5 D:5 FMT:2 RM:3 INDEX:5 | core |
+| 0x37a | FMAV.L | 6 | 32 | A:5 B:5 E:5 D:5 FMT:2 RM:3 SIGNS:2 INDEX:5 | core |
+| 0x37b | INTERSECTV.R | 6 | 22 | A:5 B:5 E:5 D:5 W:2 | candidate |
+| 0x37c | CLAMPV | 6 | 23 | A:5 B:5 E:5 D:5 W:2 S:1 | candidate |
+| 0x37d | FCLAMPV | 6 | 23 | A:5 B:5 E:5 D:5 FMT:2 NAN:1 | candidate |
+| 0x37e | SADGROUPV | 6 | 23 | A:5 B:5 D:5 W:2 AS:1 BS:1 GROUP:2 DW:2 | candidate |
+| 0x37f | VINSX | 6 | 23 | A:5 B:5 I:5 D:5 W:2 BANK:1 | core |
 | 0x380 | CMP4V.R | 8 | 38 | A:5 B:5 E:5 F:5 D:5 W:2 S:1 R1:3 R2:3 TRUTH:4 | core |
 | 0x381 | CMP4V.W | 8 | 38 | A:5 B:5 E:5 F:5 D:5 W:2 S:1 R1:3 R2:3 TRUTH:4 | core |
 | 0x382 | FCMP4V.R | 8 | 39 | A:5 B:5 E:5 F:5 D:5 FMT:2 R1:4 R2:4 TRUTH:4 | core |
@@ -302,3 +310,31 @@ Each row is a distinct proposed major (including GP, GC, POST and POSTCMP). Fiel
 | 0x3c1 | CMP8IV.W | 4 | 19 | A:5 D:5 IMM:8 S:1 | core |
 | 0x3c2 | SATSHLV | 4 | 20 | A:5 B:5 D:5 W:2 S:1 CM:2 | core |
 | 0x3c3 | SATSHLIV | 4 | 19 | A:5 D:5 W:2 S:1 COUNT:6 | core |
+| 0x3c4 | INDEXV | 4 | 19 | A:5 B:5 D:5 W:2 AI:1 BI:1 | candidate |
+| 0x3c5 | BCASTIV | 4 | 21 | D:5 W:2 IMM:13 S:1 | core |
+| 0x3c6 | FMULV.S | 4 | 20 | A:5 B:5 D:5 FMT:2 RM:3 | core |
+| 0x3c7 | ADDIV | 4 | 21 | A:5 D:5 W:2 IMM:8 S:1 | core |
+| 0x3c8 | SUBIV | 4 | 21 | A:5 D:5 W:2 IMM:8 S:1 | core |
+| 0x3c9 | ANDIV | 4 | 21 | A:5 D:5 W:2 IMM:8 S:1 | core |
+| 0x3ca | ORIV | 4 | 21 | A:5 D:5 W:2 IMM:8 S:1 | core |
+| 0x3cb | XORIV | 4 | 21 | A:5 D:5 W:2 IMM:8 S:1 | core |
+| 0x3cc | MATCHV.R | 4 | 18 | A:5 B:5 D:5 W:2 INV:1 | core |
+| 0x3cd | CONFLICTV | 4 | 12 | A:5 D:5 W:2 | candidate |
+| 0x3ce | HISTV | 4 | 19 | A:5 B:5 D:5 W:2 MODE:2 | candidate |
+| 0x3cf | WADDV | 4 | 21 | A:5 B:5 D:5 W:2 AS:1 BS:1 PART:2 | core |
+| 0x3d0 | WSUBV | 4 | 21 | A:5 B:5 D:5 W:2 AS:1 BS:1 PART:2 | core |
+| 0x3d1 | ADDHNV | 4 | 18 | A:5 B:5 D:5 W:2 ROUND:1 | core |
+| 0x3d2 | SUBHNV | 4 | 18 | A:5 B:5 D:5 W:2 ROUND:1 | core |
+| 0x3d3 | NARROWV | 4 | 15 | A:5 D:5 W:2 AS:1 DS:1 SAT:1 | core |
+| 0x3d4 | HALFSUBV | 4 | 20 | A:5 B:5 D:5 W:2 S:1 ROUND:2 | candidate |
+| 0x3d5 | FCLASSV.R | 4 | 20 | A:5 D:5 FMT:2 SELECT:8 | core |
+| 0x3d6 | FCLASSV.W | 4 | 14 | A:5 D:5 FMT:2 G:2 | candidate |
+| 0x3d7 | FGETEXPV | 4 | 13 | A:5 D:5 FMT:2 MODE:1 | candidate |
+| 0x3d8 | FGETMANTV | 4 | 16 | A:5 D:5 FMT:2 INTERVAL:2 SIGN:2 | candidate |
+| 0x3d9 | FSCALEV | 4 | 21 | A:5 B:5 D:5 FMT:2 RM:3 EINT:1 | candidate |
+| 0x3da | SUMGROUPV | 4 | 17 | A:5 D:5 W:2 S:1 GROUP:2 DW:2 | candidate |
+| 0x3db | VEXTX | 4 | 19 | A:5 I:5 D:5 W:2 BANK:1 SIGN:1 | core |
+| 0x3dc | SPLATVX | 4 | 17 | A:5 I:5 D:5 W:2 | core |
+| 0x3dd | MULV.S | 4 | 20 | A:5 B:5 D:5 W:2 S:1 SAT:1 BANK:1 | core |
+| 0x3e0 | CMPVL | 6 | 27 | A:5 B:5 I:5 J:5 C:3 W:2 S:1 T:1 | core |
+| 0x3e1 | MACV.S | 6 | 25 | A:5 B:5 E:5 D:5 W:2 S:1 SAT:1 BANK:1 | core |

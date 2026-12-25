@@ -1,0 +1,1025 @@
+major,bytes,bank,operation,tier,fields,review,validation
+0x000,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x001,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x002,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x003,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x004,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x005,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x006,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x007,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x008,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x009,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x00a,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x00b,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x00c,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x00d,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x00e,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x00f,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x010,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x011,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x012,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x013,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x014,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x015,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x016,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x017,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x018,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x019,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x01a,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x01b,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x01c,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x01d,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x01e,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x01f,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x020,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x021,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x022,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x023,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x024,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x025,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x026,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x027,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x028,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x029,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x02a,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x02b,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x02c,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x02d,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x02e,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x02f,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x030,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x031,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x032,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x033,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x034,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x035,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x036,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x037,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x038,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x039,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x03a,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x03b,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x03c,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x03d,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x03e,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x03f,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x040,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x041,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x042,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x043,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x044,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x045,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x046,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x047,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x048,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x049,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x04a,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x04b,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x04c,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x04d,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x04e,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x04f,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x050,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x051,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x052,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x053,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x054,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x055,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x056,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x057,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x058,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x059,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x05a,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x05b,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x05c,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x05d,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x05e,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x05f,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x060,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x061,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x062,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x063,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x064,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x065,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x066,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x067,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x068,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x069,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x06a,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x06b,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x06c,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x06d,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x06e,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x06f,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x070,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x071,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x072,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x073,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x074,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x075,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x076,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x077,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x078,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x079,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x07a,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x07b,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x07c,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x07d,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x07e,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x07f,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x080,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x081,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x082,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x083,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x084,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x085,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x086,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x087,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x088,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x089,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x08a,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x08b,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x08c,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x08d,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x08e,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x08f,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x090,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x091,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x092,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x093,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x094,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x095,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x096,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x097,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x098,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x099,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x09a,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x09b,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x09c,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x09d,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x09e,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x09f,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0a0,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0a1,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0a2,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0a3,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0a4,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0a5,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0a6,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0a7,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0a8,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0a9,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0aa,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0ab,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0ac,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0ad,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0ae,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0af,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0b0,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0b1,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0b2,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0b3,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0b4,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0b5,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0b6,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0b7,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0b8,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0b9,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0ba,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0bb,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0bc,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0bd,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0be,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0bf,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0c0,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0c1,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0c2,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0c3,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0c4,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0c5,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0c6,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0c7,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0c8,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0c9,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0ca,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0cb,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0cc,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0cd,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0ce,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0cf,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0d0,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0d1,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0d2,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0d3,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0d4,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0d5,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0d6,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0d7,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0d8,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0d9,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0da,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0db,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0dc,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0dd,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0de,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0df,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0e0,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0e1,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0e2,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0e3,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0e4,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0e5,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0e6,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0e7,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0e8,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0e9,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0ea,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0eb,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0ec,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0ed,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0ee,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0ef,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0f0,2,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x0f1,2,W,cclr,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x0f2,2,W,cpush,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x0f3,2,W,cpop,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x0f4,2,W,rdexc,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x0f5,2,unassigned,,inherited hole/reserved,,allocation review pending,
+0x0f6,2,unassigned,,inherited hole/reserved,,allocation review pending,
+0x0f7,2,unassigned,,inherited hole/reserved,,allocation review pending,
+0x0f8,2,unassigned,,inherited hole/reserved,,allocation review pending,
+0x0f9,2,unassigned,,inherited hole/reserved,,allocation review pending,
+0x0fa,2,unassigned,,inherited hole/reserved,,allocation review pending,
+0x0fb,2,unassigned,,inherited hole/reserved,,allocation review pending,
+0x0fc,2,unassigned,,inherited hole/reserved,,allocation review pending,
+0x0fd,2,unassigned,,inherited hole/reserved,,allocation review pending,
+0x0fe,2,unassigned,,inherited hole/reserved,,allocation review pending,
+0x0ff,2,unassigned,,inherited hole/reserved,,allocation review pending,
+0x100,4,W,fadd,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x101,4,W,fadd,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x102,4,W,fadd,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x103,4,W,fsub,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x104,4,W,fsub,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x105,4,W,fsub,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x106,4,W,fmul,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x107,4,W,fmul,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x108,4,W,fmul,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x109,4,W,bc,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x10a,4,W,selw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x10b,4,W,ldw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x10c,4,W,stw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x10d,4,W,cmov,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x10e,4,W,fadd,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x10f,4,W,fsub,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x110,4,W,fmul,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x111,4,W,itof,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x112,4,W,ftoi,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x113,4,W,fcvt,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x114,4,W,fcmp,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x115,4,W,addwu,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x116,4,W,subwu,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x117,4,W,negwu,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x118,4,W,abswu,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x119,4,W,cmpwu,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x11a,4,W,pcmpw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x11b,4,W,pcmpf,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x11c,4,W,selp,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x11d,4,W,addkeepw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x11e,4,W,subkeepw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x11f,4,W,fma,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x120,4,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x121,4,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x122,4,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x123,4,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x124,4,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x125,4,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x126,4,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x127,4,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x128,4,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x129,4,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x12a,4,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x12b,4,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x12c,4,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x12d,4,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x12e,4,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x12f,4,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x130,4,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x131,4,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x132,4,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x133,4,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x134,4,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x135,4,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x136,4,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x137,4,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x138,4,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x139,4,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x13a,4,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x13b,4,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x13c,4,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x13d,4,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x13e,4,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x13f,4,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x140,4,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x141,4,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x142,4,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x143,4,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x144,4,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x145,4,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x146,4,W,andw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x147,4,W,orw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x148,4,W,xorw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x149,4,W,notw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x14a,4,W,andnw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x14b,4,W,ornw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x14c,4,W,xnorw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x14d,4,W,shlw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x14e,4,W,shrw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x14f,4,W,sarw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x150,4,unassigned,,inherited hole/reserved,,allocation review pending,
+0x151,4,unassigned,,inherited hole/reserved,,allocation review pending,
+0x152,4,unassigned,,inherited hole/reserved,,allocation review pending,
+0x153,4,unassigned,,inherited hole/reserved,,allocation review pending,
+0x154,4,unassigned,,inherited hole/reserved,,allocation review pending,
+0x155,4,unassigned,,inherited hole/reserved,,allocation review pending,
+0x156,4,unassigned,,inherited hole/reserved,,allocation review pending,
+0x157,4,unassigned,,inherited hole/reserved,,allocation review pending,
+0x158,4,unassigned,,inherited hole/reserved,,allocation review pending,
+0x159,4,unassigned,,inherited hole/reserved,,allocation review pending,
+0x15a,4,unassigned,,inherited hole/reserved,,allocation review pending,
+0x15b,4,unassigned,,inherited hole/reserved,,allocation review pending,
+0x15c,4,unassigned,,inherited hole/reserved,,allocation review pending,
+0x15d,4,unassigned,,inherited hole/reserved,,allocation review pending,
+0x15e,4,unassigned,,inherited hole/reserved,,allocation review pending,
+0x15f,4,unassigned,,inherited hole/reserved,,allocation review pending,
+0x160,4,W,rolw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x161,4,W,rorw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x162,4,W,clzw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x163,4,W,ctzw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x164,4,W,popcntw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x165,4,W,clsw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x166,4,W,revbitw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x167,4,W,revbytew,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x168,4,W,bsetw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x169,4,W,bclrw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x16a,4,W,btogw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x16b,4,W,bgetw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x16c,4,W,btstw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x16d,4,W,masktstw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x16e,4,W,clmullow,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x16f,4,W,clmulhiw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x170,4,W,bdepositw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x171,4,W,bcompressw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x172,4,W,faddpos,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x173,4,W,qmul15,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x174,4,W,fdiv,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x175,4,W,fsqrt,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x176,4,W,funary,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x177,4,W,fbinary,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x178,4,W,qmul15post,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x179,4,W,mullowu,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x17a,4,W,mulhiwu,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x17b,4,W,divwu,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x17c,4,W,remwu,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x17d,4,W,qcmpw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x17e,4,W,movwt,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x17f,4,W,ldsw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x180,6,W,addw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x181,6,W,subw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x182,6,W,negw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x183,6,W,absw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x184,6,W,cmpw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x185,6,W,adcw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x186,6,W,sbbw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x187,6,W,bcm,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x188,6,W,fcmpm,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x189,6,W,pcmpwx,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x18a,6,W,pcmp3w,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x18b,6,W,pcmp3f,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x18c,6,W,pcmp4w,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x18d,6,W,pcmp4f,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x18e,6,W,pcmpcw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x18f,6,W,pcmpcf,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x190,6,W,pbool3,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x191,6,W,pbool2m,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x192,6,W,selm,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x193,6,W,selpat,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x194,6,W,bcmg,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x195,6,W,bcpat,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x196,6,W,pchainw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x197,6,W,pchainf,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x198,6,W,bitguardw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x199,6,W,addpostx,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x19a,6,W,subpostx,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x19b,6,W,bfextw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x19c,6,W,bfinsw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x19d,6,W,fshw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x19e,6,W,log3w,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x19f,6,W,addgp,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x1a0,6,R,,inherited,,R semantic/name/variant review pending,inherited header occupancy
+0x1a1,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1a2,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1a3,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1a4,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1a5,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1a6,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1a7,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1a8,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1a9,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1aa,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1ab,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1ac,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1ad,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1ae,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1af,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1b0,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1b1,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1b2,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1b3,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1b4,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1b5,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1b6,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1b7,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1b8,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1b9,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1ba,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1bb,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1bc,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1bd,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1be,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1bf,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1c0,6,W,subgp,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x1c1,6,W,neggp,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x1c2,6,W,absgp,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x1c3,6,W,addpostcmp,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x1c4,6,W,subpostcmp,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x1c5,6,W,negpostcmp,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x1c6,6,W,abspostcmp,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x1c7,6,W,fmulpost,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x1c8,6,W,ffused,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x1c9,6,W,faddpost,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x1ca,6,W,mullogp,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x1cb,6,W,mulhigp,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x1cc,6,W,divgp,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x1cd,6,W,remgp,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x1ce,6,W,faddgp,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x1cf,6,W,fsubgp,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x1d0,6,W,fmulgp,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x1d1,6,W,fdivgp,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x1d2,6,W,fsqrtgp,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x1d3,6,W,frecipgp,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x1d4,6,W,frsqrtgp,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x1d5,6,W,movpostw,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x1d6,6,W,fmovpost,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x1d7,6,W,qmovpost,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x1d8,6,W,qmulgp,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x1d9,6,W,qdivgp,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x1da,6,W,ldwx,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x1db,6,W,stwx,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x1dc,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1dd,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1de,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1df,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1e0,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1e1,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1e2,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1e3,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1e4,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1e5,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1e6,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1e7,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1e8,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1e9,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1ea,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1eb,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1ec,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1ed,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1ee,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1ef,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1f0,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1f1,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1f2,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1f3,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1f4,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1f5,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1f6,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1f7,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1f8,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1f9,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1fa,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1fb,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1fc,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1fd,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1fe,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x1ff,6,unassigned,,inherited hole/reserved,,allocation review pending,
+0x200,8,W,fmamix,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x201,8,W,addgc,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x202,8,W,subgc,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x203,8,W,neggc,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x204,8,W,absgc,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x205,8,W,mullogc,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x206,8,W,mulhigc,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x207,8,W,divgc,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x208,8,W,remgc,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x209,8,W,faddgc,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x20a,8,W,fsubgc,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x20b,8,W,fmulgc,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x20c,8,W,fdivgc,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x20d,8,W,fsqrtgc,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x20e,8,W,frecipgc,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x20f,8,W,frsqrtgc,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x210,8,W,qmulgc,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x211,8,W,qdivgc,inherited,,W semantic/format review pending,inherited remapped occupancy and width
+0x212,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x213,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x214,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x215,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x216,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x217,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x218,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x219,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x21a,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x21b,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x21c,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x21d,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x21e,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x21f,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x220,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x221,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x222,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x223,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x224,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x225,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x226,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x227,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x228,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x229,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x22a,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x22b,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x22c,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x22d,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x22e,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x22f,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x230,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x231,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x232,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x233,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x234,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x235,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x236,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x237,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x238,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x239,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x23a,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x23b,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x23c,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x23d,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x23e,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x23f,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x240,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x241,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x242,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x243,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x244,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x245,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x246,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x247,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x248,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x249,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x24a,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x24b,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x24c,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x24d,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x24e,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x24f,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x250,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x251,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x252,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x253,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x254,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x255,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x256,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x257,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x258,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x259,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x25a,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x25b,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x25c,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x25d,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x25e,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x25f,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x260,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x261,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x262,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x263,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x264,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x265,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x266,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x267,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x268,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x269,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x26a,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x26b,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x26c,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x26d,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x26e,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x26f,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x270,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x271,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x272,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x273,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x274,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x275,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x276,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x277,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x278,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x279,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x27a,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x27b,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x27c,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x27d,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x27e,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x27f,8,unassigned,,inherited hole/reserved,,allocation review pending,
+0x280,4,V,ADDV,core,A:5 B:5 D:5 W:2 S:1 SAT:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x281,4,V,SUBV,core,A:5 B:5 D:5 W:2 S:1 SAT:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x282,4,V,MULV,core,A:5 B:5 D:5 W:2 S:1 SAT:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x283,4,V,MULHIV,core,A:5 B:5 D:5 W:2 S:1 SAT:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x284,4,V,DIVV,core,A:5 B:5 D:5 W:2 S:1 SAT:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x285,4,V,REMV,core,A:5 B:5 D:5 W:2 S:1 SAT:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x286,4,V,MINV,core,A:5 B:5 D:5 W:2 S:1 SAT:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x287,4,V,MAXV,core,A:5 B:5 D:5 W:2 S:1 SAT:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x288,4,V,ABDIFFV,core,A:5 B:5 D:5 W:2 S:1 SAT:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x289,4,V,NEGV,core,A:5 D:5 W:2 S:1 SAT:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x28a,4,V,ABSV,core,A:5 D:5 W:2 S:1 SAT:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x28b,4,V,AVGV,candidate,A:5 B:5 D:5 W:2 S:1 ROUND:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x28c,4,V,MULLV,core,A:5 B:5 D:5 W:2 AS:1 BS:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x28d,4,V,MULHV,core,A:5 B:5 D:5 W:2 AS:1 BS:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x28e,4,V,FADDV,core,A:5 B:5 D:5 FMT:2 RM:3,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x28f,4,V,FSUBV,core,A:5 B:5 D:5 FMT:2 RM:3,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x290,4,V,FMULV,core,A:5 B:5 D:5 FMT:2 RM:3,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x291,4,V,FDIVV,core,A:5 B:5 D:5 FMT:2 RM:3,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x292,4,V,FMINV,core,A:5 B:5 D:5 FMT:2 RM:3,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x293,4,V,FMAXV,core,A:5 B:5 D:5 FMT:2 RM:3,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x294,4,V,FREMV,core,A:5 B:5 D:5 FMT:2 RM:3,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x295,4,V,FMODV,core,A:5 B:5 D:5 FMT:2 RM:3,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x296,4,V,FSQRTV,core,A:5 D:5 FMT:2 RM:3,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x297,4,V,FNEGV,core,A:5 D:5 FMT:2 RM:3,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x298,4,V,FABSV,core,A:5 D:5 FMT:2 RM:3,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x299,4,V,FROUNDV,core,A:5 D:5 FMT:2 RM:3,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x29a,4,V,FRECIPV,core,A:5 D:5 FMT:2 RM:3,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x29b,4,V,FRSQRTV,core,A:5 D:5 FMT:2 RM:3,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x29c,4,V,QMUL15V,core,A:5 B:5 D:5 SAT:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x29d,4,V,ITOFV,core,A:5 D:5 SW:2 DF:2 S:1 HALF:1 RM:3,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x29e,4,V,FTOIV,core,A:5 D:5 SF:2 DW:2 S:1 HALF:1 RM:3 SAT:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x29f,4,V,FCVTV,core,A:5 D:5 SF:2 DF:2 HALF:1 RM:3,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2a0,4,V,EXTLV,core,A:5 D:5 W:2 S:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2a1,4,V,EXTHV,core,A:5 D:5 W:2 S:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2a2,4,V,PACKV,core,A:5 B:5 D:5 W:2 AS:1 DS:1 SAT:1 ROUND:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2a3,4,V,ANDV,core,A:5 B:5 D:5 W:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2a4,4,V,ORV,core,A:5 B:5 D:5 W:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2a5,4,V,XORV,core,A:5 B:5 D:5 W:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2a6,4,V,ANDNV,core,A:5 B:5 D:5 W:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2a7,4,V,ORNV,core,A:5 B:5 D:5 W:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2a8,4,V,XNORV,core,A:5 B:5 D:5 W:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2a9,4,V,NOTV,core,A:5 D:5 W:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2aa,4,V,SHLV,core,A:5 B:5 D:5 W:2 CM:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2ab,4,V,SHRV,core,A:5 B:5 D:5 W:2 CM:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2ac,4,V,SARV,core,A:5 B:5 D:5 W:2 CM:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2ad,4,V,ROLV,core,A:5 B:5 D:5 W:2 CM:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2ae,4,V,RORV,core,A:5 B:5 D:5 W:2 CM:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2af,4,V,SHLIV,core,A:5 D:5 W:2 COUNT:6,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2b0,4,V,SHRIV,core,A:5 D:5 W:2 COUNT:6,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2b1,4,V,SARIV,core,A:5 D:5 W:2 COUNT:6,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2b2,4,V,ROLIV,core,A:5 D:5 W:2 COUNT:6,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2b3,4,V,RORIV,core,A:5 D:5 W:2 COUNT:6,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2b4,4,V,POPCNTV,core,A:5 D:5 W:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2b5,4,V,CLZV,core,A:5 D:5 W:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2b6,4,V,CTZV,core,A:5 D:5 W:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2b7,4,V,CLSV,core,A:5 D:5 W:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2b8,4,V,REVBITV,core,A:5 D:5 W:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2b9,4,V,REVBYTEV,core,A:5 D:5 W:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2ba,4,V,BSETV,core,A:5 B:5 D:5 W:2 CM:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2bb,4,V,BCLRV,core,A:5 B:5 D:5 W:2 CM:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2bc,4,V,BTOGV,core,A:5 B:5 D:5 W:2 CM:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2bd,4,V,BGETV,core,A:5 B:5 D:5 W:2 CM:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2be,4,V,BTESTV,core,A:5 B:5 D:5 W:2 TEST:2 BANK:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2bf,4,V,MASKTESTV,core,A:5 B:5 D:5 W:2 TEST:2 BANK:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2c0,4,V,CLMULV,candidate,A:5 B:5 D:5 W:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2c1,4,V,CLMULHIV,candidate,A:5 B:5 D:5 W:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2c2,4,V,BDEPOSITV,candidate,A:5 B:5 D:5 W:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2c3,4,V,BCOMPRESSV,candidate,A:5 B:5 D:5 W:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2c4,4,V,MOVV,core,A:5 D:5,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2c5,4,V,RV,core,A:5 D:5 W:2 MODE:3 INDEX:5 SIGN:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2c6,4,V,VR,core,A:5 D:5 W:2 MODE:3 INDEX:5 SIGN:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2c7,4,V,WV,core,A:5 D:5 W:2 MODE:3 INDEX:5 SIGN:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2c8,4,V,VW,core,A:5 D:5 W:2 MODE:3 INDEX:5 SIGN:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2c9,4,V,SPLATV,core,A:5 D:5 W:2 INDEX:5,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2ca,4,V,ZIPLV,core,A:5 B:5 D:5 W:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2cb,4,V,ZIPHV,core,A:5 B:5 D:5 W:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2cc,4,V,UZPEV,core,A:5 B:5 D:5 W:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2cd,4,V,UZPOV,core,A:5 B:5 D:5 W:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2ce,4,V,TRNEV,core,A:5 B:5 D:5 W:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2cf,4,V,TRNOV,core,A:5 B:5 D:5 W:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2d0,4,V,JOINLV,core,A:5 B:5 D:5 W:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2d1,4,V,JOINHV,core,A:5 B:5 D:5 W:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2d2,4,V,ALIGNV,core,A:5 B:5 D:5 OFF:5,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2d3,4,V,REVERSEV,core,A:5 D:5 W:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2d4,4,V,ROTLANEV,core,A:5 D:5 W:2 INDEX:5,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2d5,4,V,SHUFFLEV,core,A:5 D:5 W:2 IMM:8,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2d6,4,V,PERMV,core,A:5 B:5 D:5 W:2 OOR:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2d7,4,V,TBLV,core,A:5 B:5 D:5 W:2 OOR:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2d8,4,V,PREFIXV,candidate,A:5 D:5 W:2 S:1 OP:2 EXCL:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2d9,4,V,CMPV.R,core,A:5 B:5 D:5 W:2 S:1 REL:3,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2da,4,V,CMPV.W,core,A:5 B:5 D:5 W:2 S:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2db,4,V,FCMPV.R,core,A:5 B:5 D:5 FMT:2 REL:4,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2dc,4,V,FCMPV.W,core,A:5 B:5 D:5 FMT:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2dd,4,V,MTEST,core,A:5 D:5 W:2 SEL:4 INV:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2de,4,V,MEXPAND,core,A:5 D:5 W:2 PAT:4,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2df,4,V,MASKFILLV,core,A:5 D:5 W:2 K:1 SEL:4 INV:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2e0,4,V,MASKGETV,core,A:5 D:5 W:2 MODE:2 BIT:6,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2e1,4,V,ANYV,core,A:5 C:3 W:2 K:1 SEL:4 INV:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2e2,4,V,ALLV,core,A:5 C:3 W:2 K:1 SEL:4 INV:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2e3,4,V,NONEV,core,A:5 C:3 W:2 K:1 SEL:4 INV:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2e4,4,V,COUNTMASKV,core,A:5 D:5 W:2 K:1 SEL:4 INV:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2e5,4,V,FIRSTMASKV,core,A:5 D:5 W:2 K:1 SEL:4 INV:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2e6,4,V,LASTMASKV,core,A:5 D:5 W:2 K:1 SEL:4 INV:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2e7,4,V,NEGV.RESP,core,A:5 D:5 W:2 S:1 SAT:1 WD:5 G:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2e8,4,V,ABSV.RESP,core,A:5 D:5 W:2 S:1 SAT:1 WD:5 G:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2e9,4,V,QMUL15V.POST,core,A:5 B:5 D:5 SAT:1 ACT:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2ea,4,V,PAIRADDV,core,A:5 B:5 D:5 W:2 S:1 SAT:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2eb,4,V,PAIRMINV,core,A:5 B:5 D:5 W:2 S:1 SAT:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2ec,4,V,PAIRMAXV,core,A:5 B:5 D:5 W:2 S:1 SAT:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2ed,4,V,WPAIRADDV,core,A:5 D:5 W:2 S:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2ee,4,V,FPAIRADDV,core,A:5 B:5 D:5 FMT:2 RM:3,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2ef,4,V,FPAIRMINV,core,A:5 B:5 D:5 FMT:2 RM:3,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2f0,4,V,FPAIRMAXV,core,A:5 B:5 D:5 FMT:2 RM:3,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2f1,4,V,SUMV,core,A:5 D:5 W:2 S:1 SAT:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2f2,4,V,MINREDV,core,A:5 D:5 W:2 S:1 SAT:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2f3,4,V,MAXREDV,core,A:5 D:5 W:2 S:1 SAT:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2f4,4,V,ANDREDV,core,A:5 D:5 W:2 S:1 SAT:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2f5,4,V,ORREDV,core,A:5 D:5 W:2 S:1 SAT:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2f6,4,V,XORREDV,core,A:5 D:5 W:2 S:1 SAT:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2f7,4,V,POPCNTREDV,core,A:5 D:5 W:2 S:1 SAT:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2f8,4,V,DOTREDV,core,A:5 B:5 D:5 W:2 AS:1 BS:1 SAT:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2f9,4,V,SADREDV,core,A:5 B:5 D:5 W:2 AS:1 BS:1 SAT:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2fa,4,V,FSUMV,core,A:5 D:5 SF:2 DF:2 RM:3,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2fb,4,V,FMINREDV,core,A:5 D:5 SF:2 DF:2 RM:3,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2fc,4,V,FMAXREDV,core,A:5 D:5 SF:2 DF:2 RM:3,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2fd,4,V,LDV,core,BASE:5 D:5 DISP:11,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2fe,4,V,STV,core,BASE:5 D:5 DISP:11,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x2ff,4,V,LDSPLATV,core,BASE:5 D:5 W:2 DISP:9,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x300,6,V,ADCV,candidate,A:5 B:5 D:5 M:5 W:2 S:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x301,6,V,SBBV,candidate,A:5 B:5 D:5 M:5 W:2 S:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x302,6,V,MACV,core,A:5 B:5 E:5 D:5 W:2 S:1 SAT:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x303,6,V,MACLV,core,A:5 B:5 E:5 D:5 W:2 AS:1 BS:1 SAT:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x304,6,V,MACHV,core,A:5 B:5 E:5 D:5 W:2 AS:1 BS:1 SAT:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x305,6,V,DOTV,core,A:5 B:5 E:5 D:5 W:2 AS:1 BS:1 GROUP:2 SAT:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x306,6,V,FMAV,core,A:5 B:5 E:5 D:5 FMT:2 RM:3 SIGNS:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x307,6,V,FMALV,core,A:5 B:5 E:5 D:5 SF:2 DF:2 RM:3 SIGNS:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x308,6,V,FMAHV,core,A:5 B:5 E:5 D:5 SF:2 DF:2 RM:3 SIGNS:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x309,6,V,FDOTV,candidate,A:5 B:5 E:5 D:5 SF:2 DF:2 GROUP:2 RM:3,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x30a,6,V,QMULV,core,A:5 B:5 D:5 QT:8 RM:3 SAT:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x30b,6,V,QDIVV,core,A:5 B:5 D:5 QT:8 RM:3 SAT:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x30c,6,V,QMACV,core,A:5 B:5 E:5 D:5 QT:8 RM:3 SAT:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x30d,6,V,QRESCALEV,core,A:5 D:5 W:2 SF:6 DF:6 RM:3 SAT:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x30e,6,V,QPACKV,core,A:5 B:5 D:5 SW:2 SF:6 DF:6 RM:3 SAT:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x30f,6,V,RSHRPACKV,core,A:5 B:5 D:5 W:2 AS:1 DS:1 SAT:1 COUNT:6 RM:3,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x310,6,V,LOG3V,core,A:5 B:5 E:5 D:5 TRUTH:8,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x311,6,V,FSHV,core,A:5 B:5 E:5 D:5 W:2 DIR:1 CM:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x312,6,V,RSHRV,core,A:5 B:5 D:5 W:2 S:1 CM:2 RM:3,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x313,6,V,RSHRIV,core,A:5 D:5 W:2 S:1 COUNT:6 RM:3,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x314,6,V,BFEXTV,candidate,A:5 D:5 W:2 START:6 LEN:7 S:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x315,6,V,BFINSV,candidate,A:5 B:5 D:5 W:2 START:6 LEN:7,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x316,6,V,INSERTV,core,A:5 B:5 D:5 W:2 INDEX:5 BANK:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x317,6,V,EXCHV,core,A:5 D:5 W:2 I:5 J:5,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x318,6,V,PERM2V,core,A:5 B:5 E:5 D:5 W:2 OOR:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x319,6,V,COMPRESSV,candidate,A:5 B:5 D:5 M:5 W:2 Z:1 K:1 SEL:4,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x31a,6,V,EXPANDV,candidate,A:5 B:5 D:5 M:5 W:2 Z:1 K:1 SEL:4,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x31b,6,V,QCMPV.R,core,A:5 B:5 D:5 QT:8 REL:3,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x31c,6,V,QCMPV.W,core,A:5 B:5 D:5 QT:8,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x31d,6,V,CMP3V.R,core,A:5 B:5 E:5 D:5 W:2 S:1 R1:3 R2:3 TRUTH:4 ADJ:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x31e,6,V,CMP3V.W,core,A:5 B:5 E:5 D:5 W:2 S:1 R1:3 R2:3 TRUTH:4 ADJ:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x31f,6,V,FCMP3V.R,core,A:5 B:5 E:5 D:5 FMT:2 R1:4 R2:4 TRUTH:4 ADJ:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x320,6,V,FCMP3V.W,core,A:5 B:5 E:5 D:5 FMT:2 R1:4 R2:4 TRUTH:4 ADJ:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x321,6,V,PCHAINV.R,core,A:5 B:5 E:5 F:5 D:5 W:2 S:1 REL:3,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x322,6,V,PCHAINV.W,core,A:5 B:5 E:5 F:5 D:5 W:2 S:1 REL:3,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x323,6,V,FPCHAINV.R,core,A:5 B:5 E:5 F:5 D:5 FMT:2 REL:4,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x324,6,V,FPCHAINV.W,core,A:5 B:5 E:5 F:5 D:5 FMT:2 REL:4,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x325,6,V,CMPCV.R,core,A:5 B:5 M:5 D:5 W:2 S:1 REL:3 K:1 SEL:4 TRUTH:4,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x326,6,V,CMPCV.W,core,A:5 B:5 M:5 D:5 W:2 S:1 REL:3 K:1 SEL:4 TRUTH:4,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x327,6,V,FCMPCV.R,core,A:5 B:5 M:5 D:5 FMT:2 REL:4 K:1 SEL:4 TRUTH:4,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x328,6,V,FCMPCV.W,core,A:5 B:5 M:5 D:5 FMT:2 REL:4 K:1 SEL:4 TRUTH:4,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x329,6,V,SELECTV.R,core,A:5 B:5 D:5 M:5 W:2 INV:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x32a,6,V,SELECTV.W,core,A:5 B:5 D:5 M:5 W:2 SEL:4 INV:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x32b,6,V,SELECTPATV,core,A:5 B:5 D:5 M:5 W:2 CARE:4 EXPECT:4 INV:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x32c,6,V,ADDV.RESP,core,A:5 B:5 D:5 W:2 S:1 SAT:1 WD:5 G:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x32d,6,V,SUBV.RESP,core,A:5 B:5 D:5 W:2 S:1 SAT:1 WD:5 G:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x32e,6,V,MULV.RESP,core,A:5 B:5 D:5 W:2 S:1 SAT:1 WD:5 G:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x32f,6,V,MULHIV.RESP,core,A:5 B:5 D:5 W:2 S:1 SAT:1 WD:5 G:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x330,6,V,DIVV.RESP,core,A:5 B:5 D:5 W:2 S:1 SAT:1 WD:5 G:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x331,6,V,REMV.RESP,core,A:5 B:5 D:5 W:2 S:1 SAT:1 WD:5 G:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x332,6,V,FADDV.RESP,core,A:5 B:5 D:5 FMT:2 RM:3 WD:5 G:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x333,6,V,FSUBV.RESP,core,A:5 B:5 D:5 FMT:2 RM:3 WD:5 G:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x334,6,V,FMULV.RESP,core,A:5 B:5 D:5 FMT:2 RM:3 WD:5 G:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x335,6,V,FDIVV.RESP,core,A:5 B:5 D:5 FMT:2 RM:3 WD:5 G:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x336,6,V,FSQRTV.RESP,core,A:5 D:5 FMT:2 RM:3 WD:5 G:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x337,6,V,FRECIPV.RESP,core,A:5 D:5 FMT:2 RM:3 WD:5 G:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x338,6,V,FRSQRTV.RESP,core,A:5 D:5 FMT:2 RM:3 WD:5 G:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x339,6,V,FMAV.RESP,core,A:5 B:5 E:5 D:5 FMT:2 RM:3 SIGNS:2 WD:5 G:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x33a,6,V,QMULV.RESP,core,A:5 B:5 D:5 QT:8 RM:3 SAT:1 WD:5 G:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x33b,6,V,QDIVV.RESP,core,A:5 B:5 D:5 QT:8 RM:3 SAT:1 WD:5 G:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x33c,6,V,ADDV.GP,core,A:5 B:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 P:2 INV:1 Z:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x33d,6,V,SUBV.GP,core,A:5 B:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 P:2 INV:1 Z:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x33e,6,V,MULV.GP,core,A:5 B:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 P:2 INV:1 Z:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x33f,6,V,MULHIV.GP,core,A:5 B:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 P:2 INV:1 Z:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x340,6,V,DIVV.GP,core,A:5 B:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 P:2 INV:1 Z:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x341,6,V,REMV.GP,core,A:5 B:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 P:2 INV:1 Z:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x342,6,V,MINV.GP,core,A:5 B:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 P:2 INV:1 Z:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x343,6,V,MAXV.GP,core,A:5 B:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 P:2 INV:1 Z:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x344,6,V,NEGV.GP,core,A:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 P:2 INV:1 Z:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x345,6,V,ABSV.GP,core,A:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 P:2 INV:1 Z:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x346,6,V,FADDV.GP,core,A:5 B:5 D:5 FMT:2 RM:3 M:5 X:5 K:1 P:2 INV:1 Z:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x347,6,V,FSUBV.GP,core,A:5 B:5 D:5 FMT:2 RM:3 M:5 X:5 K:1 P:2 INV:1 Z:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x348,6,V,FMULV.GP,core,A:5 B:5 D:5 FMT:2 RM:3 M:5 X:5 K:1 P:2 INV:1 Z:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x349,6,V,FDIVV.GP,core,A:5 B:5 D:5 FMT:2 RM:3 M:5 X:5 K:1 P:2 INV:1 Z:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x34a,6,V,FMINV.GP,core,A:5 B:5 D:5 FMT:2 RM:3 M:5 X:5 K:1 P:2 INV:1 Z:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x34b,6,V,FMAXV.GP,core,A:5 B:5 D:5 FMT:2 RM:3 M:5 X:5 K:1 P:2 INV:1 Z:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x34c,6,V,FSQRTV.GP,core,A:5 D:5 FMT:2 RM:3 M:5 X:5 K:1 P:2 INV:1 Z:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x34d,6,V,FRECIPV.GP,core,A:5 D:5 FMT:2 RM:3 M:5 X:5 K:1 P:2 INV:1 Z:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x34e,6,V,FRSQRTV.GP,core,A:5 D:5 FMT:2 RM:3 M:5 X:5 K:1 P:2 INV:1 Z:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x34f,6,V,BITV.GP,core,A:5 B:5 D:5 W:2 OP:5 M:5 X:5 K:1 P:2 INV:1 Z:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x350,6,V,ADDV.POST,core,A:5 B:5 D:5 W:2 S:1 SAT:1 F:5 SEL:6 ACT:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x351,6,V,ADDV.POSTCMP,core,A:5 B:5 D:5 W:2 S:1 SAT:1 F:5 EBOUND:5 REL:3 ACT:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x352,6,V,SUBV.POST,core,A:5 B:5 D:5 W:2 S:1 SAT:1 F:5 SEL:6 ACT:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x353,6,V,SUBV.POSTCMP,core,A:5 B:5 D:5 W:2 S:1 SAT:1 F:5 EBOUND:5 REL:3 ACT:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x354,6,V,MULV.POST,core,A:5 B:5 D:5 W:2 S:1 SAT:1 F:5 SEL:6 ACT:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x355,6,V,MULV.POSTCMP,core,A:5 B:5 D:5 W:2 S:1 SAT:1 F:5 EBOUND:5 REL:3 ACT:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x356,6,V,NEGV.POST,core,A:5 D:5 W:2 S:1 SAT:1 F:5 SEL:6 ACT:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x357,6,V,NEGV.POSTCMP,core,A:5 D:5 W:2 S:1 SAT:1 F:5 EBOUND:5 REL:3 ACT:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x358,6,V,ABSV.POST,core,A:5 D:5 W:2 S:1 SAT:1 F:5 SEL:6 ACT:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x359,6,V,ABSV.POSTCMP,core,A:5 D:5 W:2 S:1 SAT:1 F:5 EBOUND:5 REL:3 ACT:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x35a,6,V,FADDV.POST,core,A:5 B:5 D:5 FMT:2 RM:3 F:5 SEL:6 ACT:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x35b,6,V,FADDV.POSTCMP,core,A:5 B:5 D:5 FMT:2 RM:3 F:5 EBOUND:5 REL:4 ACT:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x35c,6,V,FSUBV.POST,core,A:5 B:5 D:5 FMT:2 RM:3 F:5 SEL:6 ACT:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x35d,6,V,FSUBV.POSTCMP,core,A:5 B:5 D:5 FMT:2 RM:3 F:5 EBOUND:5 REL:4 ACT:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x35e,6,V,FMULV.POST,core,A:5 B:5 D:5 FMT:2 RM:3 F:5 SEL:6 ACT:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x35f,6,V,FMULV.POSTCMP,core,A:5 B:5 D:5 FMT:2 RM:3 F:5 EBOUND:5 REL:4 ACT:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x360,6,V,FNEGV.POST,core,A:5 D:5 FMT:2 RM:3 F:5 SEL:6 ACT:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x361,6,V,FNEGV.POSTCMP,core,A:5 D:5 FMT:2 RM:3 F:5 EBOUND:5 REL:4 ACT:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x362,6,V,FABSV.POST,core,A:5 D:5 FMT:2 RM:3 F:5 SEL:6 ACT:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x363,6,V,FABSV.POSTCMP,core,A:5 D:5 FMT:2 RM:3 F:5 EBOUND:5 REL:4 ACT:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x364,6,V,MOVV.POST,core,A:5 D:5 W:2 S:1 SAT:1 F:5 SEL:6 ACT:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x365,6,V,MOVV.POSTCMP,core,A:5 D:5 W:2 S:1 SAT:1 F:5 EBOUND:5 REL:3 ACT:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x366,6,V,FMOVV.POST,core,A:5 D:5 FMT:2 F:5 SEL:6 ACT:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x367,6,V,FMOVV.POSTCMP,core,A:5 D:5 FMT:2 F:5 EBOUND:5 REL:4 ACT:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x368,6,V,QMOVV.POST,core,A:5 D:5 QT:8 F:5 SEL:6 ACT:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x369,6,V,QMOVV.POSTCMP,core,A:5 D:5 QT:8 F:5 EBOUND:5 REL:3 ACT:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x36a,6,V,FDOTREDV,core,A:5 B:5 D:5 SF:2 DF:2 RM:3 FUSED:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x36b,6,V,LDLANEV,core,BASE:5 A:5 D:5 W:2 INDEX:5 DISP:9,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x36c,6,V,STLANEV,core,BASE:5 A:5 W:2 INDEX:5 DISP:9,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x36d,6,V,LDV.MR,core,BASE:5 D:5 M:5 X:5 W:2 DISP:9 INV:1 Z:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x36e,6,V,STV.MR,core,BASE:5 A:5 M:5 W:2 DISP:9 INV:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x36f,6,V,LDV.MW,core,BASE:5 D:5 M:5 X:5 W:2 DISP:9 INV:1 Z:1 SEL:4,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x370,6,V,STV.MW,core,BASE:5 A:5 M:5 W:2 DISP:9 INV:1 SEL:4,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x371,6,V,GATHERV,candidate,BASE:5 I:5 D:5 M:5 W:2 SCALE:2 K:1 SEL:4 INV:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x372,6,V,SCATTERV,candidate,BASE:5 I:5 D:5 M:5 W:2 SCALE:2 K:1 SEL:4 INV:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x373,6,V,COMPRESSSTOREV,candidate,BASE:5 D:5 M:5 W:2 DISP:9 K:1 SEL:4 INV:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x374,6,V,EXPANDLOADV,candidate,BASE:5 D:5 M:5 W:2 DISP:9 K:1 SEL:4 INV:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x375,6,V,CMPIV.R,core,A:5 D:5 W:2 S:1 REL:3 IMM:16,provisional - semantic/assembler/RTL review pending,encoded packet field/framing; immediate value/legality subset
+0x376,6,V,CMPIV.W,core,A:5 D:5 W:2 S:1 IMM:16,provisional - semantic/assembler/RTL review pending,encoded packet field/framing; immediate value/legality subset
+0x377,6,V,FSHIV,core,A:5 B:5 D:5 W:2 DIR:1 COUNT:6,provisional - semantic/assembler/RTL review pending,encoded packet field/framing; immediate value/legality subset
+0x378,6,V,FMAV.S,core,A:5 B:5 E:5 D:5 FMT:2 RM:3 SIGNS:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing; value/legality subset
+0x379,6,V,FMULV.L,core,A:5 B:5 D:5 FMT:2 RM:3 INDEX:5,provisional - semantic/assembler/RTL review pending,encoded packet field/framing; value/legality subset
+0x37a,6,V,FMAV.L,core,A:5 B:5 E:5 D:5 FMT:2 RM:3 SIGNS:2 INDEX:5,provisional - semantic/assembler/RTL review pending,encoded packet field/framing; value/legality subset
+0x37b,6,V,INTERSECTV.R,candidate,A:5 B:5 E:5 D:5 W:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing; value/legality subset
+0x37c,6,V,CLAMPV,candidate,A:5 B:5 E:5 D:5 W:2 S:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing; value/legality subset
+0x37d,6,V,FCLAMPV,candidate,A:5 B:5 E:5 D:5 FMT:2 NAN:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing; value/legality subset
+0x37e,6,V,SADGROUPV,candidate,A:5 B:5 D:5 W:2 AS:1 BS:1 GROUP:2 DW:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing; value/legality subset
+0x37f,6,V,VINSX,core,A:5 B:5 I:5 D:5 W:2 BANK:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing; value/legality subset
+0x380,8,V,CMP4V.R,core,A:5 B:5 E:5 F:5 D:5 W:2 S:1 R1:3 R2:3 TRUTH:4,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x381,8,V,CMP4V.W,core,A:5 B:5 E:5 F:5 D:5 W:2 S:1 R1:3 R2:3 TRUTH:4,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x382,8,V,FCMP4V.R,core,A:5 B:5 E:5 F:5 D:5 FMT:2 R1:4 R2:4 TRUTH:4,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x383,8,V,FCMP4V.W,core,A:5 B:5 E:5 F:5 D:5 FMT:2 R1:4 R2:4 TRUTH:4,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x384,8,V,QMACV.RESP,core,A:5 B:5 E:5 D:5 QT:8 RM:3 SAT:1 WD:5 G:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x385,8,V,ADDV.GC,core,A:5 B:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2 WE:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x386,8,V,SUBV.GC,core,A:5 B:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2 WE:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x387,8,V,MULV.GC,core,A:5 B:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2 WE:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x388,8,V,MULHIV.GC,core,A:5 B:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2 WE:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x389,8,V,DIVV.GC,core,A:5 B:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2 WE:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x38a,8,V,REMV.GC,core,A:5 B:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2 WE:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x38b,8,V,MINV.GC,core,A:5 B:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2 WE:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x38c,8,V,MAXV.GC,core,A:5 B:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2 WE:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x38d,8,V,NEGV.GC,core,A:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2 WE:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x38e,8,V,ABSV.GC,core,A:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2 WE:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x38f,8,V,MACV.GP,core,A:5 B:5 E:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 P:2 INV:1 Z:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x390,8,V,MACV.GC,core,A:5 B:5 E:5 D:5 W:2 S:1 SAT:1 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2 WE:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x391,8,V,FADDV.GC,core,A:5 B:5 D:5 FMT:2 RM:3 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2 WE:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x392,8,V,FSUBV.GC,core,A:5 B:5 D:5 FMT:2 RM:3 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2 WE:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x393,8,V,FMULV.GC,core,A:5 B:5 D:5 FMT:2 RM:3 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2 WE:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x394,8,V,FDIVV.GC,core,A:5 B:5 D:5 FMT:2 RM:3 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2 WE:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x395,8,V,FMINV.GC,core,A:5 B:5 D:5 FMT:2 RM:3 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2 WE:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x396,8,V,FMAXV.GC,core,A:5 B:5 D:5 FMT:2 RM:3 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2 WE:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x397,8,V,FSQRTV.GC,core,A:5 D:5 FMT:2 RM:3 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2 WE:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x398,8,V,FRECIPV.GC,core,A:5 D:5 FMT:2 RM:3 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2 WE:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x399,8,V,FRSQRTV.GC,core,A:5 D:5 FMT:2 RM:3 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2 WE:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x39a,8,V,FMAV.GP,core,A:5 B:5 E:5 D:5 FMT:2 RM:3 SIGNS:2 M:5 X:5 K:1 P:2 INV:1 Z:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x39b,8,V,FMAV.GC,core,A:5 B:5 E:5 D:5 FMT:2 RM:3 SIGNS:2 M:5 X:5 K:1 SEL:6 INV:1 Z:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x39c,8,V,FMAV.GCR,core,A:5 B:5 E:5 D:5 FMT:2 RM:3 SIGNS:2 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x39d,8,V,QMULV.GP,core,A:5 B:5 D:5 QT:8 RM:3 SAT:1 M:5 X:5 K:1 P:2 INV:1 Z:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x39e,8,V,QMULV.GC,core,A:5 B:5 D:5 QT:8 RM:3 SAT:1 M:5 X:5 K:1 SEL:6 INV:1 Z:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x39f,8,V,QMULV.GCR,core,A:5 B:5 D:5 QT:8 RM:3 SAT:1 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x3a0,8,V,QDIVV.GP,core,A:5 B:5 D:5 QT:8 RM:3 SAT:1 M:5 X:5 K:1 P:2 INV:1 Z:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x3a1,8,V,QDIVV.GC,core,A:5 B:5 D:5 QT:8 RM:3 SAT:1 M:5 X:5 K:1 SEL:6 INV:1 Z:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x3a2,8,V,QDIVV.GCR,core,A:5 B:5 D:5 QT:8 RM:3 SAT:1 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x3a3,8,V,QMACV.GP,core,A:5 B:5 E:5 D:5 QT:8 RM:3 SAT:1 M:5 X:5 K:1 P:2 INV:1 Z:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x3a4,8,V,QMACV.GC,core,A:5 B:5 E:5 D:5 QT:8 RM:3 SAT:1 M:5 X:5 K:1 SEL:6 INV:1 Z:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x3a5,8,V,BITV.GC,core,A:5 B:5 D:5 W:2 OP:5 M:5 X:5 K:1 SEL:6 INV:1 Z:1 WD:5 G:2 WE:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x3a6,8,V,FMAV.POST,core,A:5 B:5 E:5 D:5 FMT:2 RM:3 SIGNS:2 F:5 SEL:6 ACT:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x3a7,8,V,FMAV.POSTCMP,core,A:5 B:5 E:5 D:5 FMT:2 RM:3 SIGNS:2 F:5 EBOUND:5 REL:4 ACT:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x3a8,8,V,QMULV.POST,core,A:5 B:5 D:5 QT:8 RM:3 SAT:1 F:5 SEL:6 ACT:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x3a9,8,V,QMULV.POSTCMP,core,A:5 B:5 D:5 QT:8 RM:3 SAT:1 F:5 EBOUND:5 REL:3 ACT:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x3aa,8,V,QDIVV.POST,core,A:5 B:5 D:5 QT:8 RM:3 SAT:1 F:5 SEL:6 ACT:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x3ab,8,V,QDIVV.POSTCMP,core,A:5 B:5 D:5 QT:8 RM:3 SAT:1 F:5 EBOUND:5 REL:3 ACT:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x3ac,8,V,QMACV.POST,core,A:5 B:5 E:5 D:5 QT:8 RM:3 SAT:1 F:5 SEL:6 ACT:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x3ad,8,V,QMACV.POSTCMP,core,A:5 B:5 E:5 D:5 QT:8 RM:3 SAT:1 F:5 EBOUND:5 REL:3 ACT:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing
+0x3ae,8,unassigned,,V family hole,,allocation review pending,
+0x3af,8,unassigned,,V family hole,,allocation review pending,
+0x3b0,8,unassigned,,V family hole,,allocation review pending,
+0x3b1,8,unassigned,,V family hole,,allocation review pending,
+0x3b2,8,unassigned,,V family hole,,allocation review pending,
+0x3b3,8,unassigned,,V family hole,,allocation review pending,
+0x3b4,8,unassigned,,V family hole,,allocation review pending,
+0x3b5,8,unassigned,,V family hole,,allocation review pending,
+0x3b6,8,unassigned,,V family hole,,allocation review pending,
+0x3b7,8,unassigned,,V family hole,,allocation review pending,
+0x3b8,8,unassigned,,V family hole,,allocation review pending,
+0x3b9,8,unassigned,,V family hole,,allocation review pending,
+0x3ba,8,unassigned,,V family hole,,allocation review pending,
+0x3bb,8,unassigned,,V family hole,,allocation review pending,
+0x3bc,8,unassigned,,V family hole,,allocation review pending,
+0x3bd,8,unassigned,,V family hole,,allocation review pending,
+0x3be,8,unassigned,,V family hole,,allocation review pending,
+0x3bf,8,unassigned,,V family hole,,allocation review pending,
+0x3c0,4,V,CMP8IV.R,core,A:5 D:5 IMM:8 REL:3,provisional - semantic/assembler/RTL review pending,encoded packet field/framing; immediate value/legality subset
+0x3c1,4,V,CMP8IV.W,core,A:5 D:5 IMM:8 S:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing; immediate value/legality subset
+0x3c2,4,V,SATSHLV,core,A:5 B:5 D:5 W:2 S:1 CM:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing; immediate value/legality subset
+0x3c3,4,V,SATSHLIV,core,A:5 D:5 W:2 S:1 COUNT:6,provisional - semantic/assembler/RTL review pending,encoded packet field/framing; immediate value/legality subset
+0x3c4,4,V,INDEXV,candidate,A:5 B:5 D:5 W:2 AI:1 BI:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing; value/legality subset
+0x3c5,4,V,BCASTIV,core,D:5 W:2 IMM:13 S:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing; value/legality subset
+0x3c6,4,V,FMULV.S,core,A:5 B:5 D:5 FMT:2 RM:3,provisional - semantic/assembler/RTL review pending,encoded packet field/framing; value/legality subset
+0x3c7,4,V,ADDIV,core,A:5 D:5 W:2 IMM:8 S:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing; value/legality subset
+0x3c8,4,V,SUBIV,core,A:5 D:5 W:2 IMM:8 S:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing; value/legality subset
+0x3c9,4,V,ANDIV,core,A:5 D:5 W:2 IMM:8 S:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing; value/legality subset
+0x3ca,4,V,ORIV,core,A:5 D:5 W:2 IMM:8 S:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing; value/legality subset
+0x3cb,4,V,XORIV,core,A:5 D:5 W:2 IMM:8 S:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing; value/legality subset
+0x3cc,4,V,MATCHV.R,core,A:5 B:5 D:5 W:2 INV:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing; value/legality subset
+0x3cd,4,V,CONFLICTV,candidate,A:5 D:5 W:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing; value/legality subset
+0x3ce,4,V,HISTV,candidate,A:5 B:5 D:5 W:2 MODE:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing; value/legality subset
+0x3cf,4,V,WADDV,core,A:5 B:5 D:5 W:2 AS:1 BS:1 PART:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing; value/legality subset
+0x3d0,4,V,WSUBV,core,A:5 B:5 D:5 W:2 AS:1 BS:1 PART:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing; value/legality subset
+0x3d1,4,V,ADDHNV,core,A:5 B:5 D:5 W:2 ROUND:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing; value/legality subset
+0x3d2,4,V,SUBHNV,core,A:5 B:5 D:5 W:2 ROUND:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing; value/legality subset
+0x3d3,4,V,NARROWV,core,A:5 D:5 W:2 AS:1 DS:1 SAT:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing; value/legality subset
+0x3d4,4,V,HALFSUBV,candidate,A:5 B:5 D:5 W:2 S:1 ROUND:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing; value/legality subset
+0x3d5,4,V,FCLASSV.R,core,A:5 D:5 FMT:2 SELECT:8,provisional - semantic/assembler/RTL review pending,encoded packet field/framing; value/legality subset
+0x3d6,4,V,FCLASSV.W,candidate,A:5 D:5 FMT:2 G:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing; value/legality subset
+0x3d7,4,V,FGETEXPV,candidate,A:5 D:5 FMT:2 MODE:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing; value/legality subset
+0x3d8,4,V,FGETMANTV,candidate,A:5 D:5 FMT:2 INTERVAL:2 SIGN:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing; value/legality subset
+0x3d9,4,V,FSCALEV,candidate,A:5 B:5 D:5 FMT:2 RM:3 EINT:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing; value/legality subset
+0x3da,4,V,SUMGROUPV,candidate,A:5 D:5 W:2 S:1 GROUP:2 DW:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing; value/legality subset
+0x3db,4,V,VEXTX,core,A:5 I:5 D:5 W:2 BANK:1 SIGN:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing; value/legality subset
+0x3dc,4,V,SPLATVX,core,A:5 I:5 D:5 W:2,provisional - semantic/assembler/RTL review pending,encoded packet field/framing; value/legality subset
+0x3dd,4,V,MULV.S,core,A:5 B:5 D:5 W:2 S:1 SAT:1 BANK:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing; value/legality subset
+0x3de,4,unassigned,,V family hole,,allocation review pending,
+0x3df,4,unassigned,,V family hole,,allocation review pending,
+0x3e0,6,V,CMPVL,core,A:5 B:5 I:5 J:5 C:3 W:2 S:1 T:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing; value/legality subset
+0x3e1,6,V,MACV.S,core,A:5 B:5 E:5 D:5 W:2 S:1 SAT:1 BANK:1,provisional - semantic/assembler/RTL review pending,encoded packet field/framing; value/legality subset
+0x3e2,6,unassigned,,V family hole,,allocation review pending,
+0x3e3,6,unassigned,,V family hole,,allocation review pending,
+0x3e4,6,unassigned,,V family hole,,allocation review pending,
+0x3e5,6,unassigned,,V family hole,,allocation review pending,
+0x3e6,6,unassigned,,V family hole,,allocation review pending,
+0x3e7,6,unassigned,,V family hole,,allocation review pending,
+0x3e8,6,unassigned,,V family hole,,allocation review pending,
+0x3e9,6,unassigned,,V family hole,,allocation review pending,
+0x3ea,6,unassigned,,V family hole,,allocation review pending,
+0x3eb,6,unassigned,,V family hole,,allocation review pending,
+0x3ec,6,unassigned,,V family hole,,allocation review pending,
+0x3ed,6,unassigned,,V family hole,,allocation review pending,
+0x3ee,6,unassigned,,V family hole,,allocation review pending,
+0x3ef,6,unassigned,,V family hole,,allocation review pending,
+0x3f0,6,unassigned,,V family hole,,allocation review pending,
+0x3f1,6,unassigned,,V family hole,,allocation review pending,
+0x3f2,6,unassigned,,V family hole,,allocation review pending,
+0x3f3,6,unassigned,,V family hole,,allocation review pending,
+0x3f4,6,unassigned,,V family hole,,allocation review pending,
+0x3f5,6,unassigned,,V family hole,,allocation review pending,
+0x3f6,6,unassigned,,V family hole,,allocation review pending,
+0x3f7,6,unassigned,,V family hole,,allocation review pending,
+0x3f8,6,unassigned,,V family hole,,allocation review pending,
+0x3f9,6,unassigned,,V family hole,,allocation review pending,
+0x3fa,6,unassigned,,V family hole,,allocation review pending,
+0x3fb,6,unassigned,,V family hole,,allocation review pending,
+0x3fc,6,unassigned,,V family hole,,allocation review pending,
+0x3fd,6,unassigned,,V family hole,,allocation review pending,
+0x3fe,6,unassigned,,V family hole,,allocation review pending,
+0x3ff,6,unassigned,,V family hole,,allocation review pending,

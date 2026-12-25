@@ -297,3 +297,39 @@ CMPIV.W,core,compare,0x376,6,3,29,8,A:5 D:5 W:2 S:1 IMM:16,True,General immediat
 FSHIV,core,shift,0x377,6,3,24,13,A:5 B:5 D:5 W:2 DIR:1 COUNT:6,True,"Per-lane immediate funnel; DIR=0 left, DIR=1 right; count modulo lane width; count zero copies A."
 SATSHLV,core,shift,0x3c2,4,2,20,1,A:5 B:5 D:5 W:2 S:1 CM:2,False,"Saturating per-lane left shift; CM=0 V count, 1 R scalar, 2 W scalar, 3 reserved; unsigned count; clamp exact integer product."
 SATSHLIV,core,shift,0x3c3,4,2,19,2,A:5 D:5 W:2 S:1 COUNT:6,False,"Saturating per-lane immediate left shift; unsigned count, clamp exact integer product."
+INDEXV,candidate,route,0x3c4,4,2,19,2,A:5 B:5 D:5 W:2 AI:1 BI:1,False,Optional fixed-V arithmetic progression. A/B R registers or signed imm5 if AI/BI; modular lane result.
+BCASTIV,core,move,0x3c5,4,2,21,0,D:5 W:2 IMM:13 S:1,False,Compact signed/unsigned literal broadcast; extend to lane then take low bits.
+FMULV.S,core,float,0x3c6,4,2,20,1,A:5 B:5 D:5 FMT:2 RM:3,False,"B W scalar same-format low bits, A vector, D full vector."
+FMAV.S,core,float,0x378,6,3,27,10,A:5 B:5 E:5 D:5 FMT:2 RM:3 SIGNS:2,True,"B W scalar, E vector accumulator, fused; signs as FMAV."
+FMULV.L,core,float,0x379,6,3,25,12,A:5 B:5 D:5 FMT:2 RM:3 INDEX:5,True,"B selected V lane; index out of range illegal; A vector, whole D."
+FMAV.L,core,float,0x37a,6,3,32,5,A:5 B:5 E:5 D:5 FMT:2 RM:3 SIGNS:2 INDEX:5,False,B selected V lane; E vector accumulator; fused; index checked.
+ADDIV,core,integer,0x3c7,4,2,21,0,A:5 D:5 W:2 IMM:8 S:1,False,"Immediate add/sub, sign/zero extend literal then wrap to lane; no saturation."
+SUBIV,core,integer,0x3c8,4,2,21,0,A:5 D:5 W:2 IMM:8 S:1,False,"Immediate add/sub, sign/zero extend literal then wrap to lane; no saturation."
+ANDIV,core,bitwise,0x3c9,4,2,21,0,A:5 D:5 W:2 IMM:8 S:1,False,"Immediate logic; S sign extends literal, otherwise zero extend."
+ORIV,core,bitwise,0x3ca,4,2,21,0,A:5 D:5 W:2 IMM:8 S:1,False,"Immediate logic; S sign extends literal, otherwise zero extend."
+XORIV,core,bitwise,0x3cb,4,2,21,0,A:5 D:5 W:2 IMM:8 S:1,False,"Immediate logic; S sign extends literal, otherwise zero extend."
+MATCHV.R,core,compare,0x3cc,4,2,18,3,A:5 B:5 D:5 W:2 INV:1,False,"For each A lane, any equal B lane; dense R predicate, optional invert, unused bits zero."
+CONFLICTV,candidate,compare,0x3cd,4,2,12,9,A:5 D:5 W:2,False,Each V output lane is bitmap of equal earlier A lanes. Reject if bitmap cannot fit lane (8-bit V128 illegal).
+HISTV,candidate,compare,0x3ce,4,2,19,2,A:5 B:5 D:5 W:2 MODE:2,False,"For each A lane count equal B lanes: 0 all, 1 through lane inclusive, 2 earlier only, 3 reserved."
+INTERSECTV.R,candidate,compare,0x37b,6,3,22,15,A:5 B:5 E:5 D:5 W:2,True,Both D/E are distinct R outputs: A-in-B and B-in-A dense masks. Both become visible at macro boundary.
+WADDV,core,integer,0x3cf,4,2,21,0,A:5 B:5 D:5 W:2 AS:1 BS:1 PART:2,False,"Widen selected A/B lanes to 2W then add/sub; PART=0 lower,1 upper,2 even,3 odd; modular destination."
+WSUBV,core,integer,0x3d0,4,2,21,0,A:5 B:5 D:5 W:2 AS:1 BS:1 PART:2,False,"Widen selected A/B lanes to 2W then add/sub; PART=0 lower,1 upper,2 even,3 odd; modular destination."
+ADDHNV,core,conversion,0x3d1,4,2,18,3,A:5 B:5 D:5 W:2 ROUND:1,False,"Add/sub at source width; ROUND adds half a target LSB before high-half narrow. Compact low result, other lanes zero."
+SUBHNV,core,conversion,0x3d2,4,2,18,3,A:5 B:5 D:5 W:2 ROUND:1,False,"Add/sub at source width; ROUND adds half a target LSB before high-half narrow. Compact low result, other lanes zero."
+NARROWV,core,conversion,0x3d3,4,2,15,6,A:5 D:5 W:2 AS:1 DS:1 SAT:1,False,Narrow to half input width; optional saturation to DS domain; remaining destination bits zero.
+HALFSUBV,candidate,integer,0x3d4,4,2,20,1,A:5 B:5 D:5 W:2 S:1 ROUND:2,False,"Exact widened difference divided by two; ROUND floor,zero,up,nearest-even; lane result wraps."
+FCLASSV.R,core,compare,0x3d5,4,2,20,1,A:5 D:5 FMT:2 SELECT:8,False,"Raw FP classification selection; SELECT bits NAN,INF,SUBNORMAL,NORMAL,ZERO,NEGATIVE,SNAN,QNAN. R dense any-hit."
+FCLASSV.W,candidate,compare,0x3d6,4,2,14,7,A:5 D:5 FMT:2 G:2,False,"Per-lane W nibble from existing C group: G0=0,G1 relation to zero,G2=0,G3 NAN/INF/SUBNORMAL/inexact=0."
+FGETEXPV,candidate,float,0x3d7,4,2,13,8,A:5 D:5 FMT:2 MODE:1,False,"Unbiased exponent; MODE=0 signed integer bits,1 same FP format; nonfinite policy pending."
+FGETMANTV,candidate,float,0x3d8,4,2,16,5,A:5 D:5 FMT:2 INTERVAL:2 SIGN:2,False,Normalize significand; interval/sign selector meanings provisional; special-value policy pending.
+FSCALEV,candidate,float,0x3d9,4,2,21,0,A:5 B:5 D:5 FMT:2 RM:3 EINT:1,False,"Scale A by 2**e; e=floor(B FP) if EINT=0, signed lane integer if 1; extremes/FP flags pending."
+CLAMPV,candidate,integer,0x37c,6,3,23,14,A:5 B:5 E:5 D:5 W:2 S:1,True,Clamp A between B (lower) and E (upper); ordered bounds required.
+FCLAMPV,candidate,float,0x37d,6,3,23,14,A:5 B:5 E:5 D:5 FMT:2 NAN:1,True,"Clamp A between B/E, NAN selects FP policy still provisional."
+SADGROUPV,candidate,horizontal,0x37e,6,3,23,14,A:5 B:5 D:5 W:2 AS:1 BS:1 GROUP:2 DW:2,True,"Adjacent grouped absolute differences summed into DW V lanes; GROUP 2/4/8/16; unused bits zero, reject overflow-prone group widths."
+SUMGROUPV,candidate,horizontal,0x3da,4,2,17,4,A:5 D:5 W:2 S:1 GROUP:2 DW:2,False,"Adjacent grouped widened sums; GROUP 2/4/8/16; DW V result lanes, unused bits zero; reject overflow-prone group widths."
+VEXTX,core,move,0x3db,4,2,19,2,A:5 I:5 D:5 W:2 BANK:1 SIGN:1,False,"I R unsigned lane index, A V; BANK=0 R with optional sign extension,1 W raw lane zero-filled (SIGN=0)."
+VINSX,core,move,0x37f,6,3,23,14,A:5 B:5 I:5 D:5 W:2 BANK:1,True,"I R unsigned lane index, A explicit V base, B scalar R/W by BANK; write entire V D."
+SPLATVX,core,move,0x3dc,4,2,17,4,A:5 I:5 D:5 W:2,False,I R unsigned lane index into A V; broadcast to whole D.
+CMPVL,core,compare,0x3e0,6,3,27,10,A:5 B:5 I:5 J:5 C:3 W:2 S:1 T:1,True,"A/B V, I/J R unsigned lane indexes; C descriptive compare group; T=0 integer (S sign),1 FP (S=0, width code as FMT)."
+MULV.S,core,integer,0x3dd,4,2,20,1,A:5 B:5 D:5 W:2 S:1 SAT:1 BANK:1,False,"B scalar R if BANK=0 or W if 1; typed low lane, saturate or wrap, all D bits written."
+MACV.S,core,multiply,0x3e1,6,3,25,12,A:5 B:5 E:5 D:5 W:2 S:1 SAT:1 BANK:1,True,"B scalar R/W, E V accumulator; exact product+add then SAT or wrap."

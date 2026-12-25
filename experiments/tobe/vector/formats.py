@@ -184,6 +184,42 @@ add('CMPIV.W','compare',U+' W:2 S:1 IMM:16','General immediate compare; extend I
 add('FSHIV','shift',B+' W:2 DIR:1 COUNT:6','Per-lane immediate funnel; DIR=0 left, DIR=1 right; count modulo lane width; count zero copies A.')
 add('SATSHLV','shift',B+' W:2 S:1 CM:2','Saturating per-lane left shift; CM=0 V count, 1 R scalar, 2 W scalar, 3 reserved; unsigned count; clamp exact integer product.')
 add('SATSHLIV','shift',U+' W:2 S:1 COUNT:6','Saturating per-lane immediate left shift; unsigned count, clamp exact integer product.')
+# Append-only audit shortlist, 33 proposals plus user-selected CMPVL
+# and integer scalar multiply/MAC. Existing 298 forms remain unchanged.
+AUDIT_START=len(F)
+add('INDEXV','route','A:5 B:5 D:5 W:2 AI:1 BI:1','Optional fixed-V arithmetic progression. A/B R registers or signed imm5 if AI/BI; modular lane result.','candidate')
+add('BCASTIV','move','D:5 W:2 IMM:13 S:1','Compact signed/unsigned literal broadcast; extend to lane then take low bits.')
+add('FMULV.S','float',B+' '+FP,'B W scalar same-format low bits, A vector, D full vector.')
+add('FMAV.S','float',T+' '+FP+' SIGNS:2','B W scalar, E vector accumulator, fused; signs as FMAV.')
+add('FMULV.L','float',B+' '+FP+' INDEX:5','B selected V lane; index out of range illegal; A vector, whole D.')
+add('FMAV.L','float',T+' '+FP+' SIGNS:2 INDEX:5','B selected V lane; E vector accumulator; fused; index checked.')
+add('ADDIV SUBIV','integer',U+' W:2 IMM:8 S:1','Immediate add/sub, sign/zero extend literal then wrap to lane; no saturation.')
+add('ANDIV ORIV XORIV','bitwise',U+' W:2 IMM:8 S:1','Immediate logic; S sign extends literal, otherwise zero extend.')
+add('MATCHV.R','compare',B+' W:2 INV:1','For each A lane, any equal B lane; dense R predicate, optional invert, unused bits zero.')
+add('CONFLICTV','compare',U+' W:2','Each V output lane is bitmap of equal earlier A lanes. Reject if bitmap cannot fit lane (8-bit V128 illegal).','candidate')
+add('HISTV','compare',B+' W:2 MODE:2','For each A lane count equal B lanes: 0 all, 1 through lane inclusive, 2 earlier only, 3 reserved.','candidate')
+add('INTERSECTV.R','compare',T+' W:2','Both D/E are distinct R outputs: A-in-B and B-in-A dense masks. Both become visible at macro boundary.','candidate')
+add('WADDV WSUBV','integer',B+' W:2 AS:1 BS:1 PART:2','Widen selected A/B lanes to 2W then add/sub; PART=0 lower,1 upper,2 even,3 odd; modular destination.')
+add('ADDHNV SUBHNV','conversion',B+' W:2 ROUND:1','Add/sub at source width; ROUND adds half a target LSB before high-half narrow. Compact low result, other lanes zero.')
+add('NARROWV','conversion',U+' W:2 AS:1 DS:1 SAT:1','Narrow to half input width; optional saturation to DS domain; remaining destination bits zero.')
+add('HALFSUBV','integer',B+' W:2 S:1 ROUND:2','Exact widened difference divided by two; ROUND floor,zero,up,nearest-even; lane result wraps.','candidate')
+add('FCLASSV.R','compare',U+' FMT:2 SELECT:8','Raw FP classification selection; SELECT bits NAN,INF,SUBNORMAL,NORMAL,ZERO,NEGATIVE,SNAN,QNAN. R dense any-hit.')
+add('FCLASSV.W','compare',U+' FMT:2 G:2','Per-lane W nibble from existing C group: G0=0,G1 relation to zero,G2=0,G3 NAN/INF/SUBNORMAL/inexact=0.','candidate')
+add('FGETEXPV','float',U+' FMT:2 MODE:1','Unbiased exponent; MODE=0 signed integer bits,1 same FP format; nonfinite policy pending.','candidate')
+add('FGETMANTV','float',U+' FMT:2 INTERVAL:2 SIGN:2','Normalize significand; interval/sign selector meanings provisional; special-value policy pending.','candidate')
+add('FSCALEV','float',B+' FMT:2 RM:3 EINT:1','Scale A by 2**e; e=floor(B FP) if EINT=0, signed lane integer if 1; extremes/FP flags pending.','candidate')
+add('CLAMPV','integer',T+' W:2 S:1','Clamp A between B (lower) and E (upper); ordered bounds required.','candidate')
+add('FCLAMPV','float',T+' FMT:2 NAN:1','Clamp A between B/E, NAN selects FP policy still provisional.','candidate')
+add('SADGROUPV','horizontal',B+' W:2 AS:1 BS:1 GROUP:2 DW:2','Adjacent grouped absolute differences summed into DW V lanes; GROUP 2/4/8/16; unused bits zero, reject overflow-prone group widths.','candidate')
+add('SUMGROUPV','horizontal',U+' W:2 S:1 GROUP:2 DW:2','Adjacent grouped widened sums; GROUP 2/4/8/16; DW V result lanes, unused bits zero; reject overflow-prone group widths.','candidate')
+add('VEXTX','move','A:5 I:5 D:5 W:2 BANK:1 SIGN:1','I R unsigned lane index, A V; BANK=0 R with optional sign extension,1 W raw lane zero-filled (SIGN=0).')
+add('VINSX','move','A:5 B:5 I:5 D:5 W:2 BANK:1','I R unsigned lane index, A explicit V base, B scalar R/W by BANK; write entire V D.')
+add('SPLATVX','move','A:5 I:5 D:5 W:2','I R unsigned lane index into A V; broadcast to whole D.')
+# Selected lane vs selected lane -> scalar condition. User chose R index sources.
+add('CMPVL','compare','A:5 B:5 I:5 J:5 C:3 W:2 S:1 T:1','A/B V, I/J R unsigned lane indexes; C descriptive compare group; T=0 integer (S sign),1 FP (S=0, width code as FMT).')
+# Scalar integer forms also permit R source, avoiding a needless R->W move.
+add('MULV.S','integer',B+' '+I+' BANK:1','B scalar R if BANK=0 or W if 1; typed low lane, saturate or wrap, all D bits written.')
+add('MACV.S','multiply',T+' '+I+' BANK:1','B scalar R/W, E V accumulator; exact product+add then SAT or wrap.')
 # Deterministic provisional family-length map. All inherited W/R and reserved region below 0x280 unchanged.
 def old_length(op):return 1 if op<0x100 else 2 if op<0x180 else 3 if op<0x200 else 4
 def allocate():

@@ -108,3 +108,12 @@ remains pinned to the original 291 rows. New forms are validated by
 `python3 ../test_immediate_ops.py`. In 31 workloads, 7,936 checks passed;
 JSON structural classification 25->13 macros (100->52 bytes), newline
 counting 6->4 (24->16 bytes). No change to variable byte search.
+
+## Audit shortlist extension
+
+Run `python3 workload_map.py --optimized --immediate --audit-forms` to
+select the new scalar multiply/FMA and literal arithmetic/broadcast
+forms. Outputs use -opt-imm-audit; older results are preserved. All
+31 blocks / 7,936 reference tests passed. See ../AUDIT-EXTENSION.md
+for results and limitations. The new integer and FP value reference
+subsets are individually exercised by ../test_audit_ops.py.

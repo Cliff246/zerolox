@@ -7,7 +7,8 @@ from pathlib import Path
 P=Path(__file__).parent
 table=P/'v-formats.csv'
 if not table.exists():table=P.parent/'v-formats.csv'
-V={r['operation'] for r in csv.DictReader(table.open())}
+# Historical comparison used the original 298-form inventory.
+V={r['operation'] for r in list(csv.DictReader(table.open()))[:298]}
 sve=json.load((P/'sve-index.json').open())
 avx=list(csv.DictReader((P/'avx-forms.csv').open()))
 S={};X={}

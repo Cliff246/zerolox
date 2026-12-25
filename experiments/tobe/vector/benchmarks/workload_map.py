@@ -9,6 +9,7 @@ if not Path(__file__).with_name("formats.py").exists():
     sys.path.insert(0,str(Path(__file__).resolve().parent.parent))
 import formats as fmt
 import immediate_ops as immops
+import audit_ops as auditops
 P=Path(__file__).resolve().parent
 WDT=(8,16,32,64)
 def width(w):return WDT.index(w)
@@ -23,8 +24,8 @@ BIN={'add':'ADDV','sub':'SUBV','mul':'MULV','min':'MINV','max':'MAXV','and':'AND
 ROUTE={'zip.lo':'ZIPLV','zip.hi':'ZIPHV','unzip.even':'UZPEV','unzip.odd':'UZPOV','trn.even':'TRNEV','trn.odd':'TRNOV','join.lo':'JOINLV','join.hi':'JOINHV','align':'ALIGNV'}
 RED={'reduce.sum':'SUMV','reduce.min':'MINREDV','reduce.max':'MAXREDV','reduce.and':'ANDREDV','reduce.or':'ORREDV','reduce.popcnt':'POPCNTREDV','dot':'DOTREDV'}
 class Block:
- def __init__(self,k):
-    self.k=k;self.reg={};self.free={b:list(range(1,32)) for b in 'RVW'};self.steps=[];self.const={};self.pointer={};self.inputs={};self.outputs=[];self.literal={};self.bcasts={};self.splat_count=0
+ def __init__(self,k,audit_forms=False):
+    self.k=k;self.audit_forms=audit_forms;self.reg={};self.free={b:list(range(1,32)) for b in 'RVW'};self.steps=[];self.const={};self.pointer={};self.inputs={};self.outputs=[];self.literal={};self.bcasts={};self.splat_count=0
     self.uses=collections.Counter(x for i in k.code for x in i.args if x in k.types);self.uses.update(k.outs)
     for a in k.args:
         b=regbank(a.t);r=self.take(a.name,b)
@@ -70,16 +71,44 @@ class Block:
  def vec(self,n,t):
     if self.k.types[n].k=='v':return self.reg[n][1]
     if n not in self.bcasts:
-        b,r=self.scalar(n);d=self.alloc('V');self.emit(b+'V',A=r,D=d,W=width(t.w),MODE=1)
+        d=self.alloc('V')
+        imm=self.literal_imm(n,13) if self.audit_forms and not t.fp else None
+        if imm is not None:
+            value,sign=imm;self.emit('BCASTIV',D=d,W=width(t.w),IMM=value,S=sign)
+        else:
+            b,r=self.scalar(n);self.emit(b+'V',A=r,D=d,W=width(t.w),MODE=1)
         self.bcasts[n]=d;self.splat_count+=1
     return self.bcasts[n]
+ def literal_imm(self,n,bits):
+    if n not in self.const or self.k.types[n].fp:return None
+    t=self.k.types[n];value=vt.num(self.const[n],t)
+    if 0<=value<1<<bits:return (value,0)
+    if -(1<<(bits-1))<=value<0:return (value&((1<<bits)-1),1)
+    return None
  def ins(self,i):
     t,o,a=i.t,i.op,i.args;b=regbank(t);w=width(t.w)
     if o=='const':self.const[i.name]=vt.norm(float(a[0]) if t.fp else int(a[0],0),t);return
     d=self.take(i.name,b)
     if o=='splat':
-        bb,r=self.scalar(a[0]);self.emit(bb+'V',A=r,D=d,W=w,MODE=1);self.splat_count+=1
+        imm=self.literal_imm(a[0],13) if self.audit_forms and not t.fp else None
+        if imm is not None:
+            value,sign=imm;self.emit('BCASTIV',D=d,W=w,IMM=value,S=sign)
+        else:
+            bb,r=self.scalar(a[0]);self.emit(bb+'V',A=r,D=d,W=w,MODE=1)
+        self.splat_count+=1
     elif o in BIN or o=='fma':
+        if self.audit_forms and self.k.types[a[0]].k=='v' and self.k.types[a[1]].k=='s':
+            if t.fp and o in ('mul','fma') and a[1] in self.reg and self.reg[a[1]][0]=='W' and (o!='fma' or self.k.types[a[2]].k=='v'):
+                fields=dict(A=self.reg[a[0]][1],B=self.reg[a[1]][1],D=d,FMT=w)
+                if o=='fma':fields['E']=self.reg[a[2]][1]
+                self.emit('FMULV.S' if o=='mul' else 'FMAV.S',**fields);return
+            if not t.fp and o=='mul':
+                bb,r=self.scalar(a[1]);self.emit('MULV.S',A=self.reg[a[0]][1],B=r,D=d,W=w,S=int(t.sint),BANK=int(bb=='W'));return
+            if not t.fp and o in ('add','sub','and','or','xor'):
+                imm=self.literal_imm(a[1],8)
+                if imm is not None:
+                    value,sign=imm
+                    self.emit(o.upper()+'IV',A=self.reg[a[0]][1],D=d,W=w,IMM=value,S=sign);return
         # All ordinary V operands are vectors; even scalar coefficients need an explicit splat.
         args=[self.vec(x,t) for x in a];name=BIN[o] if o in BIN else 'FMAV'
         if t.fp and o!='fma':name='F'+name
@@ -217,6 +246,13 @@ class Block:
             xx=zs if 'F' in v else xs
             hits=[int(bool(rel(a,b)&v['R1']) and bool(rel(c,e)&v['R2'])) for a,b,c,e in zip(xs,ys,xx,ws)]
             stride=4 if name.endswith('.W') else 1;wr(name[-1],d,sum(x<<(j*stride) for j,x in enumerate(hits)));continue
+        if name in auditops.NEW:
+            # This workload compiler only emits value-only integer immediates
+            # and scalar multiply/FMA from this extension.
+            aa=rd('V',v['A']) if 'A' in v else 0
+            bb=rd('W' if name in ('FMULV.S','FMAV.S') or v.get('BANK')==1 else 'R',v['B']) if 'B' in v else 0
+            ee=rd('V',v['E']) if 'E' in v else 0
+            wr('V',d,auditops.execute(p,aa,bb,ee));continue
         if name.startswith('CMP') and name in immops.NEW:
             wr(name[-1],d,
                immops.execute(p,rd('V',v['A'])));continue
@@ -332,14 +368,14 @@ def optimize_immediates(k):
     return k
 def main():
  p=vt.parse(P/'workloads.vt');rows=[];packets={};tests=0
- optim='--optimized' in sys.argv; immediate='--immediate' in sys.argv
+ optim='--optimized' in sys.argv; immediate='--immediate' in sys.argv; audit_forms='--audit-forms' in sys.argv
  if immediate and not optim:raise ValueError('--immediate requires --optimized')
  for original in p.kernels.values():
     if original.V!=128:continue
     k=optimize(original) if optim else original
     if immediate:k=optimize_immediates(k)
     rng=random.Random(0xA2026) # identical input stream per block on both variants
-    b=Block(k);cnt=collections.Counter(x[0] for x in b.steps)
+    b=Block(k,audit_forms);cnt=collections.Counter(x[0] for x in b.steps)
     for j in range(256):
         ins=vt.gen_args(rng,original,j);got=b.run(ins);want=vt.ref(original,ins)
         if [vt.encode(v,k.types[n]) for v,n in zip(got,k.outs)]!=[vt.encode(v,k.types[n]) for v,n in zip(want,k.outs)]:
@@ -350,7 +386,7 @@ def main():
         tests+=1
     rows.append({'kernel':k.name,'macros':len(b.steps),'bytes_without_return':sum(x[1] for x in b.steps),'v_macros':sum(x[3] is not None for x in b.steps),'scalar_setup_or_store':sum(x[3] is None for x in b.steps),'broadcasts':b.splat_count,'literal_pool_bytes':sum(len(v) for v in b.literal.values()),'packet_counts':json.dumps(dict(sorted(cnt.items())))})
     packets[k.name]=[dict(op=n,bytes=s,fields=f,encoding=p.hex() if p else None) for n,s,f,p in b.steps]
- suffix=('-opt' if optim else '')+('-imm' if immediate else '')
+ suffix=('-opt' if optim else '')+('-imm' if immediate else '')+('-audit' if audit_forms else '')
  with (P/('v-workload-counts'+suffix+'.csv')).open('w') as f:
     wr=csv.DictWriter(f,fieldnames=list(rows[0]));wr.writeheader();wr.writerows(rows)
  (P/('v-workload-packets'+suffix+'.json')).write_text(json.dumps(packets,indent=1)+'\n');print('V packet workloads:',len(rows),'cases passed:',tests,'emitted V packets:',sum(r['v_macros'] for r in rows),'optimized:',optim)
