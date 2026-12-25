@@ -1,0 +1,7 @@
+{
+  "kernels": 12,
+  "native_checks": 6144,
+  "packet_checks": 36864,
+  "records": 120,
+  "failed": {}
+}

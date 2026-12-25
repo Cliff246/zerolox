@@ -1,0 +1,124 @@
+profile 128
+kernel unsigned_difference_clip
+in a v.u8
+in b v.u8
+let c u8 = const 0
+let z v.u8 = splat c
+let d v.u8 = sub a b
+let lt p.8 = cmp.lt a b
+let outv v.u8 = select lt z d
+out outv
+end
+kernel unsigned_borrow_replace
+in a v.u8
+in b v.u8
+in fallback v.u8
+let d v.u8 = sub a b
+let lt p.8 = cmp.lt a b
+let outv v.u8 = select lt fallback d
+out outv
+end
+kernel signed_sub_abs
+in a v.s16
+in b v.s16
+let d v.s16 = sub a b
+let outv v.s16 = abs d
+out outv
+end
+kernel signed_add_relu
+in a v.s16
+in b v.s16
+let c s16 = const 0
+let z v.s16 = splat c
+let d v.s16 = add a b
+let lt p.16 = cmp.lt d z
+let outv v.s16 = select lt z d
+out outv
+end
+kernel signed_add_upper_clip
+in a v.s16
+in b v.s16
+in upper v.s16
+let d v.s16 = add a b
+let gt p.16 = cmp.gt d upper
+let outv v.s16 = select gt upper d
+out outv
+end
+kernel signed_multiply_window
+in a v.s16
+in b v.s16
+let lo s16 = const -1000
+let hi s16 = const 1000
+let lv v.s16 = splat lo
+let hv v.s16 = splat hi
+let d v.s16 = mul a b
+let lt p.16 = cmp.lt d lv
+let lower v.s16 = select lt lv d
+let gt p.16 = cmp.gt lower hv
+let outv v.s16 = select gt hv lower
+out outv
+end
+kernel signed_clip_both
+in a v.s16
+let lo s16 = const -1000
+let hi s16 = const 1000
+let lv v.s16 = splat lo
+let hv v.s16 = splat hi
+let lt p.16 = cmp.lt a lv
+let lower v.s16 = select lt lv a
+let gt p.16 = cmp.gt lower hv
+let outv v.s16 = select gt hv lower
+out outv
+end
+kernel fp32_fma_relu
+in a v.f32
+in b v.f32
+in c v.f32
+let z0 f32 = const 0
+let z v.f32 = splat z0
+let d v.f32 = fma a b c
+let lt p.32 = cmp.lt d z
+let outv v.f32 = select lt z d
+out outv
+end
+kernel fp32_mul_upper_clip
+in a v.f32
+in b v.f32
+in hi v.f32
+let d v.f32 = mul a b
+let gt p.32 = cmp.gt d hi
+let outv v.f32 = select gt hi d
+out outv
+end
+kernel fp32_sub_clip
+in a v.f32
+in b v.f32
+let l f32 = const -1
+let h f32 = const 1
+let low v.f32 = splat l
+let high v.f32 = splat h
+let d v.f32 = sub a b
+let lt p.32 = cmp.lt d low
+let lower v.f32 = select lt low d
+let gt p.32 = cmp.gt lower high
+let outv v.f32 = select gt high lower
+out outv
+end
+kernel conditional_replace
+in a v.s32
+in b v.s32
+in limit v.s32
+in fallback v.s32
+let d v.s32 = add a b
+let gt p.32 = cmp.gt d limit
+let outv v.s32 = select gt fallback d
+out outv
+end
+kernel signed_relu_passthrough
+in a v.s32
+let c s32 = const 0
+let z v.s32 = splat c
+let lt p.32 = cmp.lt a z
+let outv v.s32 = select lt z a
+out outv
+end

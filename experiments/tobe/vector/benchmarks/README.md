@@ -125,3 +125,10 @@ comparison including MIPS MSA, SPARC VIS3-enabled, PowerPC AltiVec/VSX,
 SVE2-enabled, SSE/AVX, NEON and RVV. New decoded-packet sequences and
 tuned intrinsics expose generic compiler lowering pitfalls. No ISA
 allocation changes.
+
+## POST-aware instruction selection
+
+See [post-comparison/README.md](post-comparison/README.md). Enable
+`--post` after `--optimized --immediate --audit-forms` to use existing
+POST/POSTCMP, saturation and mask-fill patterns. The direct tests and
+targeted cross-ISA test suite are separate from historical results.

@@ -1,0 +1,121 @@
+kernel,target,instructions,symbol_bytes,helper_calls,rvv_config,mnemonics
+unsigned_difference_clip,sse41,3,13,0,0,movdqa psubusb movdqa
+unsigned_borrow_replace,sse41,9,38,0,0,movdqa movdqa movdqa movdqa psubb pmaxub pcmpeqb pblendvb movdqa
+signed_sub_abs,sse41,4,18,0,0,movdqa psubw pabsw movdqa
+signed_add_relu,sse41,5,21,0,0,movdqa paddw pxor pmaxsw movdqa
+signed_add_upper_clip,sse41,4,17,0,0,movdqa paddw pminsw movdqa
+signed_multiply_window,sse41,5,29,0,0,movdqa pmullw pmaxsw pminsw movdqa
+signed_clip_both,sse41,4,25,0,0,movdqa pmaxsw pminsw movdqa
+fp32_fma_relu,sse41,48,194,4,0,pushq pushq pushq pushq subq movq movq movq movq movaps movaps movaps movaps movaps movaps callq movaps movshdup movshdup movshdup callq movaps insertps movaps movss movss movss callq movaps insertps movaps movaps shufps movaps shufps movaps shufps callq movaps insertps xorps maxps movaps addq popq popq popq popq
+fp32_mul_upper_clip,sse41,5,16,0,0,movaps movaps mulps minps movaps
+fp32_sub_clip,sse41,7,30,0,0,movaps subps movaps maxps movaps minps movaps
+conditional_replace,sse41,6,26,0,0,movdqa paddd movdqa pcmpgtd blendvps movaps
+signed_relu_passthrough,sse41,3,14,0,0,pxor pmaxsd movdqa
+unsigned_difference_clip,avx2,3,13,0,0,vmovdqa vpsubusb vmovdqa
+unsigned_borrow_replace,avx2,8,35,0,0,vmovdqa vmovdqa vmovdqa vpsubb vpmaxub vpcmpeqb vpblendvb vmovdqa
+signed_sub_abs,avx2,4,18,0,0,vmovdqa vpsubw vpabsw vmovdqa
+signed_add_relu,avx2,5,21,0,0,vmovdqa vpaddw vpxor vpmaxsw vmovdqa
+signed_add_upper_clip,avx2,4,17,0,0,vmovdqa vpaddw vpminsw vmovdqa
+signed_multiply_window,avx2,5,29,0,0,vmovdqa vpmullw vpmaxsw vpminsw vmovdqa
+signed_clip_both,avx2,4,25,0,0,vmovdqa vpmaxsw vpminsw vmovdqa
+fp32_fma_relu,avx2,6,26,0,0,vmovaps vmovaps vfmadd213ps vxorps vmaxps vmovaps
+fp32_mul_upper_clip,avx2,5,21,0,0,vmovaps vmulps vmovaps vminps vmovaps
+fp32_sub_clip,avx2,7,39,0,0,vmovaps vsubps vbroadcastss vmaxps vbroadcastss vminps vmovaps
+conditional_replace,avx2,5,23,0,0,vmovdqa vpaddd vpcmpgtd vblendvps vmovaps
+signed_relu_passthrough,avx2,3,14,0,0,vpxor vpmaxsd vmovdqa
+unsigned_difference_clip,avx512,3,13,0,0,vmovdqa vpsubusb vmovdqa
+unsigned_borrow_replace,avx512,6,30,0,0,vmovdqa vmovdqa vpsubb vpcmpltub vmovdqu8 vmovdqa
+signed_sub_abs,avx512,4,18,0,0,vmovdqa vpsubw vpabsw vmovdqa
+signed_add_relu,avx512,5,21,0,0,vmovdqa vpaddw vpxor vpmaxsw vmovdqa
+signed_add_upper_clip,avx512,4,17,0,0,vmovdqa vpaddw vpminsw vmovdqa
+signed_multiply_window,avx512,5,29,0,0,vmovdqa vpmullw vpmaxsw vpminsw vmovdqa
+signed_clip_both,avx512,4,25,0,0,vmovdqa vpmaxsw vpminsw vmovdqa
+fp32_fma_relu,avx512,6,26,0,0,vmovaps vmovaps vfmadd213ps vxorps vmaxps vmovaps
+fp32_mul_upper_clip,avx512,5,21,0,0,vmovaps vmovaps vmulps vminps vmovaps
+fp32_sub_clip,avx512,7,39,0,0,vmovaps vsubps vbroadcastss vmaxps vbroadcastss vminps vmovaps
+conditional_replace,avx512,5,25,0,0,vmovdqa vpaddd vpcmpgtd vmovdqa32 vmovdqa
+signed_relu_passthrough,avx512,3,14,0,0,vpxor vpmaxsd vmovdqa
+unsigned_difference_clip,neon,4,20,0,0,ldr ldr uqsub str
+unsigned_borrow_replace,neon,7,32,0,0,ldr ldr sub cmhi ldr bsl str
+signed_sub_abs,neon,5,24,0,0,ldr ldr sub abs str
+signed_add_relu,neon,6,28,0,0,ldr ldr movi add smax str
+signed_add_upper_clip,neon,6,28,0,0,ldr ldr add ldr smin str
+signed_multiply_window,neon,10,44,0,0,ldr ldr mov mul dup mov smax dup smin str
+signed_clip_both,neon,8,36,0,0,mov ldr dup mov smax dup smin str
+fp32_fma_relu,neon,7,32,0,0,ldr ldr ldr fmla fcmlt bic str
+fp32_mul_upper_clip,neon,7,32,0,0,ldr ldr fmul ldr fcmgt bit str
+fp32_sub_clip,neon,10,44,0,0,ldr ldr fmov fsub fcmgt bif fmov fcmgt bit str
+conditional_replace,neon,8,36,0,0,ldr ldr ldr add ldr cmgt bit str
+signed_relu_passthrough,neon,4,20,0,0,movi ldr smax str
+unsigned_difference_clip,sve2,4,20,0,0,ldr ldr uqsub str
+unsigned_borrow_replace,sve2,7,32,0,0,ldr ldr sub cmhi ldr bsl str
+signed_sub_abs,sve2,5,24,0,0,ldr ldr sub abs str
+signed_add_relu,sve2,6,28,0,0,ldr ldr movi add smax str
+signed_add_upper_clip,sve2,6,28,0,0,ldr ldr add ldr smin str
+signed_multiply_window,sve2,10,44,0,0,ldr ldr mov mul dup mov smax dup smin str
+signed_clip_both,sve2,8,36,0,0,mov ldr dup mov smax dup smin str
+fp32_fma_relu,sve2,7,32,0,0,ldr ldr ldr fmla fcmlt bic str
+fp32_mul_upper_clip,sve2,7,32,0,0,ldr ldr fmul ldr fcmgt bit str
+fp32_sub_clip,sve2,10,44,0,0,ldr ldr fmov fsub fcmgt bif fmov fcmgt bit str
+conditional_replace,sve2,8,36,0,0,ldr ldr ldr add ldr cmgt bit str
+signed_relu_passthrough,sve2,4,20,0,0,movi ldr smax str
+unsigned_difference_clip,rvv,5,22,0,1,vsetivli vle8.v vle8.v vssubu.vv vse8.v
+unsigned_borrow_replace,rvv,7,30,0,1,vsetivli vle8.v vle8.v vmsltu.vv vsub.vv vle8.v vse8.v
+signed_sub_abs,rvv,7,30,0,1,vsetivli vle16.v vle16.v vsub.vv vrsub.vi vmax.vv vse16.v
+signed_add_relu,rvv,6,26,0,1,vsetivli vle16.v vle16.v vadd.vv vmax.vx vse16.v
+signed_add_upper_clip,rvv,7,30,0,1,vsetivli vle16.v vle16.v vle16.v vadd.vv vmin.vv vse16.v
+signed_multiply_window,rvv,9,38,0,1,vsetivli vle16.v vle16.v li vmul.vv vmax.vx li vmin.vx vse16.v
+signed_clip_both,rvv,7,30,0,1,vsetivli vle16.v li vmax.vx li vmin.vx vse16.v
+fp32_fma_relu,rvv,9,38,0,1,vsetivli vle32.v vle32.v vle32.v fmv.w.x vfmacc.vv vmflt.vf vmerge.vim vse32.v
+fp32_mul_upper_clip,rvv,8,34,0,1,vsetivli vle32.v vle32.v vle32.v vfmul.vv vmflt.vv vmerge.vvm vse32.v
+fp32_sub_clip,rvv,13,54,0,1,vsetivli vle32.v vle32.v lui lui fmv.w.x vfsub.vv vmflt.vf fmv.w.x vmerge.vxm vmfgt.vf vmerge.vxm vse32.v
+conditional_replace,rvv,8,34,0,1,vsetivli vle32.v vle32.v vle32.v vadd.vv vmslt.vv vle32.v vse32.v
+signed_relu_passthrough,rvv,4,18,0,1,vsetivli vle32.v vmax.vx vse32.v
+unsigned_difference_clip,altivec,4,20,0,0,lvx lvx vsububs stvx
+unsigned_borrow_replace,altivec,7,32,0,0,lvx lvx lvx vsububm vcmpgtub vsel stvx
+signed_sub_abs,altivec,7,32,0,0,lvx vxor lvx vsubuhm vsubuhm vmaxsh stvx
+signed_add_relu,altivec,6,28,0,0,lvx vxor lvx vadduhm vmaxsh stvx
+signed_add_upper_clip,altivec,6,28,0,0,lvx lvx lvx vadduhm vminsh stvx
+signed_multiply_window,altivec,23,96,0,0,mflr stwu stw vxor stw bcl mflr lwz add lvx lwz lvx lwz vmladduhm lvx lvx vmaxsh vminsh stvx lwz lwz addi mtlr
+signed_clip_both,altivec,20,84,0,0,mflr stwu stw stw bcl mflr lwz add lvx lwz lvx lwz vmaxsh lvx vminsh stvx lwz lwz addi mtlr
+fp32_fma_relu,altivec,9,40,0,0,lvx vxor lvx lvx vmaddfp vcmpgtfp vnot vand stvx
+fp32_mul_upper_clip,altivec,9,40,0,0,lvx vspltisw lvx lvx vslw vmaddfp vcmpgtfp vsel stvx
+fp32_sub_clip,altivec,24,100,0,0,mflr stwu stw stw bcl mflr lwz add lvx lwz lvx lwz lvx vsubfp lvx vcmpgtfp vsel vcmpgtfp vsel stvx lwz lwz addi mtlr
+conditional_replace,altivec,8,36,0,0,lvx lvx lvx lvx vadduwm vcmpgtsw vsel stvx
+signed_relu_passthrough,altivec,4,20,0,0,lvx vxor vmaxsw stvx
+unsigned_difference_clip,vsx,4,32,0,0,lxvd2x lxvd2x vsububs stxvd2x
+unsigned_borrow_replace,vsx,7,44,0,0,lxvd2x lxvd2x vsububm lxvd2x vcmpgtub xxsel stxvd2x
+signed_sub_abs,vsx,7,44,0,0,lxvd2x lxvd2x vsubuhm xxlxor vsubuhm vmaxsh stxvd2x
+signed_add_relu,vsx,6,40,0,0,lxvd2x lxvd2x vadduhm xxlxor vmaxsh stxvd2x
+signed_add_upper_clip,vsx,6,40,0,0,lxvd2x lxvd2x vadduhm lxvd2x vminsh stxvd2x
+signed_multiply_window,vsx,13,68,0,0,addis addi lxvd2x lxvd2x vxor ld vmladduhm lxvd2x ld vmaxsh lxvd2x vminsh stxvd2x
+signed_clip_both,vsx,10,56,0,0,addis addi lxvd2x ld lxvd2x ld vmaxsh lxvd2x vminsh stxvd2x
+fp32_fma_relu,vsx,9,52,0,0,lxvd2x lxvd2x lxvd2x xvmaddasp xxlxor xvcmpgtsp xxlnor xxland stxvd2x
+fp32_mul_upper_clip,vsx,7,44,0,0,lxvd2x lxvd2x xvmulsp lxvd2x xvcmpgtsp xxsel stxvd2x
+fp32_sub_clip,vsx,14,72,0,0,addis addi lxvd2x lxvd2x ld xvsubsp lxvd2x ld xvcmpgtsp xxsel lxvd2x xvcmpgtsp xxsel stxvd2x
+conditional_replace,vsx,8,48,0,0,lxvd2x lxvd2x vadduwm lxvd2x lxvd2x vcmpgtsw xxsel stxvd2x
+signed_relu_passthrough,vsx,4,32,0,0,lxvd2x xxlxor vmaxsw stxvd2x
+unsigned_difference_clip,msa,5,24,0,0,ld.b ld.b max_u.b subv.b st.b
+unsigned_borrow_replace,msa,7,32,0,0,ld.b ld.b clt_u.b subv.b ld.b bmnz.v st.b
+signed_sub_abs,msa,7,32,0,0,ld.h ld.h subv.h ldi.b subv.h max_s.h st.h
+signed_add_relu,msa,5,24,0,0,ld.h ld.h addv.h maxi_s.h st.h
+signed_add_upper_clip,msa,6,28,0,0,ld.h ld.h addv.h ld.h min_s.h st.h
+signed_multiply_window,msa,10,44,0,0,ld.h ld.h addiu mulv.h fill.h addiu max_s.h fill.h min_s.h st.h
+signed_clip_both,msa,8,36,0,0,addiu ld.h fill.h addiu max_s.h fill.h min_s.h st.h
+fp32_fma_relu,msa,8,36,0,0,ld.w ld.w ld.w fmadd.w ldi.b fcule.w and.v st.w
+fp32_mul_upper_clip,msa,7,32,0,0,ld.w ld.w fmul.w ld.w fclt.w bsel.v st.w
+fp32_sub_clip,msa,12,52,0,0,ld.w ld.w lui fsub.w fill.w lui fclt.w bsel.v fill.w fclt.w bsel.v st.w
+conditional_replace,msa,8,36,0,0,ld.w ld.w ld.w addv.w ld.w clt_s.w bsel.v st.w
+signed_relu_passthrough,msa,3,16,0,0,ld.w maxi_s.w st.w
+unsigned_difference_clip,vis3,146,588,0,0,save ldub ldub mov mov mov mov mov mov mov mov mov mov mov mov mov mov mov mov ldub sub cmp ldub movgu cmp ldub movne sub cmp ldub movgu cmp ldub movne sub cmp ldub movgu cmp ldub movne sub cmp ldub movgu cmp ldub movne sub cmp ldub movgu cmp ldub movne sub cmp ldub movgu cmp ldub movne sub cmp ldub movgu cmp ldub movne sub cmp ldub movgu cmp ldub movne sub cmp ldub movgu cmp ldub movne sub cmp ldub movgu cmp ldub movne sub cmp ldub movgu cmp ldub movne sub cmp ldub movgu cmp ldub movne sub cmp ldub movgu cmp ldub movne sub cmp ldub movgu cmp movne sub cmp ldub ldub movgu cmp movne sub cmp movgu cmp movne stb stb stb stb stb stb stb stb stb stb stb stb stb stb stb stb restore
+unsigned_borrow_replace,vis3,114,460,0,0,save ldub ldub ldub ldub ldub ldub ldub ldub ldub ldub ldub ldub ldub ldub ldub ldub ldub cmp sub ldub movcs ldub cmp sub ldub movcs ldub cmp sub ldub movcs ldub cmp sub ldub movcs ldub cmp sub ldub movcs ldub cmp sub ldub movcs ldub cmp sub ldub movcs ldub cmp sub ldub movcs ldub cmp sub ldub movcs ldub cmp sub ldub movcs ldub cmp sub ldub movcs ldub cmp sub ldub movcs ldub cmp sub ldub ldub movcs ldub cmp sub ldub ldub movcs ldub cmp sub ldub movcs cmp sub movcs stb stb stb stb stb stb stb stb stb stb stb stb stb stb stb stb restore
+signed_sub_abs,vis3,66,268,0,0,save lduh lduh lduh lduh lduh lduh lduh lduh lduh lduh lduh lduh lduh lduh lduh lduh sub sll sub sll sub sll sub sll sub sll sub sll sub sll sub sll sra xor sub sra xor sub sra xor sub sra xor sub sra xor sub sra xor sub sra xor sub sra xor sub sth sth sth sth sth sth sth sth restore
+signed_add_relu,vis3,74,300,0,0,save mov mov mov mov mov mov mov mov lduh lduh lduh lduh lduh lduh lduh lduh lduh lduh lduh add lduh add lduh add lduh add lduh lduh add add add add sll sra sll sra sll sra sll sra sll sra sll sra sll sra sll sra cmp movg cmp movg cmp movg cmp movg cmp movg cmp movg cmp movg cmp movg sth sth sth sth sth sth sth sth restore
+signed_add_upper_clip,vis3,76,308,0,0,save lduh st lduh lduh lduh lduh lduh lduh lduh lduh lduh lduh lduh lduh lduh lduh lduh ldsh ldsh ldsh ldsh ldsh ldsh ldsh ldsh add sll sra add sll sra add sll sra add sll sra add sll sra add sll sra add sll sra ld add sll sra cmp movl cmp movl cmp movl cmp movl cmp movl cmp movl cmp movl cmp movl sth sth sth sth sth sth sth sth restore
+signed_multiply_window,vis3,98,396,0,0,save ldsh ldsh ldsh ldsh ldsh ldsh ldsh ldsh ldsh ldsh ldsh ldsh ldsh ldsh ldsh ldsh mulx sll sra mulx sll sra mulx sll sra mulx sll sra mulx sll sra mulx sll sra mulx sll sra mulx sll sra mov cmp mov movg cmp mov movg cmp mov movg cmp mov movg cmp mov movg cmp mov movg cmp mov movg cmp movg mov cmp mov movl cmp mov movl cmp mov movl cmp mov movl cmp mov movl cmp mov movl cmp mov movl cmp movl sth sth sth sth sth sth sth sth restore
+signed_clip_both,vis3,66,268,0,0,save ldsh ldsh ldsh ldsh ldsh ldsh ldsh ldsh mov cmp mov movg cmp mov movg cmp mov movg cmp mov movg cmp mov movg cmp mov movg cmp mov movg cmp movg mov cmp mov movl cmp mov movl cmp mov movl cmp mov movl cmp mov movl cmp mov movl cmp mov movl cmp movl sth sth sth sth sth sth sth sth restore
+fp32_fma_relu,vis3,29,120,0,0,ld ld ld ld ld ld ld ld ld ld ld ld fmadds fmadds fmadds fmadds fzeros fcmps fmovsl fcmps fmovsl fcmps fmovsl fcmps fmovsl st st st st
+fp32_mul_upper_clip,vis3,28,116,0,0,ld ld ld ld ld ld ld ld ld ld ld ld fmuls fmuls fmuls fmuls fcmps fmovsg fcmps fmovsg fcmps fmovsg fcmps fmovsg st st st st
+fp32_sub_clip,vis3,46,188,0,0,save rd sethi or add ld ld ld ld ld ld sethi add ldx ld ld fsubs ld fsubs fsubs fsubs fcmps fmovsl sethi add ldx fcmps fmovsl fcmps ld fmovsl fcmps fmovsl fcmps fmovsg fcmps fmovsg fcmps fmovsg fcmps fmovsg st st st st restore
+conditional_replace,vis3,34,140,0,0,save ld ld ld ld ld ld ld ld ld ld ld ld ld ld ld ld add add add add cmp movg cmp movg cmp movg cmp movg st st st st restore
+signed_relu_passthrough,vis3,20,84,0,0,ld mov mov mov mov ld cmp movg ld ld cmp movg cmp movg cmp movg st st st st

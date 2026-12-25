@@ -10,6 +10,8 @@ if not Path(__file__).with_name("formats.py").exists():
 import formats as fmt
 import immediate_ops as immops
 import audit_ops as auditops
+import post_ops as postops
+from post_lowering import optimize_post
 P=Path(__file__).resolve().parent
 WDT=(8,16,32,64)
 def width(w):return WDT.index(w)
@@ -89,7 +91,20 @@ class Block:
     t,o,a=i.t,i.op,i.args;b=regbank(t);w=width(t.w)
     if o=='const':self.const[i.name]=vt.norm(float(a[0]) if t.fp else int(a[0],0),t);return
     d=self.take(i.name,b)
-    if o=='splat':
+    if o=='post.fused':
+        name,selector,action=[x[1:] for x in a[-3:]];selector=int(selector);action=int(action);src=a[:-3]
+        f=fmt.BY_NAME[name];fields=dict(D=d,ACT=action,F=0)
+        for key in ('A','B','E'):
+            if key in dict(f.fields):fields[key]=self.vec(src.pop(0),t)
+        fields.update(FMT=w) if t.fp else fields.update(W=w,S=int(t.sint))
+        if action in (0,2):fields['F']=self.vec(src.pop(0),t)
+        if name.endswith('POSTCMP'):fields.update(EBOUND=self.vec(src.pop(0),t),REL=selector)
+        else:fields['SEL']=selector
+        assert not src
+        self.emit(name,**fields)
+    elif o=='maskfill.fused':
+        mb,mr=self.reg[a[0]];self.emit('MASKFILLV',A=mr,D=d,W=w,K=int(mb=='W'),SEL=1 if mb=='W' else 0,INV=int(a[1]))
+    elif o=='splat':
         imm=self.literal_imm(a[0],13) if self.audit_forms and not t.fp else None
         if imm is not None:
             value,sign=imm;self.emit('BCASTIV',D=d,W=w,IMM=value,S=sign)
@@ -246,6 +261,13 @@ class Block:
             xx=zs if 'F' in v else xs
             hits=[int(bool(rel(a,b)&v['R1']) and bool(rel(c,e)&v['R2'])) for a,b,c,e in zip(xs,ys,xx,ws)]
             stride=4 if name.endswith('.W') else 1;wr(name[-1],d,sum(x<<(j*stride) for j,x in enumerate(hits)));continue
+        if name in postops.NEW:
+            args={key:rd('V',v[field]) for key,field in [('b','B'),('e','E'),('bound','EBOUND')] if field in v}
+            if v['ACT'] in (0,2):args['replace']=rd('V',v['F'])
+            wr('V',d,postops.execute(p,rd('V',v['A']),**args));continue
+        if name=='MASKFILLV':
+            m=rd('W' if v['K'] else 'R',v['A']);stride=4 if v['K'] else 1
+            put(d,t,[vt.bitmask(w) if bool((m>>(stride*j))&(v['SEL'] if v['K'] else 1))^bool(v['INV']) else 0 for j in range(n)]);continue
         if name in auditops.NEW:
             # This workload compiler only emits value-only integer immediates
             # and scalar multiply/FMA from this extension.
@@ -368,11 +390,12 @@ def optimize_immediates(k):
     return k
 def main():
  p=vt.parse(P/'workloads.vt');rows=[];packets={};tests=0
- optim='--optimized' in sys.argv; immediate='--immediate' in sys.argv; audit_forms='--audit-forms' in sys.argv
+ optim='--optimized' in sys.argv; immediate='--immediate' in sys.argv; audit_forms='--audit-forms' in sys.argv; post='--post' in sys.argv
  if immediate and not optim:raise ValueError('--immediate requires --optimized')
  for original in p.kernels.values():
     if original.V!=128:continue
     k=optimize(original) if optim else original
+    if post:k=optimize_post(k)
     if immediate:k=optimize_immediates(k)
     rng=random.Random(0xA2026) # identical input stream per block on both variants
     b=Block(k,audit_forms);cnt=collections.Counter(x[0] for x in b.steps)
@@ -386,7 +409,7 @@ def main():
         tests+=1
     rows.append({'kernel':k.name,'macros':len(b.steps),'bytes_without_return':sum(x[1] for x in b.steps),'v_macros':sum(x[3] is not None for x in b.steps),'scalar_setup_or_store':sum(x[3] is None for x in b.steps),'broadcasts':b.splat_count,'literal_pool_bytes':sum(len(v) for v in b.literal.values()),'packet_counts':json.dumps(dict(sorted(cnt.items())))})
     packets[k.name]=[dict(op=n,bytes=s,fields=f,encoding=p.hex() if p else None) for n,s,f,p in b.steps]
- suffix=('-opt' if optim else '')+('-imm' if immediate else '')+('-audit' if audit_forms else '')
+ suffix=('-opt' if optim else '')+('-imm' if immediate else '')+('-audit' if audit_forms else '')+('-post' if post else '')
  with (P/('v-workload-counts'+suffix+'.csv')).open('w') as f:
     wr=csv.DictWriter(f,fieldnames=list(rows[0]));wr.writeheader();wr.writerows(rows)
  (P/('v-workload-packets'+suffix+'.json')).write_text(json.dumps(packets,indent=1)+'\n');print('V packet workloads:',len(rows),'cases passed:',tests,'emitted V packets:',sum(r['v_macros'] for r in rows),'optimized:',optim)
