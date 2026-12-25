@@ -117,3 +117,11 @@ forms. Outputs use -opt-imm-audit; older results are preserved. All
 31 blocks / 7,936 reference tests passed. See ../AUDIT-EXTENSION.md
 for results and limitations. The new integer and FP value reference
 subsets are individually exercised by ../test_audit_ops.py.
+
+## Broader cross-ISA profiles
+
+See [cross-isa/README.md](cross-isa/README.md) for the 334-form revision
+comparison including MIPS MSA, SPARC VIS3-enabled, PowerPC AltiVec/VSX,
+SVE2-enabled, SSE/AVX, NEON and RVV. New decoded-packet sequences and
+tuned intrinsics expose generic compiler lowering pitfalls. No ISA
+allocation changes.

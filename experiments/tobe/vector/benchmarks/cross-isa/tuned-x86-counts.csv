@@ -1,0 +1,6 @@
+kernel,instructions,symbol_bytes,mnemonics,native_value_tests
+tile_row_sum,5,26,mov vmovdqa vpxor vpbroadcastd vpdpbusd,1024
+tile_row_sad,7,34,vpminub mov vpmaxub vpsubb vpbroadcastd vpxor vpdpbusd,1024
+byte_set_membership,4,18,mov mov vpcmpestrm vmovd,1024
+duplicate_dependencies4,1,7,vpconflictd,1024
+nonfinite_fp32_mask,2,12,vfpclassps kmovb,1024

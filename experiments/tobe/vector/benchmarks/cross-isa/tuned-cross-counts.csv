@@ -1,0 +1,11 @@
+kernel,target,instructions,symbol_bytes,helper_calls,rvv_config,mnemonics
+tile_row_sad,neon,3,16,0,0,uabd uaddlp uaddlp
+tile_row_sum,neon,2,12,0,0,uaddlp uaddlp
+tile_row_sad,sve2,3,16,0,0,uabd uaddlp uaddlp
+tile_row_sum,sve2,2,12,0,0,uaddlp uaddlp
+tile_row_sad,altivec,5,24,0,0,vmaxub vminub vsububm vxor vsum4ubs
+tile_row_sum,altivec,2,12,0,0,vxor vsum4ubs
+tile_row_sad,vsx,5,36,0,0,vmaxub vminub xxlxor vsububm vsum4ubs
+tile_row_sum,vsx,2,24,0,0,xxlxor vsum4ubs
+tile_row_sad,msa,9,40,0,0,insert.d insert.d insert.d insert.d asub_u.b hadd_u.h hadd_u.w copy_s.d copy_s.d
+tile_row_sum,msa,6,28,0,0,insert.d insert.d hadd_u.h hadd_u.w copy_s.d copy_s.d

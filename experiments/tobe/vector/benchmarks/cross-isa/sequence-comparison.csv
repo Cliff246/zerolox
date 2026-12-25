@@ -1,0 +1,13 @@
+kernel,v_macros,v_bytes,v_ops,v_packets,sse41_instructions,sse41_symbol_bytes,sse41_helper_calls,sse41_rvv_config,avx2_instructions,avx2_symbol_bytes,avx2_helper_calls,avx2_rvv_config,avx512_instructions,avx512_symbol_bytes,avx512_helper_calls,avx512_rvv_config,neon_instructions,neon_symbol_bytes,neon_helper_calls,neon_rvv_config,sve2_instructions,sve2_symbol_bytes,sve2_helper_calls,sve2_rvv_config,rvv_instructions,rvv_symbol_bytes,rvv_helper_calls,rvv_rvv_config,altivec_instructions,altivec_symbol_bytes,altivec_helper_calls,altivec_rvv_config,vsx_instructions,vsx_symbol_bytes,vsx_helper_calls,vsx_rvv_config,msa_instructions,msa_symbol_bytes,msa_helper_calls,msa_rvv_config,vis3_instructions,vis3_symbol_bytes,vis3_helper_calls,vis3_rvv_config
+pixel_difference_clip,2,8,WSUBV NARROWV,00f48200 c4f44605,6,27,0,0,6,27,0,0,6,27,0,0,4,20,0,0,4,20,0,0,9,38,0,4,22,92,0,0,11,60,0,0,39,160,0,0,83,336,0,0
+rounded_high_sum,1,4,ADDHNV,40f48228,3,22,0,0,3,22,0,0,3,22,0,0,3,16,0,0,3,16,0,0,9,38,0,3,22,92,0,0,13,68,0,0,31,128,0,0,71,288,0,0
+tile_row_sum,1,4,SUMGROUPV,80f60212,10,56,0,0,7,44,0,0,7,46,0,0,28,116,0,0,28,116,0,0,18,74,0,5,28,116,0,0,22,104,0,0,37,152,0,0,49,200,0,0
+tile_row_sad,1,6,SADGROUPV,80df82800400,14,72,0,0,10,56,0,0,10,58,0,0,29,120,0,0,29,120,0,0,22,90,0,6,31,128,0,0,25,116,0,0,42,172,0,0,161,648,0,0
+byte_set_membership,1,4,MATCHV.R,00f38200,68,306,0,0,58,287,0,0,57,312,0,0,56,228,0,0,56,228,0,0,52,206,0,2,83,336,0,0,83,348,0,0,113,456,0,0,1901,7608,0,0
+id_frequency4,1,4,HISTV,80f38210,13,58,0,0,12,54,0,0,12,54,0,0,13,56,0,0,13,56,0,0,17,70,0,1,13,56,0,0,13,68,0,0,19,80,0,0,63,256,0,0
+duplicate_dependencies4,1,4,CONFLICTV,40f38200,30,105,0,0,30,106,0,0,30,106,0,0,24,100,0,0,24,100,0,0,30,104,0,1,59,240,0,0,33,148,0,0,33,136,0,0,24,100,0,0
+dynamic_lane_transfer,2,10,VEXTX VINSX,c0f68010 c2df44180200,7,30,0,0,7,33,0,0,5,34,0,0,11,48,0,0,11,48,0,0,10,34,0,2,11,48,0,0,18,88,0,0,15,64,0,0,34,140,0,0
+dynamic_lane_compare,1,6,CMPVL,00f803083000,14,48,0,0,14,50,0,0,14,50,0,0,16,68,0,0,16,68,0,0,16,54,0,1,21,92,0,0,27,124,0,0,17,72,0,0,34,140,0,0
+fma_selected_coefficient,1,6,FMAV.L,80de82180201,35,160,4,0,2,11,0,0,2,11,0,0,2,12,0,0,2,12,0,0,3,14,0,1,2,12,0,0,3,28,0,0,12,52,0,0,4,20,0,0
+scalar_affine4,2,8,MULV.S ADDIV,40f74010 c2f18407,4,23,0,0,5,28,0,0,3,22,0,0,4,20,0,0,4,20,0,0,3,14,0,1,15,64,0,0,5,36,0,0,8,36,0,0,8,36,0,0
+nonfinite_fp32_mask,1,4,FCLASSV.R,40f58003,4,20,0,0,4,22,0,0,4,24,0,0,10,44,0,0,9,40,0,0,7,28,0,2,28,116,0,0,23,108,0,0,21,88,0,0,24,100,0,0

@@ -1,0 +1,25 @@
+{
+  "kernels": 31,
+  "targets": [
+    "sse41",
+    "avx2",
+    "avx512",
+    "neon",
+    "sve2",
+    "rvv",
+    "altivec",
+    "vsx",
+    "msa",
+    "vis3"
+  ],
+  "failed": {
+    "msa": {
+      "whole_module": "python3: /root/miniconda3/envs/buildenv/conda-bld/llvmdev_1779838404695/work/llvm/lib/Target/Mips/MipsSEISelLowering.cpp:3016: llvm::SDValue lowerVECTOR_SHUFFLE_VSHF(llvm::SDValue, llvm::EVT, const llvm::SmallVector<int, 16>&, bool, llvm::SelectionDAG&): Assertion `Indices[0] >= 0 && \"shuffle mask starts with an UNDEF, which is not expected\"' failed.\n",
+      "kernels": {
+        "png_average_128": "python3: /root/miniconda3/envs/buildenv/conda-bld/llvmdev_1779838404695/work/llvm/lib/Target/Mips/MipsSEISelLowering.cpp:3016: llvm::SDValue lowerVECTOR_SHUFFLE_VSHF(llvm::SDValue, llvm::EVT, const llvm::SmallVector<int, 16>&, bool, llvm::SelectionDAG&): Assertion `Indices[0] >= 0 && \"shuffle mask starts with an UNDEF, which is not expected\"' failed.\n",
+        "png_paeth_128": "python3: /root/miniconda3/envs/buildenv/conda-bld/llvmdev_1779838404695/work/llvm/lib/Target/Mips/MipsSEISelLowering.cpp:3016: llvm::SDValue lowerVECTOR_SHUFFLE_VSHF(llvm::SDValue, llvm::EVT, const llvm::SmallVector<int, 16>&, bool, llvm::SelectionDAG&): Assertion `Indices[0] >= 0 && \"shuffle mask starts with an UNDEF, which is not expected\"' failed.\n"
+      }
+    }
+  },
+  "records": 308
+}
