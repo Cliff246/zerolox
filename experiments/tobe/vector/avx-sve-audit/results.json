@@ -1,0 +1,34 @@
+{
+  "v128_inventory": 298,
+  "avx_forms": 1796,
+  "avx_mnemonics": 720,
+  "sve_index_rows": 938,
+  "sve_name_labels": 601,
+  "avx_categories": {
+    "pending": 444,
+    "other-bank": 193,
+    "sequence": 177,
+    "direct": 756,
+    "gap": 182,
+    "future": 9,
+    "specialist": 35
+  },
+  "sve_categories": {
+    "direct": 147,
+    "sequence": 89,
+    "gap": 269,
+    "other-bank": 151,
+    "specialist": 22,
+    "future": 87,
+    "pending": 172,
+    "mixed": 1
+  },
+  "avx_gap_mnemonics": 78,
+  "sve_gap_index_labels": 202,
+  "avx_shapes": {
+    "128-bit / scalar SIMD operand": 679,
+    "256-bit: V256 future": 512,
+    "512-bit: outside V (split or Arena)": 542,
+    "scalar mask / control": 63
+  }
+}

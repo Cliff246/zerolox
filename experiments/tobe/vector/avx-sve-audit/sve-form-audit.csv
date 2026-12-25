@@ -1,0 +1,939 @@
+source_line,form,rule,qualifier
+5,ABS,R052,Q053
+7,ADCLB,R118,Q054
+9,ADCLT,R118,Q054
+11,ADD (immediate),R119,Q054
+13,"ADD (vectors, predicated)",R120,Q053
+15,"ADD (vectors, unpredicated)",R120,Q054
+17,ADDHNB,R121,Q054
+19,ADDHNT,R121,Q054
+21,ADDP,R122,Q054
+23,ADDPL,R123,Q054
+24,ADDPT (predicated),R124,Q053
+26,ADDPT (unpredicated),R124,Q054
+28,ADDQV,R125,Q054
+30,ADDVL,R123,Q054
+32,ADR,R126,Q054
+34,AESD (indexed),R127,Q054
+36,AESD (vectors),R127,Q054
+38,AESDIMC,R127,Q054
+39,AESE (indexed),R127,Q054
+41,AESE (vectors),R127,Q054
+43,AESEMC,R127,Q054
+45,AESIMC,R127,Q054
+47,AESMC,R127,Q054
+49,AND (immediate),R128,Q054
+51,AND (predicates),R129,Q054
+53,"AND (vectors, predicated)",R130,Q053
+55,"AND (vectors, unpredicated)",R130,Q054
+56,ANDQV,R125,Q054
+58,ANDS,R131,Q054
+60,ANDV,R132,Q054
+62,"ASR (immediate, predicated)",R133,Q053
+64,"ASR (immediate, unpredicated)",R133,Q054
+66,ASR (vectors),R133,Q053
+67,"ASR (wide elements, predicated)",R134,Q053
+69,"ASR (wide elements, unpredicated)",R134,Q054
+71,ASRD,R135,Q053
+73,ASRR,R133,Q053
+75,BCAX,R136,Q054
+77,BDEP,R137,Q054
+78,BEXT,R138,Q054
+80,"BF1CVT, BF2CVT",R139,Q054
+82,"BF1CVTLT, BF2CVTLT",R139,Q054
+84,BFADD (predicated),R139,Q053
+86,BFADD (unpredicated),R139,Q054
+88,BFCLAMP,R139,Q054
+90,BFCVT,R139,Q053
+92,BFCVTN,R139,Q054
+93,BFCVTNT,R139,Q053
+95,BFDOT (indexed),R139,Q054
+97,BFDOT (vectors),R139,Q054
+99,BFMAX,R139,Q053
+101,BFMAXNM,R139,Q053
+103,BFMIN,R139,Q053
+105,BFMINNM,R139,Q053
+107,BFMLA (indexed),R139,Q054
+108,BFMLA (vectors),R139,Q054
+110,BFMLALB (indexed),R139,Q054
+112,BFMLALB (vectors),R139,Q054
+114,BFMLALT (indexed),R139,Q054
+116,BFMLALT (vectors),R139,Q054
+118,BFMLS (indexed),R139,Q054
+119,BFMLS (vectors),R139,Q054
+121,BFMLSLB (indexed),R139,Q054
+123,BFMLSLB (vectors),R139,Q054
+125,BFMLSLT (indexed),R139,Q054
+127,BFMLSLT (vectors),R139,Q054
+129,BFMMLA (widening),R140,Q054
+130,BFMUL (indexed),R139,Q054
+132,"BFMUL (vectors, predicated)",R139,Q053
+134,"BFMUL (vectors, unpredicated)",R139,Q054
+136,BFSCALE,R139,Q053
+138,BFSUB (predicated),R139,Q053
+140,BFSUB (unpredicated),R139,Q054
+142,BGRP,R141,Q054
+143,BIC (immediate),R142,Q055
+145,BIC (predicates),R129,Q054
+147,"BIC (vectors, predicated)",R143,Q053
+149,"BIC (vectors, unpredicated)",R143,Q054
+151,BICS,R131,Q054
+153,BRKA,R144,Q054
+155,BRKAS,R144,Q054
+156,BRKB,R144,Q054
+158,BRKBS,R144,Q054
+160,BRKN,R144,Q054
+162,BRKNS,R144,Q054
+164,BRKPA,R144,Q054
+166,BRKPAS,R144,Q054
+167,BRKPB,R144,Q054
+169,BRKPBS,R144,Q054
+171,BSL,R136,Q054
+173,BSL1N,R136,Q054
+175,BSL2N,R136,Q054
+177,CADD,R145,Q054
+179,CDOT (indexed),R146,Q054
+181,CDOT (vectors),R145,Q054
+182,CLASTA (scalar),R147,Q054
+184,CLASTA (SIMD&FP scalar),R147,Q054
+186,CLASTA (vectors),R147,Q054
+188,CLASTB (scalar),R147,Q054
+190,CLASTB (SIMD&FP scalar),R147,Q054
+191,CLASTB (vectors),R147,Q054
+193,CLS,R148,Q053
+195,CLZ,R062,Q053
+197,CMLA (indexed),R146,Q054
+199,CMLA (vectors),R145,Q054
+201,CMP<cc> (immediate),R149,Q054
+203,CMP<cc> (vectors),R150,Q054
+205,CMP<cc> (wide elements),R151,Q054
+206,CMPLE (vectors),R150,Q055
+208,CMPLO (vectors),R150,Q055
+210,CMPLS (vectors),R150,Q055
+212,CMPLT (vectors),R150,Q055
+213,CNOT,R152,Q053
+215,CNT,R070,Q053
+217,"CNTB, CNTD, CNTH, CNTW",R153,Q054
+219,CNTP (predicate as counter),R154,Q054
+221,CNTP (predicate),R155,Q054
+223,COMPACT,R156,Q054
+224,"CPY (immediate, merging)",R157,Q054
+226,"CPY (immediate, zeroing)",R157,Q054
+228,CPY (scalar),R158,Q053
+230,CPY (SIMD&FP scalar),R158,Q053
+232,"CTERMEQ, CTERMNE",R159,Q054
+233,"DECB, DECD, DECH, DECW (scalar)",R153,Q054
+235,"DECD, DECH, DECW (vector)",R153,Q054
+237,DECP (scalar),R160,Q054
+239,DECP (vector),R160,Q054
+241,DUP (immediate),R161,Q054
+242,DUP (indexed),R162,Q054
+244,DUP (scalar),R162,Q054
+246,DUPM,R163,Q054
+248,DUPQ,R164,Q054
+250,EON,R165,Q055
+252,EOR (immediate),R166,Q054
+253,EOR (predicates),R129,Q054
+255,"EOR (vectors, predicated)",R013,Q053
+257,"EOR (vectors, unpredicated)",R013,Q054
+259,EOR3,R136,Q054
+261,EORBT,R167,Q054
+263,EORQV,R125,Q054
+265,EORS,R131,Q054
+266,EORTB,R167,Q054
+268,EORV,R168,Q054
+270,EXPAND,R169,Q054
+272,EXT,R170,Q054
+274,EXTQ,R164,Q054
+276,"F1CVT, F2CVT",R139,Q054
+278,"F1CVTLT, F2CVTLT",R139,Q054
+279,FABD,R171,Q053
+281,FABS,R172,Q053
+283,FAC<cc>,R173,Q054
+285,FACLE,R173,Q055
+287,FACLT,R173,Q055
+289,FADD (immediate),R174,Q053
+291,"FADD (vectors, predicated)",R014,Q053
+292,"FADD (vectors, unpredicated)",R014,Q054
+294,FADDA,R175,Q054
+296,FADDP,R176,Q054
+298,FADDQV,R125,Q054
+300,FADDV,R177,Q054
+302,FAMAX,R178,Q053
+304,FAMIN,R178,Q053
+305,FCADD,R145,Q053
+307,FCLAMP,R179,Q054
+309,FCM<cc> (vectors),R180,Q054
+311,FCM<cc> (zero),R180,Q054
+313,FCMLA (indexed),R146,Q054
+315,FCMLA (vectors),R145,Q053
+317,FCMLE (vectors),R180,Q055
+318,FCMLT (vectors),R180,Q055
+320,FCPY,R158,Q053
+322,FCVT,R181,Q053
+324,FCVTLT,R181,Q053
+326,FCVTN,R181,Q054
+328,FCVTNB,R181,Q054
+329,FCVTNT (predicated),R181,Q053
+331,FCVTNT (unpredicated),R181,Q054
+333,FCVTX,R181,Q053
+335,FCVTXNT,R181,Q053
+337,FCVTZS,R182,Q053
+338,FCVTZU,R182,Q053
+340,FDIV,R020,Q053
+342,FDIVR,R020,Q053
+344,"FDOT (2-way, indexed, FP16 to FP32)",R183,Q056
+346,"FDOT (2-way, indexed, FP8 to FP16)",R184,Q056
+347,"FDOT (2-way, vectors, FP16 to FP32)",R185,Q056
+349,"FDOT (2-way, vectors, FP8 to FP16)",R186,Q056
+351,"FDOT (4-way, indexed)",R183,Q054
+353,"FDOT (4-way, vectors)",R185,Q054
+355,FDUP,R162,Q054
+357,FEXPA,R187,Q054
+358,FIRSTP,R188,Q053
+360,FLOGB,R189,Q054
+362,FMAD,R190,Q053
+364,FMAX (immediate),R191,Q053
+366,FMAX (vectors),R192,Q053
+368,FMAXNM (immediate),R191,Q053
+370,FMAXNM (vectors),R192,Q053
+371,FMAXNMP,R192,Q054
+373,FMAXNMQV,R125,Q054
+375,FMAXNMV,R192,Q054
+377,FMAXP,R192,Q054
+379,FMAXQV,R125,Q054
+381,FMAXV,R192,Q054
+383,FMIN (immediate),R191,Q053
+384,FMIN (vectors),R192,Q053
+386,FMINNM (immediate),R191,Q053
+388,FMINNM (vectors),R192,Q053
+390,FMINNMP,R192,Q054
+392,FMINNMQV,R125,Q054
+394,FMINNMV,R192,Q054
+396,FMINP,R192,Q054
+397,FMINQV,R125,Q054
+399,FMINV,R192,Q054
+401,FMLA (indexed),R193,Q054
+403,FMLA (vectors),R190,Q053
+405,"FMLALB (indexed, FP16 to FP32)",R194,Q056
+406,"FMLALB (indexed, FP8 to FP16)",R195,Q056
+408,"FMLALB (vectors, FP16 to FP32)",R196,Q056
+410,"FMLALB (vectors, FP8 to FP16)",R197,Q056
+412,FMLALLBB (indexed),R198,Q054
+413,FMLALLBB (vectors),R198,Q054
+415,FMLALLBT (indexed),R198,Q054
+417,FMLALLBT (vectors),R198,Q054
+419,FMLALLTB (indexed),R198,Q054
+420,FMLALLTB (vectors),R198,Q054
+422,FMLALLTT (indexed),R198,Q054
+424,FMLALLTT (vectors),R198,Q054
+426,"FMLALT (indexed, FP16 to FP32)",R194,Q056
+427,"FMLALT (indexed, FP8 to FP16)",R195,Q056
+429,"FMLALT (vectors, FP16 to FP32)",R196,Q056
+431,"FMLALT (vectors, FP8 to FP16)",R197,Q056
+433,FMLS (indexed),R193,Q054
+435,FMLS (vectors),R190,Q053
+436,FMLSLB (indexed),R194,Q054
+438,FMLSLB (vectors),R196,Q054
+440,FMLSLT (indexed),R194,Q054
+442,FMLSLT (vectors),R196,Q054
+444,FMMLA (non-widening),R140,Q054
+445,"FMMLA (widening, FP16 to FP32)",R140,Q056
+447,"FMMLA (widening, FP8 to FP16)",R199,Q056
+449,"FMMLA (widening, FP8 to FP32)",R199,Q054
+451,"FMOV (immediate, predicated)",R200,Q057
+452,"FMOV (immediate, unpredicated)",R200,Q055
+454,"FMOV (zero, predicated)",R201,Q057
+456,"FMOV (zero, unpredicated)",R201,Q055
+458,FMSB,R190,Q053
+459,FMUL (immediate),R202,Q053
+461,FMUL (indexed),R203,Q054
+463,"FMUL (vectors, predicated)",R204,Q053
+465,"FMUL (vectors, unpredicated)",R204,Q054
+467,FMULX,R205,Q053
+469,FNEG,R206,Q053
+471,FNMAD,R190,Q053
+472,FNMLA,R190,Q053
+474,FNMLS,R190,Q053
+476,FNMSB,R190,Q053
+478,FRECPE,R207,Q054
+480,FRECPS,R208,Q054
+482,FRECPX,R209,Q053
+484,FRINT32X,R210,Q053
+485,FRINT32Z,R210,Q053
+487,FRINT64X,R210,Q053
+489,FRINT64Z,R210,Q053
+491,FRINT<r>,R211,Q053
+493,FRSQRTE,R207,Q054
+495,FRSQRTS,R208,Q054
+496,FSCALE,R209,Q053
+498,FSQRT,R009,Q053
+500,FSUB (immediate),R212,Q053
+502,"FSUB (vectors, predicated)",R017,Q053
+504,"FSUB (vectors, unpredicated)",R017,Q054
+506,FSUBR (immediate),R212,Q053
+508,FSUBR (vectors),R017,Q053
+509,FTMAD,R213,Q054
+511,FTSMUL,R213,Q054
+513,FTSSEL,R213,Q054
+515,HISTCNT,R214,Q054
+517,HISTSEG,R214,Q054
+519,"INCB, INCD, INCH, INCW (scalar)",R153,Q054
+520,"INCD, INCH, INCW (vector)",R153,Q054
+522,INCP (scalar),R160,Q054
+524,INCP (vector),R160,Q054
+526,"INDEX (immediate, scalar)",R215,Q054
+528,INDEX (immediates),R215,Q054
+529,"INDEX (scalar, immediate)",R215,Q054
+531,INDEX (scalars),R215,Q054
+533,INSR (scalar),R216,Q054
+535,INSR (SIMD&FP scalar),R216,Q054
+537,LASTA (scalar),R147,Q054
+538,LASTA (SIMD&FP scalar),R147,Q054
+540,LASTB (scalar),R147,Q054
+542,LASTB (SIMD&FP scalar),R147,Q054
+544,LASTP,R188,Q053
+546,"LD1B (scalar plus immediate, consecutive registers)",R217,Q058
+547,"LD1B (scalar plus immediate, single register)",R217,Q059
+549,"LD1B (scalar plus scalar, consecutive registers)",R217,Q058
+551,"LD1B (scalar plus scalar, single register)",R217,Q059
+553,LD1B (scalar plus vector),R217,Q059
+554,LD1B (vector plus immediate),R217,Q060
+556,"LD1D (scalar plus immediate, consecutive registers)",R217,Q058
+558,"LD1D (scalar plus immediate, single register)",R217,Q059
+560,"LD1D (scalar plus scalar, consecutive registers)",R217,Q058
+561,"LD1D (scalar plus scalar, single register)",R217,Q059
+563,LD1D (scalar plus vector),R217,Q059
+565,LD1D (vector plus immediate),R217,Q060
+567,"LD1H (scalar plus immediate, consecutive registers)",R217,Q058
+568,"LD1H (scalar plus immediate, single register)",R217,Q059
+570,"LD1H (scalar plus scalar, consecutive registers)",R217,Q058
+572,"LD1H (scalar plus scalar, single register)",R217,Q059
+574,LD1H (scalar plus vector),R217,Q059
+575,LD1H (vector plus immediate),R217,Q060
+577,LD1Q,R217,Q059
+579,LD1RB,R218,Q054
+581,LD1RD,R218,Q054
+583,LD1RH,R218,Q054
+585,LD1ROB (scalar plus immediate),R219,Q054
+587,LD1ROB (scalar plus scalar),R219,Q054
+588,LD1ROD (scalar plus immediate),R219,Q054
+590,LD1ROD (scalar plus scalar),R219,Q054
+592,LD1ROH (scalar plus immediate),R219,Q054
+594,LD1ROH (scalar plus scalar),R219,Q054
+596,LD1ROW (scalar plus immediate),R219,Q054
+597,LD1ROW (scalar plus scalar),R219,Q054
+599,LD1RQB (scalar plus immediate),R219,Q054
+601,LD1RQB (scalar plus scalar),R219,Q054
+603,LD1RQD (scalar plus immediate),R219,Q054
+605,LD1RQD (scalar plus scalar),R219,Q054
+606,LD1RQH (scalar plus immediate),R219,Q054
+608,LD1RQH (scalar plus scalar),R219,Q054
+610,LD1RQW (scalar plus immediate),R219,Q054
+612,LD1RQW (scalar plus scalar),R219,Q054
+614,LD1RSB,R220,Q054
+616,LD1RSH,R220,Q054
+617,LD1RSW,R220,Q054
+619,LD1RW,R218,Q054
+621,LD1SB (scalar plus immediate),R221,Q054
+623,LD1SB (scalar plus scalar),R221,Q054
+625,LD1SB (scalar plus vector),R221,Q054
+627,LD1SB (vector plus immediate),R221,Q054
+628,LD1SH (scalar plus immediate),R221,Q054
+630,LD1SH (scalar plus scalar),R221,Q054
+632,LD1SH (scalar plus vector),R221,Q054
+634,LD1SH (vector plus immediate),R221,Q054
+636,LD1SW (scalar plus immediate),R221,Q054
+637,LD1SW (scalar plus scalar),R221,Q054
+639,LD1SW (scalar plus vector),R221,Q054
+641,LD1SW (vector plus immediate),R221,Q054
+643,"LD1W (scalar plus immediate, consecutive registers)",R217,Q058
+644,"LD1W (scalar plus immediate, single register)",R217,Q059
+646,"LD1W (scalar plus scalar, consecutive registers)",R217,Q058
+648,"LD1W (scalar plus scalar, single register)",R217,Q059
+650,LD1W (scalar plus vector),R217,Q059
+651,LD1W (vector plus immediate),R217,Q060
+653,LD2B (scalar plus immediate),R222,Q054
+655,LD2B (scalar plus scalar),R222,Q054
+657,LD2D (scalar plus immediate),R222,Q054
+658,LD2D (scalar plus scalar),R222,Q054
+660,LD2H (scalar plus immediate),R222,Q054
+662,LD2H (scalar plus scalar),R222,Q054
+664,LD2Q (scalar plus immediate),R222,Q054
+665,LD2Q (scalar plus scalar),R222,Q054
+667,LD2W (scalar plus immediate),R222,Q054
+669,LD2W (scalar plus scalar),R222,Q054
+671,LD3B (scalar plus immediate),R222,Q054
+672,LD3B (scalar plus scalar),R222,Q054
+674,LD3D (scalar plus immediate),R222,Q054
+676,LD3D (scalar plus scalar),R222,Q054
+678,LD3H (scalar plus immediate),R222,Q054
+679,LD3H (scalar plus scalar),R222,Q054
+681,LD3Q (scalar plus immediate),R222,Q054
+683,LD3Q (scalar plus scalar),R222,Q054
+685,LD3W (scalar plus immediate),R222,Q054
+686,LD3W (scalar plus scalar),R222,Q054
+688,LD4B (scalar plus immediate),R222,Q054
+690,LD4B (scalar plus scalar),R222,Q054
+692,LD4D (scalar plus immediate),R222,Q054
+693,LD4D (scalar plus scalar),R222,Q054
+695,LD4H (scalar plus immediate),R222,Q054
+697,LD4H (scalar plus scalar),R222,Q054
+699,LD4Q (scalar plus immediate),R222,Q054
+700,LD4Q (scalar plus scalar),R222,Q054
+702,LD4W (scalar plus immediate),R222,Q054
+704,LD4W (scalar plus scalar),R222,Q054
+706,LDFF1B (scalar plus scalar),R223,Q054
+707,LDFF1B (scalar plus vector),R223,Q054
+709,LDFF1B (vector plus immediate),R223,Q054
+711,LDFF1D (scalar plus scalar),R223,Q054
+713,LDFF1D (scalar plus vector),R223,Q054
+715,LDFF1D (vector plus immediate),R223,Q054
+716,LDFF1H (scalar plus scalar),R223,Q054
+718,LDFF1H (scalar plus vector),R223,Q054
+720,LDFF1H (vector plus immediate),R223,Q054
+722,LDFF1SB (scalar plus scalar),R223,Q054
+723,LDFF1SB (scalar plus vector),R223,Q054
+725,LDFF1SB (vector plus immediate),R223,Q054
+727,LDFF1SH (scalar plus scalar),R223,Q054
+729,LDFF1SH (scalar plus vector),R223,Q054
+730,LDFF1SH (vector plus immediate),R223,Q054
+732,LDFF1SW (scalar plus scalar),R223,Q054
+734,LDFF1SW (scalar plus vector),R223,Q054
+736,LDFF1SW (vector plus immediate),R223,Q054
+737,LDFF1W (scalar plus scalar),R223,Q054
+739,LDFF1W (scalar plus vector),R223,Q054
+741,LDFF1W (vector plus immediate),R223,Q054
+743,LDNF1B,R224,Q054
+745,LDNF1D,R224,Q054
+746,LDNF1H,R224,Q054
+748,LDNF1SB,R224,Q054
+750,LDNF1SH,R224,Q054
+752,LDNF1SW,R224,Q054
+754,LDNF1W,R224,Q054
+755,"LDNT1B (scalar plus immediate, consecutive registers)",R225,Q061
+757,"LDNT1B (scalar plus immediate, single register)",R225,Q054
+759,"LDNT1B (scalar plus scalar, consecutive registers)",R225,Q061
+760,"LDNT1B (scalar plus scalar, single register)",R225,Q054
+762,LDNT1B (vector plus scalar),R225,Q054
+764,"LDNT1D (scalar plus immediate, consecutive registers)",R225,Q061
+766,"LDNT1D (scalar plus immediate, single register)",R225,Q054
+767,"LDNT1D (scalar plus scalar, consecutive registers)",R225,Q061
+769,"LDNT1D (scalar plus scalar, single register)",R225,Q054
+771,LDNT1D (vector plus scalar),R225,Q054
+773,"LDNT1H (scalar plus immediate, consecutive registers)",R225,Q061
+774,"LDNT1H (scalar plus immediate, single register)",R225,Q054
+776,"LDNT1H (scalar plus scalar, consecutive registers)",R225,Q061
+778,"LDNT1H (scalar plus scalar, single register)",R225,Q054
+780,LDNT1H (vector plus scalar),R225,Q054
+781,LDNT1SB,R225,Q054
+783,LDNT1SH,R225,Q054
+785,LDNT1SW,R225,Q054
+787,"LDNT1W (scalar plus immediate, consecutive registers)",R225,Q061
+789,"LDNT1W (scalar plus immediate, single register)",R225,Q054
+790,"LDNT1W (scalar plus scalar, consecutive registers)",R225,Q061
+792,"LDNT1W (scalar plus scalar, single register)",R225,Q054
+794,LDNT1W (vector plus scalar),R225,Q054
+796,LDR (predicate),R226,Q054
+798,LDR (vector),R226,Q054
+800,"LSL (immediate, predicated)",R027,Q053
+801,"LSL (immediate, unpredicated)",R027,Q054
+803,LSL (vectors),R027,Q053
+805,"LSL (wide elements, predicated)",R227,Q053
+807,"LSL (wide elements, unpredicated)",R227,Q054
+809,LSLR,R027,Q053
+811,"LSR (immediate, predicated)",R025,Q053
+812,"LSR (immediate, unpredicated)",R025,Q054
+814,LSR (vectors),R025,Q053
+816,"LSR (wide elements, predicated)",R228,Q053
+818,"LSR (wide elements, unpredicated)",R228,Q054
+820,LSRR,R025,Q053
+822,LUTI2 (8-bit and 16-bit),R229,Q054
+823,LUTI4 (8-bit and 16-bit),R229,Q054
+825,MAD,R230,Q053
+827,MADPT,R124,Q054
+829,MATCH,R231,Q054
+831,MLA (indexed),R232,Q054
+833,MLA (vectors),R230,Q053
+835,MLAPT,R124,Q054
+837,MLS (indexed),R233,Q054
+838,MLS (vectors),R234,Q053
+840,MOV,R235,Q055
+842,MOV,R235,Q055
+844,"MOV (immediate, merging)",R236,Q055
+846,"MOV (immediate, unpredicated)",R236,Q055
+847,"MOV (immediate, zeroing)",R236,Q055
+849,"MOV (predicate, merging)",R235,Q055
+851,"MOV (predicate, zeroing)",R235,Q055
+853,"MOV (scalar, predicated)",R235,Q057
+854,"MOV (scalar, unpredicated)",R235,Q055
+856,"MOV (SIMD&FP scalar, predicated)",R235,Q057
+858,"MOV (SIMD&FP scalar, unpredicated)",R235,Q055
+860,"MOV (vector, predicated)",R235,Q057
+861,"MOV (vector, unpredicated)",R235,Q055
+863,MOVPRFX (predicated),R237,Q053
+865,MOVPRFX (unpredicated),R237,Q054
+867,MOVS (predicated),R238,Q057
+869,MOVS (unpredicated),R238,Q055
+871,MSB,R234,Q054
+872,MUL (immediate),R239,Q054
+874,MUL (indexed),R240,Q054
+876,"MUL (vectors, predicated)",R037,Q053
+878,"MUL (vectors, unpredicated)",R037,Q054
+880,NAND,R104,Q054
+882,NANDS,R131,Q054
+884,NBSL,R136,Q054
+886,NEG,R241,Q053
+888,NMATCH,R231,Q054
+889,NOR,R104,Q054
+891,NORS,R131,Q054
+893,NOT (predicate),R129,Q055
+895,NOT (vector),R242,Q053
+897,NOTS,R131,Q055
+899,ORN (immediate),R243,Q055
+901,ORN (predicates),R129,Q054
+902,ORNS,R244,Q054
+904,ORQV,R125,Q054
+906,ORR (immediate),R245,Q054
+908,ORR (predicates),R129,Q054
+910,"ORR (vectors, predicated)",R012,Q053
+912,"ORR (vectors, unpredicated)",R012,Q054
+914,ORRS,R131,Q054
+915,ORV,R246,Q054
+917,PEXT (predicate pair),R247,Q062
+919,PEXT (predicate),R247,Q054
+921,PFALSE,R248,Q054
+923,PFIRST,R188,Q054
+925,PMLAL,R249,Q054
+927,PMOV (to predicate),R250,Q054
+929,PMOV (to vector),R250,Q054
+930,PMUL,R249,Q054
+932,PMULL,R249,Q054
+934,PMULLB,R249,Q054
+936,PMULLT,R249,Q054
+938,PNEXT,R188,Q054
+940,PRFB (scalar plus immediate),R251,Q054
+942,PRFB (scalar plus scalar),R251,Q054
+944,PRFB (scalar plus vector),R251,Q054
+945,PRFB (vector plus immediate),R251,Q054
+947,PRFD (scalar plus immediate),R251,Q054
+949,PRFD (scalar plus scalar),R251,Q054
+951,PRFD (scalar plus vector),R251,Q054
+953,PRFD (vector plus immediate),R251,Q054
+954,PRFH (scalar plus immediate),R251,Q054
+956,PRFH (scalar plus scalar),R251,Q054
+958,PRFH (scalar plus vector),R251,Q054
+960,PRFH (vector plus immediate),R251,Q054
+962,PRFW (scalar plus immediate),R251,Q054
+964,PRFW (scalar plus scalar),R251,Q054
+965,PRFW (scalar plus vector),R251,Q054
+967,PRFW (vector plus immediate),R251,Q054
+969,PSEL,R250,Q054
+971,PTEST,R238,Q054
+973,PTRUE (predicate as counter),R248,Q062
+975,PTRUE (predicate),R248,Q054
+976,PTRUES,R238,Q054
+978,"PUNPKHI, PUNPKLO",R250,Q054
+980,RADDHNB,R121,Q054
+982,RADDHNT,R121,Q054
+984,RAX1,R252,Q054
+986,RBIT,R253,Q053
+988,RDFFR (predicated),R223,Q053
+990,RDFFR (unpredicated),R223,Q054
+991,RDFFRS,R223,Q054
+993,RDVL,R123,Q054
+995,REV (predicate),R129,Q054
+997,REV (vector),R254,Q054
+999,"REVB, REVH, REVW",R255,Q053
+1001,REVD,R256,Q053
+1002,RSHRNB,R257,Q054
+1004,RSHRNT,R257,Q054
+1006,RSUBHNB,R121,Q054
+1008,RSUBHNT,R121,Q054
+1010,SABA,R258,Q054
+1012,SABALB,R259,Q054
+1014,SABALT,R259,Q054
+1016,SABD,R260,Q053
+1017,SABDLB,R261,Q054
+1019,SABDLT,R261,Q054
+1021,SADALP,R262,Q054
+1023,SADDLB,R263,Q054
+1025,SADDLBT,R263,Q054
+1027,SADDLT,R263,Q054
+1029,SADDV,R264,Q054
+1031,SADDWB,R263,Q054
+1033,SADDWT,R263,Q054
+1035,SBCLB,R118,Q054
+1036,SBCLT,R118,Q054
+1038,SCLAMP,R179,Q054
+1040,SCVTF (predicated),R265,Q053
+1042,SDIV,R266,Q053
+1044,SDIVR,R266,Q053
+1046,"SDOT (2-way, indexed)",R267,Q054
+1048,"SDOT (2-way, vectors)",R268,Q054
+1050,"SDOT (4-way, indexed)",R267,Q054
+1051,"SDOT (4-way, vectors)",R268,Q054
+1053,SEL (predicates),R129,Q054
+1055,SEL (vectors),R269,Q054
+1057,SETFFR,R223,Q054
+1059,SHADD,R270,Q054
+1061,SHRNB,R271,Q054
+1063,SHRNT,R271,Q054
+1065,SHSUB,R270,Q054
+1067,SHSUBR,R270,Q054
+1068,SLI,R272,Q054
+1070,SM4E,R127,Q054
+1072,SM4EKEY,R127,Q054
+1074,SMAX (immediate),R273,Q054
+1076,SMAX (vectors),R040,Q053
+1078,SMAXP,R274,Q054
+1080,SMAXQV,R125,Q054
+1082,SMAXV,R275,Q054
+1084,SMIN (immediate),R276,Q054
+1085,SMIN (vectors),R039,Q053
+1087,SMINP,R277,Q054
+1089,SMINQV,R125,Q054
+1091,SMINV,R278,Q054
+1093,SMLALB (indexed),R279,Q054
+1095,SMLALB (vectors),R280,Q054
+1097,SMLALT (indexed),R279,Q054
+1099,SMLALT (vectors),R280,Q054
+1100,SMLSLB (indexed),R279,Q054
+1102,SMLSLB (vectors),R280,Q054
+1104,SMLSLT (indexed),R279,Q054
+1106,SMLSLT (vectors),R280,Q054
+1108,SMMLA,R140,Q054
+1110,SMULH (predicated),R042,Q053
+1111,SMULH (unpredicated),R042,Q054
+1113,SMULLB (indexed),R281,Q054
+1115,SMULLB (vectors),R282,Q054
+1117,SMULLT (indexed),R281,Q054
+1119,SMULLT (vectors),R282,Q054
+1121,SPLICE,R283,Q054
+1123,SQABS,R284,Q054
+1124,SQADD (immediate),R285,Q054
+1126,"SQADD (vectors, predicated)",R286,Q053
+1128,"SQADD (vectors, unpredicated)",R286,Q054
+1130,SQCADD,R145,Q054
+1132,SQCVTN,R287,Q054
+1134,SQCVTUN,R287,Q054
+1135,SQDECB,R153,Q054
+1137,SQDECD (scalar),R153,Q054
+1139,SQDECD (vector),R153,Q054
+1141,SQDECH (scalar),R153,Q054
+1142,SQDECH (vector),R153,Q054
+1144,SQDECP (scalar),R160,Q054
+1146,SQDECP (vector),R160,Q054
+1148,SQDECW (scalar),R153,Q054
+1149,SQDECW (vector),R153,Q054
+1151,SQDMLALB (indexed),R288,Q054
+1153,SQDMLALB (vectors),R289,Q054
+1155,SQDMLALBT,R289,Q054
+1157,SQDMLALT (indexed),R288,Q054
+1158,SQDMLALT (vectors),R289,Q054
+1160,SQDMLSLB (indexed),R288,Q054
+1162,SQDMLSLB (vectors),R289,Q054
+1164,SQDMLSLBT,R289,Q054
+1166,SQDMLSLT (indexed),R288,Q054
+1167,SQDMLSLT (vectors),R289,Q054
+1169,SQDMULH (indexed),R288,Q054
+1171,SQDMULH (vectors),R289,Q054
+1173,SQDMULLB (indexed),R288,Q054
+1175,SQDMULLB (vectors),R289,Q054
+1177,SQDMULLT (indexed),R288,Q054
+1178,SQDMULLT (vectors),R289,Q054
+1180,SQINCB,R153,Q054
+1182,SQINCD (scalar),R153,Q054
+1184,SQINCD (vector),R153,Q054
+1185,SQINCH (scalar),R153,Q054
+1187,SQINCH (vector),R153,Q054
+1189,SQINCP (scalar),R160,Q054
+1191,SQINCP (vector),R160,Q054
+1192,SQINCW (scalar),R153,Q054
+1194,SQINCW (vector),R153,Q054
+1196,SQNEG,R290,Q054
+1198,SQRDCMLAH (indexed),R146,Q054
+1200,SQRDCMLAH (vectors),R145,Q054
+1201,SQRDMLAH (indexed),R291,Q054
+1203,SQRDMLAH (vectors),R292,Q054
+1205,SQRDMLSH (indexed),R291,Q054
+1207,SQRDMLSH (vectors),R292,Q054
+1209,SQRDMULH (indexed),R293,Q054
+1210,SQRDMULH (vectors),R294,Q054
+1212,SQRSHL,R295,Q053
+1214,SQRSHLR,R295,Q053
+1216,SQRSHRN,R295,Q054
+1218,SQRSHRNB,R295,Q054
+1220,SQRSHRNT,R295,Q054
+1221,SQRSHRUN,R295,Q054
+1223,SQRSHRUNB,R295,Q054
+1225,SQRSHRUNT,R295,Q054
+1227,SQSHL (immediate),R296,Q054
+1229,SQSHL (vectors),R295,Q053
+1230,SQSHLR,R295,Q053
+1232,SQSHLU,R295,Q054
+1234,SQSHRNB,R295,Q054
+1236,SQSHRNT,R295,Q054
+1238,SQSHRUNB,R295,Q054
+1240,SQSHRUNT,R295,Q054
+1241,SQSUB (immediate),R297,Q054
+1243,"SQSUB (vectors, predicated)",R298,Q053
+1245,"SQSUB (vectors, unpredicated)",R298,Q054
+1247,SQSUBR,R298,Q053
+1249,SQXTNB,R287,Q054
+1251,SQXTNT,R287,Q054
+1253,SQXTUNB,R287,Q054
+1254,SQXTUNT,R287,Q054
+1256,SRHADD,R270,Q054
+1258,SRI,R272,Q054
+1260,SRSHL,R295,Q053
+1262,SRSHLR,R295,Q053
+1264,SRSHR,R299,Q054
+1266,SRSRA,R300,Q054
+1268,SSHLLB,R301,Q054
+1269,SSHLLT,R301,Q054
+1271,SSRA,R302,Q054
+1273,SSUBLB,R263,Q054
+1275,SSUBLBT,R263,Q054
+1277,SSUBLT,R263,Q054
+1279,SSUBLTB,R263,Q054
+1281,SSUBWB,R263,Q054
+1283,SSUBWT,R263,Q054
+1284,"ST1B (scalar plus immediate, consecutive registers)",R303,Q063
+1286,"ST1B (scalar plus immediate, single register)",R303,Q064
+1288,"ST1B (scalar plus scalar, consecutive registers)",R303,Q063
+1290,"ST1B (scalar plus scalar, single register)",R303,Q064
+1291,ST1B (scalar plus vector),R303,Q064
+1293,ST1B (vector plus immediate),R303,Q064
+1295,"ST1D (scalar plus immediate, consecutive registers)",R303,Q063
+1297,"ST1D (scalar plus immediate, single register)",R303,Q064
+1298,"ST1D (scalar plus scalar, consecutive registers)",R303,Q063
+1300,"ST1D (scalar plus scalar, single register)",R303,Q064
+1302,ST1D (scalar plus vector),R303,Q064
+1304,ST1D (vector plus immediate),R303,Q064
+1305,"ST1H (scalar plus immediate, consecutive registers)",R303,Q063
+1307,"ST1H (scalar plus immediate, single register)",R303,Q064
+1309,"ST1H (scalar plus scalar, consecutive registers)",R303,Q063
+1311,"ST1H (scalar plus scalar, single register)",R303,Q064
+1312,ST1H (scalar plus vector),R303,Q064
+1314,ST1H (vector plus immediate),R303,Q064
+1316,ST1Q,R303,Q064
+1318,"ST1W (scalar plus immediate, consecutive registers)",R303,Q063
+1320,"ST1W (scalar plus immediate, single register)",R303,Q064
+1321,"ST1W (scalar plus scalar, consecutive registers)",R303,Q063
+1323,"ST1W (scalar plus scalar, single register)",R303,Q064
+1325,ST1W (scalar plus vector),R303,Q064
+1327,ST1W (vector plus immediate),R303,Q064
+1328,ST2B (scalar plus immediate),R222,Q054
+1330,ST2B (scalar plus scalar),R222,Q054
+1332,ST2D (scalar plus immediate),R222,Q054
+1334,ST2D (scalar plus scalar),R222,Q054
+1335,ST2H (scalar plus immediate),R222,Q054
+1337,ST2H (scalar plus scalar),R222,Q054
+1339,ST2Q (scalar plus immediate),R222,Q054
+1341,ST2Q (scalar plus scalar),R222,Q054
+1342,ST2W (scalar plus immediate),R222,Q054
+1344,ST2W (scalar plus scalar),R222,Q054
+1346,ST3B (scalar plus immediate),R222,Q054
+1348,ST3B (scalar plus scalar),R222,Q054
+1349,ST3D (scalar plus immediate),R222,Q054
+1351,ST3D (scalar plus scalar),R222,Q054
+1353,ST3H (scalar plus immediate),R222,Q054
+1355,ST3H (scalar plus scalar),R222,Q054
+1356,ST3Q (scalar plus immediate),R222,Q054
+1358,ST3Q (scalar plus scalar),R222,Q054
+1360,ST3W (scalar plus immediate),R222,Q054
+1362,ST3W (scalar plus scalar),R222,Q054
+1363,ST4B (scalar plus immediate),R222,Q054
+1365,ST4B (scalar plus scalar),R222,Q054
+1367,ST4D (scalar plus immediate),R222,Q054
+1369,ST4D (scalar plus scalar),R222,Q054
+1370,ST4H (scalar plus immediate),R222,Q054
+1372,ST4H (scalar plus scalar),R222,Q054
+1374,ST4Q (scalar plus immediate),R222,Q054
+1376,ST4Q (scalar plus scalar),R222,Q054
+1377,ST4W (scalar plus immediate),R222,Q054
+1379,ST4W (scalar plus scalar),R222,Q054
+1381,"STNT1B (scalar plus immediate, consecutive registers)",R225,Q061
+1383,"STNT1B (scalar plus immediate, single register)",R225,Q054
+1384,"STNT1B (scalar plus scalar, consecutive registers)",R225,Q061
+1386,"STNT1B (scalar plus scalar, single register)",R225,Q054
+1388,STNT1B (vector plus scalar),R225,Q054
+1390,"STNT1D (scalar plus immediate, consecutive registers)",R225,Q061
+1391,"STNT1D (scalar plus immediate, single register)",R225,Q054
+1393,"STNT1D (scalar plus scalar, consecutive registers)",R225,Q061
+1395,"STNT1D (scalar plus scalar, single register)",R225,Q054
+1397,STNT1D (vector plus scalar),R225,Q054
+1398,"STNT1H (scalar plus immediate, consecutive registers)",R225,Q061
+1400,"STNT1H (scalar plus immediate, single register)",R225,Q054
+1402,"STNT1H (scalar plus scalar, consecutive registers)",R225,Q061
+1403,"STNT1H (scalar plus scalar, single register)",R225,Q054
+1405,STNT1H (vector plus scalar),R225,Q054
+1407,"STNT1W (scalar plus immediate, consecutive registers)",R225,Q061
+1409,"STNT1W (scalar plus immediate, single register)",R225,Q054
+1410,"STNT1W (scalar plus scalar, consecutive registers)",R225,Q061
+1412,"STNT1W (scalar plus scalar, single register)",R225,Q054
+1414,STNT1W (vector plus scalar),R225,Q054
+1416,STR (predicate),R304,Q054
+1418,STR (vector),R304,Q054
+1420,SUB (immediate),R305,Q054
+1421,"SUB (vectors, predicated)",R038,Q053
+1423,"SUB (vectors, unpredicated)",R038,Q054
+1425,SUBHNB,R121,Q054
+1427,SUBHNT,R121,Q054
+1429,SUBPT (predicated),R124,Q053
+1431,SUBPT (unpredicated),R124,Q054
+1433,SUBR (immediate),R305,Q054
+1435,SUBR (vectors),R038,Q053
+1436,SUDOT,R268,Q054
+1438,"SUNPKHI, SUNPKLO",R306,Q054
+1440,SUQADD,R307,Q054
+1442,"SXTB, SXTH, SXTW",R308,Q053
+1444,TBL,R309,Q054
+1446,TBLQ,R164,Q054
+1447,TBX,R310,Q054
+1449,TBXQ,R164,Q054
+1451,"TRN1, TRN2 (predicates)",R129,Q054
+1453,"TRN1, TRN2 (vectors)",R311,Q054
+1455,UABA,R258,Q054
+1457,UABALB,R259,Q054
+1458,UABALT,R259,Q054
+1460,UABD,R260,Q053
+1462,UABDLB,R261,Q054
+1464,UABDLT,R261,Q054
+1466,UADALP,R262,Q054
+1468,UADDLB,R263,Q054
+1470,UADDLT,R263,Q054
+1472,UADDV,R264,Q054
+1474,UADDWB,R263,Q054
+1475,UADDWT,R263,Q054
+1477,UCLAMP,R179,Q054
+1479,UCVTF (predicated),R265,Q053
+1481,UDIV,R266,Q053
+1483,UDIVR,R266,Q053
+1485,"UDOT (2-way, indexed)",R267,Q054
+1487,"UDOT (2-way, vectors)",R268,Q054
+1488,"UDOT (4-way, indexed)",R267,Q054
+1490,"UDOT (4-way, vectors)",R268,Q054
+1492,UHADD,R270,Q054
+1494,UHSUB,R270,Q054
+1496,UHSUBR,R270,Q054
+1498,UMAX (immediate),R273,Q054
+1500,UMAX (vectors),R040,Q053
+1502,UMAXP,R274,Q054
+1503,UMAXQV,R125,Q054
+1505,UMAXV,R275,Q054
+1507,UMIN (immediate),R276,Q054
+1509,UMIN (vectors),R039,Q053
+1511,UMINP,R277,Q054
+1513,UMINQV,R125,Q054
+1515,UMINV,R278,Q054
+1517,UMLALB (indexed),R279,Q054
+1518,UMLALB (vectors),R280,Q054
+1520,UMLALT (indexed),R279,Q054
+1522,UMLALT (vectors),R280,Q054
+1524,UMLSLB (indexed),R279,Q054
+1526,UMLSLB (vectors),R280,Q054
+1528,UMLSLT (indexed),R279,Q054
+1530,UMLSLT (vectors),R280,Q054
+1531,UMMLA,R140,Q054
+1533,UMULH (predicated),R042,Q053
+1535,UMULH (unpredicated),R042,Q054
+1537,UMULLB (indexed),R281,Q054
+1539,UMULLB (vectors),R282,Q054
+1541,UMULLT (indexed),R281,Q054
+1543,UMULLT (vectors),R282,Q054
+1544,UQADD (immediate),R285,Q054
+1546,"UQADD (vectors, predicated)",R286,Q053
+1548,"UQADD (vectors, unpredicated)",R286,Q054
+1550,UQCVTN,R287,Q054
+1552,UQDECB,R153,Q054
+1553,UQDECD (scalar),R153,Q054
+1555,UQDECD (vector),R153,Q054
+1557,UQDECH (scalar),R153,Q054
+1559,UQDECH (vector),R153,Q054
+1560,UQDECP (scalar),R160,Q054
+1562,UQDECP (vector),R160,Q054
+1564,UQDECW (scalar),R153,Q054
+1566,UQDECW (vector),R153,Q054
+1567,UQINCB,R153,Q054
+1569,UQINCD (scalar),R153,Q054
+1571,UQINCD (vector),R153,Q054
+1573,UQINCH (scalar),R153,Q054
+1574,UQINCH (vector),R153,Q054
+1576,UQINCP (scalar),R160,Q054
+1578,UQINCP (vector),R160,Q054
+1580,UQINCW (scalar),R153,Q054
+1581,UQINCW (vector),R153,Q054
+1583,UQRSHL,R295,Q053
+1585,UQRSHLR,R295,Q053
+1587,UQRSHRN,R295,Q054
+1589,UQRSHRNB,R295,Q054
+1590,UQRSHRNT,R295,Q054
+1592,UQSHL (immediate),R296,Q054
+1594,UQSHL (vectors),R295,Q053
+1596,UQSHLR,R295,Q053
+1598,UQSHRNB,R295,Q054
+1600,UQSHRNT,R295,Q054
+1601,UQSUB (immediate),R297,Q054
+1603,"UQSUB (vectors, predicated)",R298,Q053
+1605,"UQSUB (vectors, unpredicated)",R298,Q054
+1607,UQSUBR,R298,Q053
+1609,UQXTNB,R287,Q054
+1611,UQXTNT,R287,Q054
+1613,URECPE,R312,Q053
+1614,URHADD,R270,Q054
+1616,URSHL,R295,Q053
+1618,URSHLR,R295,Q053
+1620,URSHR,R299,Q054
+1622,URSQRTE,R312,Q053
+1624,URSRA,R300,Q054
+1626,USDOT (indexed),R267,Q054
+1627,USDOT (vectors),R268,Q054
+1629,USHLLB,R301,Q054
+1631,USHLLT,R301,Q054
+1633,USMMLA,R140,Q054
+1635,USQADD,R307,Q054
+1637,USRA,R302,Q054
+1639,USUBLB,R263,Q054
+1641,USUBLT,R263,Q054
+1642,USUBWB,R263,Q054
+1644,USUBWT,R263,Q054
+1646,"UUNPKHI, UUNPKLO",R306,Q054
+1648,"UXTB, UXTH, UXTW",R313,Q053
+1650,"UZP1, UZP2 (predicates)",R129,Q054
+1652,"UZP1, UZP2 (vectors)",R314,Q054
+1654,UZPQ1,R164,Q054
+1655,UZPQ2,R164,Q054
+1657,WHILEGE (predicate as counter),R315,Q062
+1659,WHILEGE (predicate pair),R315,Q062
+1661,WHILEGE (predicate),R315,Q054
+1662,WHILEGT (predicate as counter),R315,Q062
+1664,WHILEGT (predicate pair),R315,Q062
+1666,WHILEGT (predicate),R315,Q054
+1668,WHILEHI (predicate as counter),R315,Q062
+1669,WHILEHI (predicate pair),R315,Q062
+1671,WHILEHI (predicate),R315,Q054
+1673,WHILEHS (predicate as counter),R315,Q062
+1675,WHILEHS (predicate pair),R315,Q062
+1676,WHILEHS (predicate),R315,Q054
+1678,WHILELE (predicate as counter),R315,Q062
+1680,WHILELE (predicate pair),R315,Q062
+1682,WHILELE (predicate),R315,Q054
+1683,WHILELO (predicate as counter),R315,Q062
+1685,WHILELO (predicate pair),R315,Q062
+1687,WHILELO (predicate),R315,Q054
+1689,WHILELS (predicate as counter),R315,Q062
+1690,WHILELS (predicate pair),R315,Q062
+1692,WHILELS (predicate),R315,Q054
+1694,WHILELT (predicate as counter),R315,Q062
+1696,WHILELT (predicate pair),R315,Q062
+1698,WHILELT (predicate),R315,Q054
+1699,WHILERW,R316,Q054
+1701,WHILEWR,R316,Q054
+1703,WRFFR,R223,Q054
+1705,XAR,R252,Q054
+1707,"ZIP1, ZIP2 (predicates)",R129,Q054
+1709,"ZIP1, ZIP2 (vectors)",R004,Q054
+1711,ZIPQ1,R164,Q054
+1712,ZIPQ2,R164,Q054

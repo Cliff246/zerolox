@@ -1,0 +1,34 @@
+form,fields,payload,bytes,priority,reason
+INDEXV,A:5 B:5 D:5 W:2 AI:1 BI:1,19,4,A,"R or signed imm5 start/step; arithmetic progression, wrap per lane"
+BCASTIV,D:5 W:2 IMM:13 S:1,21,4,A,Broadcast compact literal; independent signed extension
+FMULV.S,A:5 B:5 D:5 FMT:2 RM:3,20,4,A,B is W scalar
+FMAV.S,A:5 B:5 E:5 D:5 FMT:2 RM:3 SIGNS:2,27,6,A,B is W scalar; E vector accumulator
+FMULV.L,A:5 B:5 D:5 FMT:2 RM:3 INDEX:5,25,6,A,B selected vector lane
+FMAV.L,A:5 B:5 E:5 D:5 FMT:2 RM:3 SIGNS:2 INDEX:5,32,6,A,B selected vector lane
+ADDIV,A:5 D:5 W:2 IMM:8 S:1,21,4,B,Small arithmetic/bitwise immediate; S extends immediate (ordinary wrap)
+SUBIV,A:5 D:5 W:2 IMM:8 S:1,21,4,B,Small arithmetic/bitwise immediate; S extends immediate (ordinary wrap)
+ANDIV,A:5 D:5 W:2 IMM:8 S:1,21,4,B,Small arithmetic/bitwise immediate; S extends immediate (ordinary wrap)
+ORIV,A:5 D:5 W:2 IMM:8 S:1,21,4,B,Small arithmetic/bitwise immediate; S extends immediate (ordinary wrap)
+XORIV,A:5 D:5 W:2 IMM:8 S:1,21,4,B,Small arithmetic/bitwise immediate; S extends immediate (ordinary wrap)
+MATCHV.R,A:5 B:5 D:5 W:2 INV:1,18,4,A,Each A lane compared against any B lane; dense mask
+CONFLICTV,A:5 D:5 W:2,12,4,B,"Each output bitmap marks matching preceding lanes; 16/32-bit initially, no truncated byte masks"
+HISTV,A:5 B:5 D:5 W:2 MODE:2,19,4,B,"Equality counts, full vs prefix; output V; predicate mode separate"
+INTERSECTV.R,A:5 B:5 D:5 E:5 W:2,22,6,B,Two dense R masks; explicit distinct outputs; interrupt-safe dual commit required
+WADDV,A:5 B:5 D:5 W:2 AS:1 BS:1 PART:2,21,4,A,"Widened addition, select contiguous half or even/odd lanes"
+WSUBV,A:5 B:5 D:5 W:2 AS:1 BS:1 PART:2,21,4,A,"Widened subtraction, select contiguous half or even/odd lanes"
+ADDHNV,A:5 B:5 D:5 W:2 ROUND:1,18,4,A,"High half of full-width addition, compact result; unused lanes zero; round option"
+SUBHNV,A:5 B:5 D:5 W:2 ROUND:1,18,4,A,"High half of full-width subtraction, compact result; unused lanes zero; round option"
+NARROWV,A:5 D:5 W:2 AS:1 DS:1 SAT:1,15,4,B,"Single-source narrowing, all other V bits zero; PACKV remains two-source"
+HALFSUBV,A:5 B:5 D:5 W:2 S:1 ROUND:2,20,4,B,Overflow-safe halving difference; specify signed tie/round policy
+FCLASSV.R,A:5 D:5 FMT:2 SELECT:8,20,4,A,Full numeric class predicate masks; select signaling policy separately
+FCLASSV.W,A:5 D:5 FMT:2 G:2,14,4,B,Selected rich classification group only; cannot fit full class result in one nibble
+FGETEXPV,A:5 D:5 FMT:2 MODE:1,13,4,A,Unbiased exponent as integer or same FP format; specify special values
+FGETMANTV,A:5 D:5 FMT:2 INTERVAL:2 SIGN:2,16,4,A,"Normalized significand, defined interval and sign rules"
+FSCALEV,A:5 B:5 D:5 FMT:2 RM:3 EINT:1,21,4,A,"Scale by power of two; exponent as integer or floor FP, define extremes"
+CLAMPV,A:5 B:5 E:5 D:5 W:2 S:1,23,6,B,"Clamp A between bounds B/E, typed INT"
+FCLAMPV,A:5 B:5 E:5 D:5 FMT:2 NAN:1,23,6,B,"FP clamp, explicit NaN policy"
+SADGROUPV,A:5 B:5 D:5 W:2 AS:1 BS:1 GROUP:2 DW:2,23,6,B,Grouped SAD results remain in V; choose group/output width and zero unused lanes
+SUMGROUPV,A:5 D:5 W:2 S:1 GROUP:2 DW:2,17,4,B,Grouped widened sums into V; global SUMV still W
+VEXTX,A:5 I:5 D:5 W:2 BANK:1 SIGN:1,19,4,A,R dynamic lane index; R/W destination; explicit OOR rule
+VINSX,A:5 B:5 I:5 D:5 W:2 BANK:1,23,6,A,"R dynamic lane index, B scalar R/W, A full base V"
+SPLATVX,A:5 I:5 D:5 W:2,17,4,A,R dynamic lane index; preserve full V destination write

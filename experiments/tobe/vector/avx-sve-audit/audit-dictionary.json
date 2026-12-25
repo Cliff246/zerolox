@@ -1,0 +1,1656 @@
+{
+  "rules": {
+    "R000": {
+      "category": "pending",
+      "zerolox": "LDV/STV/MOVV + guards",
+      "details": "Register raw move direct; memory alignment, mask/fault semantics pending."
+    },
+    "R001": {
+      "category": "other-bank",
+      "zerolox": "W scalar transfer or INSERTV/VR",
+      "details": "Scalar register architecture. Merged upper lanes use explicit V base."
+    },
+    "R002": {
+      "category": "sequence",
+      "zerolox": "JOINLV/JOINHV/LDLANEV/STLANEV",
+      "details": "Half/lane transfers with explicit base; memory widths differ."
+    },
+    "R003": {
+      "category": "sequence",
+      "zerolox": "SPLATV/SHUFFLEV/PERMV",
+      "details": "Duplicate alternate lanes; compact shuffle semantics not final."
+    },
+    "R004": {
+      "category": "direct",
+      "zerolox": "ZIPLV/ZIPHV",
+      "details": ""
+    },
+    "R005": {
+      "category": "other-bank",
+      "zerolox": "W ITOF/FTOI/FCVT",
+      "details": "Scalar conversion; type/rounding profile applies."
+    },
+    "R006": {
+      "category": "pending",
+      "zerolox": "LDV/STV + non-temporal hint",
+      "details": ""
+    },
+    "R007": {
+      "category": "other-bank",
+      "zerolox": "W FCMP/FCMPM",
+      "details": "Scalar compare and flags."
+    },
+    "R008": {
+      "category": "other-bank",
+      "zerolox": "R/W bit operations / scalar compare",
+      "details": "Dense masks already R; rich masks W. Width-specific K regs not needed; KUNPCK may use scalar bitfield operations."
+    },
+    "R009": {
+      "category": "direct",
+      "zerolox": "FSQRTV",
+      "details": ""
+    },
+    "R010": {
+      "category": "other-bank",
+      "zerolox": "W scalar FP / C condition",
+      "details": "Scalar operation belongs to W; x86 preserved upper lanes not copied."
+    },
+    "R011": {
+      "category": "direct",
+      "zerolox": "ANDV/ANDNV",
+      "details": ""
+    },
+    "R012": {
+      "category": "direct",
+      "zerolox": "ORV",
+      "details": ""
+    },
+    "R013": {
+      "category": "direct",
+      "zerolox": "XORV",
+      "details": ""
+    },
+    "R014": {
+      "category": "direct",
+      "zerolox": "FADDV",
+      "details": ""
+    },
+    "R015": {
+      "category": "direct",
+      "zerolox": "FMULV",
+      "details": ""
+    },
+    "R016": {
+      "category": "pending",
+      "zerolox": "ITOFV/FTOIV/FCVTV",
+      "details": "Numeric conversion forms, signedness/rounding, width and lane placement; scalar forms belong to W."
+    },
+    "R017": {
+      "category": "direct",
+      "zerolox": "FSUBV",
+      "details": ""
+    },
+    "R018": {
+      "category": "pending",
+      "zerolox": "FMAXV/FMINV",
+      "details": "x86 second-operand NaN/zero rule not guaranteed by draft."
+    },
+    "R019": {
+      "category": "other-bank",
+      "zerolox": "W scalar FP / C condition",
+      "details": "x86 second-operand NaN/zero rule not guaranteed by draft. Scalar operation belongs to W; x86 preserved upper lanes not copied."
+    },
+    "R020": {
+      "category": "direct",
+      "zerolox": "FDIVV",
+      "details": ""
+    },
+    "R021": {
+      "category": "direct",
+      "zerolox": "PACKV",
+      "details": "Two-source narrowing, explicit AS/DS/SAT; lane grouping differs for wider x86 blocks."
+    },
+    "R022": {
+      "category": "direct",
+      "zerolox": "CMPV.R",
+      "details": ""
+    },
+    "R023": {
+      "category": "direct",
+      "zerolox": "RV/VR/WV/VW",
+      "details": "Transfer low scalar/half, memory forms via lane load/store."
+    },
+    "R024": {
+      "category": "pending",
+      "zerolox": "SHUFFLEV",
+      "details": "Immediate shuffle control and high/low subset patterns unfinished."
+    },
+    "R025": {
+      "category": "direct",
+      "zerolox": "SHRV/SHRIV",
+      "details": ""
+    },
+    "R026": {
+      "category": "direct",
+      "zerolox": "SARV/SARIV",
+      "details": ""
+    },
+    "R027": {
+      "category": "direct",
+      "zerolox": "SHLV/SHLIV",
+      "details": ""
+    },
+    "R028": {
+      "category": "direct",
+      "zerolox": "RORV/RORIV",
+      "details": ""
+    },
+    "R029": {
+      "category": "direct",
+      "zerolox": "ROLV/ROLIV",
+      "details": ""
+    },
+    "R030": {
+      "category": "sequence",
+      "zerolox": "ALIGNV + zero vector",
+      "details": "Whole byte shift of 128-bit segment; not lane shift; zero alignment implements."
+    },
+    "R031": {
+      "category": "direct",
+      "zerolox": "FCMPV.R/FCMPV.W",
+      "details": "FP comparison predicate/NaN signaling distinctions need precise rules."
+    },
+    "R032": {
+      "category": "other-bank",
+      "zerolox": "W scalar FP / C condition",
+      "details": "FP comparison predicate/NaN signaling distinctions need precise rules. Scalar operation belongs to W; x86 preserved upper lanes not copied."
+    },
+    "R033": {
+      "category": "direct",
+      "zerolox": "INSERTV/LDLANEV",
+      "details": ""
+    },
+    "R034": {
+      "category": "direct",
+      "zerolox": "VR/VW/STLANEV",
+      "details": ""
+    },
+    "R035": {
+      "category": "pending",
+      "zerolox": "SHUFFLEV/PERM2V",
+      "details": "Two source immediate shuffle, SHUFFLEV one source; route using PERM2V with index constant."
+    },
+    "R036": {
+      "category": "direct",
+      "zerolox": "ADDV",
+      "details": "S and SAT options."
+    },
+    "R037": {
+      "category": "direct",
+      "zerolox": "MULV",
+      "details": ""
+    },
+    "R038": {
+      "category": "direct",
+      "zerolox": "SUBV",
+      "details": ""
+    },
+    "R039": {
+      "category": "direct",
+      "zerolox": "MINV",
+      "details": ""
+    },
+    "R040": {
+      "category": "direct",
+      "zerolox": "MAXV",
+      "details": ""
+    },
+    "R041": {
+      "category": "pending",
+      "zerolox": "AVGV",
+      "details": "Existing unsigned average candidate; tie-up rounding must match."
+    },
+    "R042": {
+      "category": "direct",
+      "zerolox": "MULHIV",
+      "details": ""
+    },
+    "R043": {
+      "category": "sequence",
+      "zerolox": "MULLV/MULHV + UZPEV",
+      "details": "Widen even dword products to qword; parity vs contiguous half; V256 numeric 64-bit."
+    },
+    "R044": {
+      "category": "pending",
+      "zerolox": "DOTV",
+      "details": "Grouped widening dot with mixed signs and optional saturation; accumulator zero and correct width policy."
+    },
+    "R045": {
+      "category": "gap",
+      "zerolox": "grouped SAD / partial sums",
+      "details": "Eight-byte partial reductions into separate lanes, SADREDV only single scalar W."
+    },
+    "R046": {
+      "category": "pending",
+      "zerolox": "TBLV/PERMV",
+      "details": "x86 high-bit-zero / low nibble index wrap; OOR policy different; mask inputs explicitly if needed."
+    },
+    "R047": {
+      "category": "pending",
+      "zerolox": "QMUL15V",
+      "details": "Rounded high Q15 product; x86 tie-up and min*min wrap differ from nearest-even/saturation."
+    },
+    "R048": {
+      "category": "direct",
+      "zerolox": "PERMV/PERM2V",
+      "details": "Indexed two-input and one-input routing, immediate patterns via SHUFFLEV; exact OOR and wider block behavior pending."
+    },
+    "R049": {
+      "category": "sequence",
+      "zerolox": "PACKV",
+      "details": "Single-source truncation/saturation to narrow vector; PACKV combines two inputs; use zero second source then lane store if appropriate."
+    },
+    "R050": {
+      "category": "direct",
+      "zerolox": "LDSPLATV/WV/SPLATV",
+      "details": ""
+    },
+    "R051": {
+      "category": "sequence",
+      "zerolox": "WV/RV/SPLATV or JOINLV/JOINHV",
+      "details": "Broadcast short blocks, not just scalar; repeat half via join or shuffle. Wider V256 shape only as supported."
+    },
+    "R052": {
+      "category": "direct",
+      "zerolox": "ABSV",
+      "details": ""
+    },
+    "R053": {
+      "category": "sequence",
+      "zerolox": "EXTLV/EXTHV",
+      "details": "Mixed width extension; ratio 4/8 may need several stages and lane selection."
+    },
+    "R054": {
+      "category": "pending",
+      "zerolox": "BTESTV/MASKTESTV or ANDV + CMPIV.R",
+      "details": "Per-lane nonzero/zero AND result to dense mask; current test selectors not defined."
+    },
+    "R055": {
+      "category": "direct",
+      "zerolox": "MASKFILLV",
+      "details": ""
+    },
+    "R056": {
+      "category": "direct",
+      "zerolox": "MASKGETV",
+      "details": ""
+    },
+    "R057": {
+      "category": "sequence",
+      "zerolox": "R mask raw bits -> RV/WV",
+      "details": "Mask bit-string broadcast not per-lane mask expansion."
+    },
+    "R058": {
+      "category": "gap",
+      "zerolox": "FSCALEV",
+      "details": "Scale by 2^floor(exponent), including overflow/underflow; not ordinary FMUL."
+    },
+    "R059": {
+      "category": "gap",
+      "zerolox": "FSCALEV",
+      "details": "Scale by 2^floor(exponent), including overflow/underflow; not ordinary FMUL. Scalar utility belongs to W first, packed counterpart to V."
+    },
+    "R060": {
+      "category": "gap",
+      "zerolox": "FGETEXPV",
+      "details": "Extract unbiased binary exponent incl. special values."
+    },
+    "R061": {
+      "category": "gap",
+      "zerolox": "FGETEXPV",
+      "details": "Extract unbiased binary exponent incl. special values. Scalar utility belongs to W first, packed counterpart to V."
+    },
+    "R062": {
+      "category": "direct",
+      "zerolox": "CLZV",
+      "details": ""
+    },
+    "R063": {
+      "category": "pending",
+      "zerolox": "FRECIPV",
+      "details": "Approximate reciprocal accuracy and exceptional values unspecified."
+    },
+    "R064": {
+      "category": "other-bank",
+      "zerolox": "W scalar FP / C condition",
+      "details": "Approximate reciprocal accuracy and exceptional values unspecified. Scalar operation belongs to W; x86 preserved upper lanes not copied."
+    },
+    "R065": {
+      "category": "pending",
+      "zerolox": "FRSQRTV",
+      "details": "Approximation tiers not defined."
+    },
+    "R066": {
+      "category": "other-bank",
+      "zerolox": "W scalar FP / C condition",
+      "details": "Approximation tiers not defined. Scalar operation belongs to W; x86 preserved upper lanes not copied."
+    },
+    "R067": {
+      "category": "pending",
+      "zerolox": "DOTV",
+      "details": "Mixed signedness available; 4x8->32 and 2x16->32 group; exact saturation and accumulation defined before enabling."
+    },
+    "R068": {
+      "category": "future",
+      "zerolox": "BF16 FDOTV / Arena",
+      "details": "BF16 format and 2-product accumulation."
+    },
+    "R069": {
+      "category": "specialist",
+      "zerolox": "DOTV / Arena multi-vector dot",
+      "details": "Four vector/memory sources; sequence of DOTV, special saturation policy."
+    },
+    "R070": {
+      "category": "direct",
+      "zerolox": "POPCNTV",
+      "details": ""
+    },
+    "R071": {
+      "category": "direct",
+      "zerolox": "RV/WV/SPLATV/LDSPLATV",
+      "details": ""
+    },
+    "R072": {
+      "category": "pending",
+      "zerolox": "EXPANDV/EXPANDLOADV",
+      "details": ""
+    },
+    "R073": {
+      "category": "pending",
+      "zerolox": "COMPRESSV/COMPRESSSTOREV",
+      "details": ""
+    },
+    "R074": {
+      "category": "direct",
+      "zerolox": "SELECTV.R",
+      "details": ""
+    },
+    "R075": {
+      "category": "gap",
+      "zerolox": "two-source all-to-all membership",
+      "details": "Return two dense masks of lane intersections; not pairwise compare."
+    },
+    "R076": {
+      "category": "direct",
+      "zerolox": "FSHIV/FSHV",
+      "details": ""
+    },
+    "R077": {
+      "category": "future",
+      "zerolox": "BF16 conversion profile",
+      "details": "BF16 not IEEE half; packed narrowing and rounding."
+    },
+    "R078": {
+      "category": "gap",
+      "zerolox": "indexed byte windows within 64-bit groups",
+      "details": "Select arbitrary eight-bit windows from 64-bit groups by per-byte control; bitfield+permute sequence, W64 useful for small groups."
+    },
+    "R079": {
+      "category": "pending",
+      "zerolox": "COMPRESSV/COMPRESSSTOREV",
+      "details": "Reg/memory forms; candidate and fault contract."
+    },
+    "R080": {
+      "category": "gap",
+      "zerolox": "indexed bit gather into R mask",
+      "details": "Select bits per byte from 64-bit block; BGETV is per-lane bit index, not cross-lane group."
+    },
+    "R081": {
+      "category": "pending",
+      "zerolox": "GATHERV",
+      "details": "Memory contract pending; override below."
+    },
+    "R082": {
+      "category": "pending",
+      "zerolox": "GATHERV",
+      "details": "Candidate indexed memory, exact exception policy and element width/index width."
+    },
+    "R083": {
+      "category": "gap",
+      "zerolox": "alternating-sign FMA",
+      "details": "Lane parity chooses sign, unlike uniform SIGNS; compose with sign masks or add polarity option."
+    },
+    "R084": {
+      "category": "direct",
+      "zerolox": "FMAV",
+      "details": "Explicit source order and sign selector cover destructive x86 forms."
+    },
+    "R085": {
+      "category": "other-bank",
+      "zerolox": "W scalar FP / C condition",
+      "details": "Explicit source order and sign selector cover destructive x86 forms. Scalar operation belongs to W; x86 preserved upper lanes not copied."
+    },
+    "R086": {
+      "category": "specialist",
+      "zerolox": "FMAV sequence / Arena",
+      "details": "Knights Mill 4-way fused MAC with memory coefficients; no base V macro."
+    },
+    "R087": {
+      "category": "pending",
+      "zerolox": "SCATTERV",
+      "details": ""
+    },
+    "R088": {
+      "category": "specialist",
+      "zerolox": "52-bit multiply-accumulate partial halves",
+      "details": "Big integer/cryptographic arithmetic; W or future 64-bit V lane specialized extension."
+    },
+    "R089": {
+      "category": "gap",
+      "zerolox": "CONFLICTV",
+      "details": "Each lane returns bitmask of matching preceding lanes; no direct or simple pairwise compare."
+    },
+    "R090": {
+      "category": "pending",
+      "zerolox": "prefetch hint",
+      "details": "Indexed prefetch, no normal V result."
+    },
+    "R091": {
+      "category": "specialist",
+      "zerolox": "approximate exponentiation",
+      "details": "Special approximation, not standard FEXP or FEXPA."
+    },
+    "R092": {
+      "category": "specialist",
+      "zerolox": "GF(2^8) multiply / affine transform",
+      "details": "Polynomial byte-field reduction and bit matrix transform; CLMULV candidate is only raw polynomial product."
+    },
+    "R093": {
+      "category": "specialist",
+      "zerolox": "crypto extension",
+      "details": "128-bit block AES rounds; not lane arithmetic."
+    },
+    "R094": {
+      "category": "pending",
+      "zerolox": "SHUFFLEV / PERM2V",
+      "details": "Indexed two-input and one-input routing, immediate patterns via SHUFFLEV; exact OOR and wider block behavior pending. Immediate shuffle control not frozen."
+    },
+    "R095": {
+      "category": "direct",
+      "zerolox": "ALIGNV",
+      "details": "Element count translates to byte offset."
+    },
+    "R096": {
+      "category": "gap",
+      "zerolox": "scaled FP rounding",
+      "details": "Round to a binary fractional step; FROUNDV only integral rounding."
+    },
+    "R097": {
+      "category": "gap",
+      "zerolox": "scaled FP rounding",
+      "details": "Round to a binary fractional step; FROUNDV only integral rounding. Scalar utility belongs to W first, packed counterpart to V."
+    },
+    "R098": {
+      "category": "direct",
+      "zerolox": "ALIGNV",
+      "details": "Byte alignment; x86 128-bit subblocks differ at wider vector sizes."
+    },
+    "R099": {
+      "category": "direct",
+      "zerolox": "VR/VW",
+      "details": "Raw selected 32-bit element extraction; memory form via STLANEV."
+    },
+    "R100": {
+      "category": "sequence",
+      "zerolox": "INSERTV/JOINLV/JOINHV",
+      "details": "Block insertion, explicit base; V256 half or 512 out-of-scope."
+    },
+    "R101": {
+      "category": "sequence",
+      "zerolox": "VW/VR or V half move",
+      "details": "Subvector extract of 128/256 blocks: V128 vs V256 profile; 512-bit beyond V scope."
+    },
+    "R102": {
+      "category": "sequence",
+      "zerolox": "INSERTV/PERMV",
+      "details": "Insert lane from vector, optional zero lanes; extra select or extract needed for full x86 semantics. Selected V source extraction and zero lanes require extra routing."
+    },
+    "R103": {
+      "category": "sequence",
+      "zerolox": "JOINLV/JOINHV/PERM2V",
+      "details": "128-bit block shuffles in wider registers, future V256 subset; 512 beyond V."
+    },
+    "R104": {
+      "category": "direct",
+      "zerolox": "LOG3V",
+      "details": ""
+    },
+    "R105": {
+      "category": "gap",
+      "zerolox": "FGETMANTV",
+      "details": "Normalize significand with interval/sign control."
+    },
+    "R106": {
+      "category": "gap",
+      "zerolox": "FGETMANTV",
+      "details": "Normalize significand with interval/sign control. Scalar utility belongs to W first, packed counterpart to V."
+    },
+    "R107": {
+      "category": "gap",
+      "zerolox": "grouped sliding SAD",
+      "details": "Block sliding/multiple partial sums; SADREDV only single W result."
+    },
+    "R108": {
+      "category": "pending",
+      "zerolox": "CLMULV/CLMULHIV",
+      "details": "Select 64-bit halves, compute full 128-bit product. R32/W64 can do low/high partial products; numeric V128 64-bit lane disabled."
+    },
+    "R109": {
+      "category": "gap",
+      "zerolox": "FP range-select",
+      "details": "Min/max magnitude and sign-selection options; exact NaN/zero behavior."
+    },
+    "R110": {
+      "category": "gap",
+      "zerolox": "FP range-select",
+      "details": "Min/max magnitude and sign-selection options; exact NaN/zero behavior. Scalar utility belongs to W first, packed counterpart to V."
+    },
+    "R111": {
+      "category": "gap",
+      "zerolox": "FP special-case table fixup / classify",
+      "details": "Per-lane FP category-driven substitution; POST alone lacks full class and table semantics."
+    },
+    "R112": {
+      "category": "gap",
+      "zerolox": "FP special-case table fixup / classify",
+      "details": "Per-lane FP category-driven substitution; POST alone lacks full class and table semantics. Scalar utility belongs to W first, packed counterpart to V."
+    },
+    "R113": {
+      "category": "gap",
+      "zerolox": "FP range reduction",
+      "details": "x - round(x*2^k)*2^-k, not horizontal reduction; precision and RM contract."
+    },
+    "R114": {
+      "category": "gap",
+      "zerolox": "FP range reduction",
+      "details": "x - round(x*2^k)*2^-k, not horizontal reduction; precision and RM contract. Scalar utility belongs to W first, packed counterpart to V."
+    },
+    "R115": {
+      "category": "gap",
+      "zerolox": "FCLASSV",
+      "details": "Distinguish NaN kinds, infinity, signed zeros, normal/subnormal; W condition groups insufficient to guarantee all classes."
+    },
+    "R116": {
+      "category": "gap",
+      "zerolox": "FCLASSV",
+      "details": "Distinguish NaN kinds, infinity, signed zeros, normal/subnormal; W condition groups insufficient to guarantee all classes. Scalar utility belongs to W first, packed counterpart to V."
+    },
+    "R117": {
+      "category": "gap",
+      "zerolox": "complex multiply/MAC",
+      "details": "Complex multiply/conjugate and FMA, paired lanes; FP16 future."
+    },
+    "R118": {
+      "category": "sequence",
+      "zerolox": "ADCV + EXTLV/EXTHV or UZPEV/UZPOV",
+      "details": "Widened carry chain; parity split differs from contiguous half."
+    },
+    "R119": {
+      "category": "gap",
+      "zerolox": "ADDV + RV/WV literal splat",
+      "details": "No compact arithmetic/logical-immediate form yet; prioritize common add/sub/bitwise. SVE encoding patterns differ."
+    },
+    "R120": {
+      "category": "direct",
+      "zerolox": "ADDV",
+      "details": "Immediate arithmetic is not directly encoded; form-specific override below."
+    },
+    "R121": {
+      "category": "gap",
+      "zerolox": "ADD/SUB high-narrow",
+      "details": "Compute full sum/difference, select upper half with optional rounding; top/bottom destination placement."
+    },
+    "R122": {
+      "category": "direct",
+      "zerolox": "PAIRADDV",
+      "details": ""
+    },
+    "R123": {
+      "category": "other-bank",
+      "zerolox": "R byte arithmetic",
+      "details": "Scalable vector/predicate size arithmetic is compile-time constant in V."
+    },
+    "R124": {
+      "category": "specialist",
+      "zerolox": "pointer checking / tagged addresses",
+      "details": "Architectural pointer checking, not ordinary vector math."
+    },
+    "R125": {
+      "category": "future",
+      "zerolox": "segment-wise ADD/AND/OR/XOR/min/max reduction",
+      "details": "128-bit segments; V128 global reduction suffices, V256 may need per-half output."
+    },
+    "R126": {
+      "category": "sequence",
+      "zerolox": "MULV + ADDV",
+      "details": "Vector addresses; scalar address arithmetic in R."
+    },
+    "R127": {
+      "category": "specialist",
+      "zerolox": "optional crypto extension",
+      "details": "Whole-block crypto primitive; not existing lane ALU."
+    },
+    "R128": {
+      "category": "gap",
+      "zerolox": "ANDV + RV/WV literal splat",
+      "details": "No compact arithmetic/logical-immediate form yet; prioritize common add/sub/bitwise. SVE encoding patterns differ."
+    },
+    "R129": {
+      "category": "other-bank",
+      "zerolox": "R/W mask bitwise and routing",
+      "details": "Predicate-only operation uses R/W, fixed lane count."
+    },
+    "R130": {
+      "category": "direct",
+      "zerolox": "ANDV",
+      "details": "Predicate and immediate variants separately audited."
+    },
+    "R131": {
+      "category": "other-bank",
+      "zerolox": "R/W bitwise and test",
+      "details": "Predicate operations with scalar flags."
+    },
+    "R132": {
+      "category": "direct",
+      "zerolox": "ANDREDV",
+      "details": ""
+    },
+    "R133": {
+      "category": "direct",
+      "zerolox": "SARV/SARIV",
+      "details": "Reversed forms swap operand order; wide-element count forms need special routing."
+    },
+    "R134": {
+      "category": "gap",
+      "zerolox": "SARV/SARIV",
+      "details": "Reversed forms swap operand order; wide-element count forms need special routing. Wide 64-bit element count/compare shared across narrower lanes; current V width and lane routing differ."
+    },
+    "R135": {
+      "category": "sequence",
+      "zerolox": "SARIV + sign bias",
+      "details": "Signed shift division truncates toward zero, unlike arithmetic right shift alone."
+    },
+    "R136": {
+      "category": "direct",
+      "zerolox": "LOG3V",
+      "details": "Per-bit truth table covers bitwise select/inversion, not per-element mask select."
+    },
+    "R137": {
+      "category": "pending",
+      "zerolox": "BDEPOSITV",
+      "details": "Existing candidate; lane packing semantics."
+    },
+    "R138": {
+      "category": "pending",
+      "zerolox": "BCOMPRESSV",
+      "details": "Existing candidate; lane packing semantics."
+    },
+    "R139": {
+      "category": "future",
+      "zerolox": "FP8/BF16 profile",
+      "details": "BF16 distinct from IEEE FP16; existing 2-bit type cannot silently mean both; FP8 formats need specification."
+    },
+    "R140": {
+      "category": "other-bank",
+      "zerolox": "Arena matrix / future BF16",
+      "details": "Tile-style grouped matrix multiply; small fixed vectors may justify an optional microkernel form later."
+    },
+    "R141": {
+      "category": "sequence",
+      "zerolox": "BCOMPRESSV + BCOMPRESSV + POPCNTV + SHLV + ORV",
+      "details": "Two bit partitions; candidate primitives must be enabled."
+    },
+    "R142": {
+      "category": "gap",
+      "zerolox": "ANDNV + RV/WV literal splat",
+      "details": "No compact arithmetic/logical-immediate form yet; prioritize common add/sub/bitwise. SVE encoding patterns differ."
+    },
+    "R143": {
+      "category": "direct",
+      "zerolox": "ANDNV",
+      "details": ""
+    },
+    "R144": {
+      "category": "sequence",
+      "zerolox": "mask prefix/break on first true",
+      "details": "R mask prefix using bit operations; SVE propagation and flags differ. Optional R mask range/break rather than dedicated V opcode."
+    },
+    "R145": {
+      "category": "gap",
+      "zerolox": "complex add/dot/MAC",
+      "details": "Paired real/imaginary arithmetic, rotated/conjugated forms and saturating fixed point; sequences possible with shuffles."
+    },
+    "R146": {
+      "category": "gap",
+      "zerolox": "complex add/dot/MAC",
+      "details": "Paired real/imaginary arithmetic, rotated/conjugated forms and saturating fixed point; sequences possible with shuffles. Selected-lane operand needs SPLATV before arithmetic; add lane-operand forms selectively."
+    },
+    "R147": {
+      "category": "sequence",
+      "zerolox": "LASTMASKV + variable extract/select",
+      "details": "Fallback and next-active semantics need explicit convention; dynamic extract missing."
+    },
+    "R148": {
+      "category": "direct",
+      "zerolox": "CLSV",
+      "details": ""
+    },
+    "R149": {
+      "category": "direct",
+      "zerolox": "CMP8IV.R/CMPIV.R",
+      "details": "Integer relation and representable immediate now present."
+    },
+    "R150": {
+      "category": "direct",
+      "zerolox": "CMPV.R/CMPV.W or CMPIV.R",
+      "details": "Comparison relations and immediate forms; width/extension rules may differ."
+    },
+    "R151": {
+      "category": "gap",
+      "zerolox": "CMPV.R/CMPV.W or CMPIV.R",
+      "details": "Comparison relations and immediate forms; width/extension rules may differ. Wide 64-bit element count/compare shared across narrower lanes; current V width and lane routing differ."
+    },
+    "R152": {
+      "category": "sequence",
+      "zerolox": "CMPIV.R + MASKFILLV",
+      "details": "Boolean NOT outputs 0/1 rather than all bits; materialize P0 and AND with ones."
+    },
+    "R153": {
+      "category": "other-bank",
+      "zerolox": "R constant / lane count arithmetic",
+      "details": "Fixed VL makes element count constant; saturation in R/W scalar."
+    },
+    "R154": {
+      "category": "other-bank",
+      "zerolox": "R counter / mask count",
+      "details": "Counter predicate model deliberately absent."
+    },
+    "R155": {
+      "category": "direct",
+      "zerolox": "COUNTMASKV",
+      "details": ""
+    },
+    "R156": {
+      "category": "pending",
+      "zerolox": "COMPRESSV",
+      "details": "Candidate mask compaction; direct fixed V semantics."
+    },
+    "R157": {
+      "category": "gap",
+      "zerolox": "RV/WV + SELECTV.R + W/R literal & broadcast",
+      "details": "Limited encoded FP/immediate constants or scalar splat absent; consider compact common constants, not all immediates."
+    },
+    "R158": {
+      "category": "sequence",
+      "zerolox": "RV/WV + SELECTV.R",
+      "details": "Predicated broadcast/copy; immediate literal setup if needed."
+    },
+    "R159": {
+      "category": "other-bank",
+      "zerolox": "R comparison + condition / branch",
+      "details": "Scalar loop-termination operation."
+    },
+    "R160": {
+      "category": "other-bank",
+      "zerolox": "COUNTMASKV + R arithmetic",
+      "details": "Count predicate then increment/decrement, saturating if needed."
+    },
+    "R161": {
+      "category": "gap",
+      "zerolox": "RV/WV/SPLATV + W/R literal & broadcast",
+      "details": "Limited encoded FP/immediate constants or scalar splat absent; consider compact common constants, not all immediates."
+    },
+    "R162": {
+      "category": "direct",
+      "zerolox": "RV/WV/SPLATV",
+      "details": "Immediate and indexed patterns need form-level check."
+    },
+    "R163": {
+      "category": "sequence",
+      "zerolox": "R/W constant + RV/WV",
+      "details": "Bitmask immediate broadcast."
+    },
+    "R164": {
+      "category": "future",
+      "zerolox": "JOINLV/JOINHV or MOVV",
+      "details": "Quadword segments are whole V128; 256-bit cross-segment routing is future."
+    },
+    "R165": {
+      "category": "direct",
+      "zerolox": "XNORV",
+      "details": ""
+    },
+    "R166": {
+      "category": "gap",
+      "zerolox": "XORV + RV/WV literal splat",
+      "details": "No compact arithmetic/logical-immediate form yet; prioritize common add/sub/bitwise. SVE encoding patterns differ."
+    },
+    "R167": {
+      "category": "sequence",
+      "zerolox": "XORV + ZIPLV/ZIPHV or UZPEV/UZPOV",
+      "details": "Parity-interleaved top/bottom lane routing."
+    },
+    "R168": {
+      "category": "direct",
+      "zerolox": "XORREDV",
+      "details": ""
+    },
+    "R169": {
+      "category": "pending",
+      "zerolox": "EXPANDV",
+      "details": "Candidate mask expansion."
+    },
+    "R170": {
+      "category": "direct",
+      "zerolox": "ALIGNV",
+      "details": "Byte displacement and concatenation; explicit base."
+    },
+    "R171": {
+      "category": "sequence",
+      "zerolox": "FSUBV + FABSV",
+      "details": "FP absolute difference, rounding/special values must match."
+    },
+    "R172": {
+      "category": "direct",
+      "zerolox": "FABSV",
+      "details": ""
+    },
+    "R173": {
+      "category": "sequence",
+      "zerolox": "FABSV + FCMPV.R",
+      "details": "Absolute compare."
+    },
+    "R174": {
+      "category": "gap",
+      "zerolox": "FADDV + W/R literal & broadcast",
+      "details": "Limited encoded FP/immediate constants or scalar splat absent; consider compact common constants, not all immediates."
+    },
+    "R175": {
+      "category": "gap",
+      "zerolox": "ordered FP accumulation",
+      "details": "Sequentially accumulate into scalar W, distinct from tree reduction; exact association matters."
+    },
+    "R176": {
+      "category": "direct",
+      "zerolox": "FPAIRADDV",
+      "details": ""
+    },
+    "R177": {
+      "category": "direct",
+      "zerolox": "FSUMV",
+      "details": "Reduction evaluation order and rounding unresolved."
+    },
+    "R178": {
+      "category": "sequence",
+      "zerolox": "FABSV + FMAXV/FMINV",
+      "details": "Abs-valued min/max, NaN policy."
+    },
+    "R179": {
+      "category": "gap",
+      "zerolox": "clamp to two bounds, NaN rule",
+      "details": "MINV/MAXV or FP equivalents compose; direct ternary clamp useful for graphics."
+    },
+    "R180": {
+      "category": "direct",
+      "zerolox": "FCMPV.R",
+      "details": ""
+    },
+    "R181": {
+      "category": "pending",
+      "zerolox": "FCVTV",
+      "details": "Narrow top/bottom placement, round-to-odd and mixed widths need specification."
+    },
+    "R182": {
+      "category": "direct",
+      "zerolox": "FTOIV",
+      "details": "Explicit rounding toward zero and signedness; profile widths gated."
+    },
+    "R183": {
+      "category": "gap",
+      "zerolox": "FDOTV",
+      "details": "Grouped FP dot candidate; accumulation/rounding unresolved. Selected-lane operand needs SPLATV before arithmetic; add lane-operand forms selectively."
+    },
+    "R184": {
+      "category": "future",
+      "zerolox": "FDOTV",
+      "details": "Grouped FP dot candidate; accumulation/rounding unresolved. Selected-lane operand needs SPLATV before arithmetic; add lane-operand forms selectively. FP8 source/destination format selection unresolved."
+    },
+    "R185": {
+      "category": "pending",
+      "zerolox": "FDOTV",
+      "details": "Grouped FP dot candidate; accumulation/rounding unresolved."
+    },
+    "R186": {
+      "category": "future",
+      "zerolox": "FDOTV",
+      "details": "Grouped FP dot candidate; accumulation/rounding unresolved. FP8 source/destination format selection unresolved."
+    },
+    "R187": {
+      "category": "specialist",
+      "zerolox": "approximate exponential / exp construction",
+      "details": "Exponent lookup/approximation useful for math routines, not base arithmetic."
+    },
+    "R188": {
+      "category": "other-bank",
+      "zerolox": "FIRSTMASKV/LASTMASKV + R bit operations",
+      "details": "Predicate navigation; fixed mask indices, no special predicate state."
+    },
+    "R189": {
+      "category": "gap",
+      "zerolox": "FGETEXPV / exponent extraction",
+      "details": "Direct exponent extraction is missing."
+    },
+    "R190": {
+      "category": "direct",
+      "zerolox": "FMAV",
+      "details": "SIGNS and explicit E cover fused sign combinations; indexed forms overridden."
+    },
+    "R191": {
+      "category": "gap",
+      "zerolox": "FMAXV/FMINV FPAIRMAXV/FPAIRMINV FMAXREDV/FMINREDV + W/R literal & broadcast",
+      "details": "Limited encoded FP/immediate constants or scalar splat absent; consider compact common constants, not all immediates."
+    },
+    "R192": {
+      "category": "pending",
+      "zerolox": "FMAXV/FMINV FPAIRMAXV/FPAIRMINV FMAXREDV/FMINREDV",
+      "details": "Need distinguish propagating NaN versus number preference, signed zero and reduction order."
+    },
+    "R193": {
+      "category": "gap",
+      "zerolox": "FMAV",
+      "details": "SIGNS and explicit E cover fused sign combinations; indexed forms overridden. Selected-lane operand needs SPLATV before arithmetic; add lane-operand forms selectively."
+    },
+    "R194": {
+      "category": "gap",
+      "zerolox": "FMALV/FMAHV",
+      "details": "Widening FMA source half layout vs parity; indexed and subtract modes. Selected-lane operand needs SPLATV before arithmetic; add lane-operand forms selectively."
+    },
+    "R195": {
+      "category": "future",
+      "zerolox": "FMALV/FMAHV",
+      "details": "Widening FMA source half layout vs parity; indexed and subtract modes. Selected-lane operand needs SPLATV before arithmetic; add lane-operand forms selectively. FP8 source/destination format selection unresolved."
+    },
+    "R196": {
+      "category": "pending",
+      "zerolox": "FMALV/FMAHV",
+      "details": "Widening FMA source half layout vs parity; indexed and subtract modes."
+    },
+    "R197": {
+      "category": "future",
+      "zerolox": "FMALV/FMAHV",
+      "details": "Widening FMA source half layout vs parity; indexed and subtract modes. FP8 source/destination format selection unresolved."
+    },
+    "R198": {
+      "category": "future",
+      "zerolox": "Arena / widening FMA",
+      "details": "FP8-to-FP32 long-long groups and paired formats; future profile."
+    },
+    "R199": {
+      "category": "future",
+      "zerolox": "Arena matrix / future BF16",
+      "details": "Tile-style grouped matrix multiply; small fixed vectors may justify an optional microkernel form later. FP8 source/destination format selection unresolved."
+    },
+    "R200": {
+      "category": "gap",
+      "zerolox": "W scalar FP / V MOVV or WV + W/R literal & broadcast",
+      "details": "Limited encoded FP/immediate constants or scalar splat absent; consider compact common constants, not all immediates."
+    },
+    "R201": {
+      "category": "other-bank",
+      "zerolox": "W scalar FP / V MOVV or WV",
+      "details": "Bitwise/FP constant moves; immediate forms potential density gap."
+    },
+    "R202": {
+      "category": "gap",
+      "zerolox": "FMULV + W/R literal & broadcast",
+      "details": "Limited encoded FP/immediate constants or scalar splat absent; consider compact common constants, not all immediates."
+    },
+    "R203": {
+      "category": "gap",
+      "zerolox": "FMULV",
+      "details": "Indexed operands separately audited. Selected-lane operand needs SPLATV before arithmetic; add lane-operand forms selectively."
+    },
+    "R204": {
+      "category": "direct",
+      "zerolox": "FMULV",
+      "details": "Indexed operands separately audited."
+    },
+    "R205": {
+      "category": "gap",
+      "zerolox": "FMULX specific Inf*0 result",
+      "details": "Extended multiply has distinct special-case rules."
+    },
+    "R206": {
+      "category": "direct",
+      "zerolox": "FNEGV",
+      "details": ""
+    },
+    "R207": {
+      "category": "pending",
+      "zerolox": "FRECIPV/FRSQRTV",
+      "details": "Estimate vs exact operation and guaranteed precision not defined."
+    },
+    "R208": {
+      "category": "gap",
+      "zerolox": "reciprocal/rsqrt refinement step",
+      "details": "Newton iteration building blocks; ordinary multiply/FMA can simulate under defined special values."
+    },
+    "R209": {
+      "category": "gap",
+      "zerolox": "FRECIP exponent-only / FSCALE",
+      "details": "Reciprocal exponent and exponent scaling without normal multiplication."
+    },
+    "R210": {
+      "category": "gap",
+      "zerolox": "FP round + integer-width bound/exceptions",
+      "details": "Integer-range-checked rounding retaining FP representation."
+    },
+    "R211": {
+      "category": "direct",
+      "zerolox": "FROUNDV",
+      "details": ""
+    },
+    "R212": {
+      "category": "gap",
+      "zerolox": "FSUBV + W/R literal & broadcast",
+      "details": "Limited encoded FP/immediate constants or scalar splat absent; consider compact common constants, not all immediates."
+    },
+    "R213": {
+      "category": "specialist",
+      "zerolox": "trigonometric approximation stages",
+      "details": "Polynomial/table range-reduction aids; optional special math."
+    },
+    "R214": {
+      "category": "gap",
+      "zerolox": "HISTV / prefix equal-count",
+      "details": "Per-lane equality histograms; cross-lane comparison, not normal popcount."
+    },
+    "R215": {
+      "category": "gap",
+      "zerolox": "INDEXV",
+      "details": "Construct arithmetic progression in V from scalar and/or immediate start and stride."
+    },
+    "R216": {
+      "category": "sequence",
+      "zerolox": "ALIGNV + RV/WV + INSERTV",
+      "details": "Shift lanes and insert scalar at end/start; direct shift-in form useful."
+    },
+    "R217": {
+      "category": "pending",
+      "zerolox": "LDV/LDV.MR/LDV.MW/GATHERV",
+      "details": "Memory size, predication, widening loads and vector address modes; form overrides."
+    },
+    "R218": {
+      "category": "pending",
+      "zerolox": "LDSPLATV plus widening load",
+      "details": "Scalar broadcast load present; sign-extended/widening broadcast loads missing."
+    },
+    "R219": {
+      "category": "future",
+      "zerolox": "LDV / JOINLV/JOINHV",
+      "details": "128/256 segment replicated load; V128 whole-register load suffices for 128."
+    },
+    "R220": {
+      "category": "gap",
+      "zerolox": "LDSPLATV + widening",
+      "details": "Sign-extended broadcast load needs extra width field; ordinary broadcast already in LDSPLATV."
+    },
+    "R221": {
+      "category": "gap",
+      "zerolox": "widening vector loads",
+      "details": "Signed extension on load; LDV + extension not equivalent in memory access width."
+    },
+    "R222": {
+      "category": "gap",
+      "zerolox": "interleaved load/store structure",
+      "details": "Current ZIP/UZP/TRN with multiple memory ops; 3-way routing and grouped memory semantics not covered."
+    },
+    "R223": {
+      "category": "other-bank",
+      "zerolox": "deliberately defer fault-first state",
+      "details": "SVE fault-first/FFR partial success differs from ZLX macro interrupt convention; decide fault contract separately."
+    },
+    "R224": {
+      "category": "other-bank",
+      "zerolox": "defer nonfaulting memory policy",
+      "details": "Suppressing synchronous faults is an architectural policy, not arithmetic."
+    },
+    "R225": {
+      "category": "pending",
+      "zerolox": "LDV/STV/GATHERV/SCATTERV + memory hint",
+      "details": "Non-temporal hint not currently specified."
+    },
+    "R226": {
+      "category": "pending",
+      "zerolox": "LDV or R/W loads",
+      "details": "Whole V or predicate spill; R/W memory handles mask state."
+    },
+    "R227": {
+      "category": "gap",
+      "zerolox": "SHLV/SHLIV",
+      "details": "Wide 64-bit element count/compare shared across narrower lanes; current V width and lane routing differ."
+    },
+    "R228": {
+      "category": "gap",
+      "zerolox": "SHRV/SHRIV",
+      "details": "Wide 64-bit element count/compare shared across narrower lanes; current V width and lane routing differ."
+    },
+    "R229": {
+      "category": "gap",
+      "zerolox": "sub-byte LUT / TBLV variant",
+      "details": "Packed 2/4-bit indices and lane expansion, not identical to normal TBLV."
+    },
+    "R230": {
+      "category": "direct",
+      "zerolox": "MACV",
+      "details": ""
+    },
+    "R231": {
+      "category": "gap",
+      "zerolox": "MATCHV / lane all-to-all compare",
+      "details": "Lookup membership across data lanes, not pairwise comparison."
+    },
+    "R232": {
+      "category": "gap",
+      "zerolox": "MACV",
+      "details": "Selected-lane operand needs SPLATV before arithmetic; add lane-operand forms selectively."
+    },
+    "R233": {
+      "category": "gap",
+      "zerolox": "MULV + SUBV",
+      "details": "No signed negate/fused subtract selector in integer MACV; modular case compose; saturation differs. Selected-lane operand needs SPLATV before arithmetic; add lane-operand forms selectively."
+    },
+    "R234": {
+      "category": "sequence",
+      "zerolox": "MULV + SUBV",
+      "details": "No signed negate/fused subtract selector in integer MACV; modular case compose; saturation differs."
+    },
+    "R235": {
+      "category": "direct",
+      "zerolox": "MOVV/RV/VR/WV/VW",
+      "details": "Predicated move or aliases may need SELECT; predicates in R/W."
+    },
+    "R236": {
+      "category": "gap",
+      "zerolox": "MOVV/RV/VR/WV/VW + W/R literal & broadcast",
+      "details": "Limited encoded FP/immediate constants or scalar splat absent; consider compact common constants, not all immediates."
+    },
+    "R237": {
+      "category": "other-bank",
+      "zerolox": "explicit sources and destination",
+      "details": "SVE destructive destination prefix is not needed in ZLX."
+    },
+    "R238": {
+      "category": "other-bank",
+      "zerolox": "R/W predicate moves and flags",
+      "details": "Scalar mask test/condition."
+    },
+    "R239": {
+      "category": "gap",
+      "zerolox": "MULV + RV/WV literal splat",
+      "details": "No compact arithmetic/logical-immediate form yet; prioritize common add/sub/bitwise. SVE encoding patterns differ."
+    },
+    "R240": {
+      "category": "gap",
+      "zerolox": "MULV",
+      "details": "Selected-lane operand needs SPLATV before arithmetic; add lane-operand forms selectively."
+    },
+    "R241": {
+      "category": "direct",
+      "zerolox": "NEGV",
+      "details": ""
+    },
+    "R242": {
+      "category": "direct",
+      "zerolox": "NOTV",
+      "details": ""
+    },
+    "R243": {
+      "category": "gap",
+      "zerolox": "ORNV + RV/WV literal splat",
+      "details": "No compact arithmetic/logical-immediate form yet; prioritize common add/sub/bitwise. SVE encoding patterns differ."
+    },
+    "R244": {
+      "category": "other-bank",
+      "zerolox": "R/W predicate bitwise plus condition",
+      "details": ""
+    },
+    "R245": {
+      "category": "gap",
+      "zerolox": "ORV + RV/WV literal splat",
+      "details": "No compact arithmetic/logical-immediate form yet; prioritize common add/sub/bitwise. SVE encoding patterns differ."
+    },
+    "R246": {
+      "category": "direct",
+      "zerolox": "ORREDV",
+      "details": ""
+    },
+    "R247": {
+      "category": "sequence",
+      "zerolox": "R/W predicate bit extraction",
+      "details": "Predicate-as-counter and segment forms need no new V register file."
+    },
+    "R248": {
+      "category": "other-bank",
+      "zerolox": "R immediate zero/all-ones mask",
+      "details": "Fixed lane count; nontrivial pattern R literal or bit manipulation."
+    },
+    "R249": {
+      "category": "pending",
+      "zerolox": "CLMULV / CLMULHIV",
+      "details": "Carryless product candidate; full widened parity & XOR accumulation require combination."
+    },
+    "R250": {
+      "category": "other-bank",
+      "zerolox": "R/W bit moves / mask routing",
+      "details": "Dedicated mask-bank support already via dense/rich conversions and scalar bitwise."
+    },
+    "R251": {
+      "category": "pending",
+      "zerolox": "prefetch hint family",
+      "details": "Memory performance hint, not a data result."
+    },
+    "R252": {
+      "category": "sequence",
+      "zerolox": "XORV + ROLIV",
+      "details": "Crypto rotate-XOR; optional fusion if measured."
+    },
+    "R253": {
+      "category": "direct",
+      "zerolox": "REVBITV",
+      "details": ""
+    },
+    "R254": {
+      "category": "direct",
+      "zerolox": "REVERSEV",
+      "details": ""
+    },
+    "R255": {
+      "category": "mixed",
+      "zerolox": "REVB: REVBYTEV; REVH: SHUFFLEV/PERMV; REVW: SHUFFLEV/PERMV",
+      "details": "REVB: Reversal within typed elements.; REVH: Reverse subelement groups; exact lane pattern needs defined shuffle.; REVW: Reverse subelement groups; exact lane pattern needs defined shuffle."
+    },
+    "R256": {
+      "category": "sequence",
+      "zerolox": "SHUFFLEV/PERMV",
+      "details": "Reverse subelement groups; exact lane pattern needs defined shuffle."
+    },
+    "R257": {
+      "category": "pending",
+      "zerolox": "RSHRPACKV",
+      "details": "Round and narrow existing form; half destination layout and tie rule differ."
+    },
+    "R258": {
+      "category": "sequence",
+      "zerolox": "ABDIFFV + ADDV",
+      "details": ""
+    },
+    "R259": {
+      "category": "sequence",
+      "zerolox": "EXTLV/EXTHV + ABDIFFV + ADDV",
+      "details": "Parity vs contiguous half and widened accumulation."
+    },
+    "R260": {
+      "category": "direct",
+      "zerolox": "ABDIFFV",
+      "details": ""
+    },
+    "R261": {
+      "category": "sequence",
+      "zerolox": "EXTLV/EXTHV + ABDIFFV",
+      "details": "Widen before difference."
+    },
+    "R262": {
+      "category": "sequence",
+      "zerolox": "WPAIRADDV + ADDV",
+      "details": ""
+    },
+    "R263": {
+      "category": "gap",
+      "zerolox": "widened add/sub family",
+      "details": "Widened lane selection and mixed narrow/wide arithmetic need extra unpack/extend; parity vs halves."
+    },
+    "R264": {
+      "category": "direct",
+      "zerolox": "SUMV",
+      "details": ""
+    },
+    "R265": {
+      "category": "direct",
+      "zerolox": "ITOFV",
+      "details": ""
+    },
+    "R266": {
+      "category": "direct",
+      "zerolox": "DIVV",
+      "details": ""
+    },
+    "R267": {
+      "category": "gap",
+      "zerolox": "DOTV",
+      "details": "Grouped dot exists; independent source signedness and group width; indexed form missing. Selected-lane operand needs SPLATV before arithmetic; add lane-operand forms selectively."
+    },
+    "R268": {
+      "category": "pending",
+      "zerolox": "DOTV",
+      "details": "Grouped dot exists; independent source signedness and group width; indexed form missing."
+    },
+    "R269": {
+      "category": "direct",
+      "zerolox": "SELECTV.R/SELECTV.W",
+      "details": ""
+    },
+    "R270": {
+      "category": "gap",
+      "zerolox": "halving add/sub with explicit rounding",
+      "details": "AVGV candidate covers add only; signed and rounding policies not finalized, subtract requires widened intermediate."
+    },
+    "R271": {
+      "category": "sequence",
+      "zerolox": "RSHRPACKV / PACKV with shift and zero input",
+      "details": "Nonrounding shift-narrow into selected half."
+    },
+    "R272": {
+      "category": "sequence",
+      "zerolox": "FSHIV + mask/LOG3V",
+      "details": "Shift and insert retains selected A bits; funnel alone not exact; rule override to sequence."
+    },
+    "R273": {
+      "category": "gap",
+      "zerolox": "MAXV + RV/WV literal splat",
+      "details": "No compact arithmetic/logical-immediate form yet; prioritize common add/sub/bitwise. SVE encoding patterns differ."
+    },
+    "R274": {
+      "category": "direct",
+      "zerolox": "PAIRMAXV",
+      "details": ""
+    },
+    "R275": {
+      "category": "direct",
+      "zerolox": "MAXREDV",
+      "details": ""
+    },
+    "R276": {
+      "category": "gap",
+      "zerolox": "MINV + RV/WV literal splat",
+      "details": "No compact arithmetic/logical-immediate form yet; prioritize common add/sub/bitwise. SVE encoding patterns differ."
+    },
+    "R277": {
+      "category": "direct",
+      "zerolox": "PAIRMINV",
+      "details": ""
+    },
+    "R278": {
+      "category": "direct",
+      "zerolox": "MINREDV",
+      "details": ""
+    },
+    "R279": {
+      "category": "gap",
+      "zerolox": "MACLV/MACHV + shuffle; subtract via explicit wide negate",
+      "details": "Bottom/top parity differs from low/high contiguous source half. Selected-lane operand needs SPLATV before arithmetic; add lane-operand forms selectively."
+    },
+    "R280": {
+      "category": "sequence",
+      "zerolox": "MACLV/MACHV + shuffle; subtract via explicit wide negate",
+      "details": "Bottom/top parity differs from low/high contiguous source half."
+    },
+    "R281": {
+      "category": "gap",
+      "zerolox": "MULLV/MULHV + shuffle",
+      "details": "Parity vs source halves. Selected-lane operand needs SPLATV before arithmetic; add lane-operand forms selectively."
+    },
+    "R282": {
+      "category": "sequence",
+      "zerolox": "MULLV/MULHV + shuffle",
+      "details": "Parity vs source halves."
+    },
+    "R283": {
+      "category": "gap",
+      "zerolox": "masked splice / concatenate",
+      "details": "Contiguous selected range and second vector concatenation; can combine COMPRESSV plus ALIGNV but count routing missing."
+    },
+    "R284": {
+      "category": "direct",
+      "zerolox": "ABSV SAT=1",
+      "details": ""
+    },
+    "R285": {
+      "category": "gap",
+      "zerolox": "ADDV SAT=1 + RV/WV literal splat",
+      "details": "No compact arithmetic/logical-immediate form yet; prioritize common add/sub/bitwise. SVE encoding patterns differ."
+    },
+    "R286": {
+      "category": "direct",
+      "zerolox": "ADDV SAT=1",
+      "details": ""
+    },
+    "R287": {
+      "category": "pending",
+      "zerolox": "PACKV",
+      "details": "Narrow saturating signed/unsigned types; select destination half or top/zero policy."
+    },
+    "R288": {
+      "category": "gap",
+      "zerolox": "doubling multiply and widening saturating MAC",
+      "details": "Exact doubling before saturation/accumulation; ordinary MAC or high multiply is not bit-equivalent. Selected-lane operand needs SPLATV before arithmetic; add lane-operand forms selectively."
+    },
+    "R289": {
+      "category": "gap",
+      "zerolox": "doubling multiply and widening saturating MAC",
+      "details": "Exact doubling before saturation/accumulation; ordinary MAC or high multiply is not bit-equivalent."
+    },
+    "R290": {
+      "category": "direct",
+      "zerolox": "NEGV SAT=1",
+      "details": ""
+    },
+    "R291": {
+      "category": "gap",
+      "zerolox": "rounded doubling multiply-accumulate",
+      "details": "QMACV does one final rounding but operation-specific doubling/round-before-add and tie policy need matching. Selected-lane operand needs SPLATV before arithmetic; add lane-operand forms selectively."
+    },
+    "R292": {
+      "category": "gap",
+      "zerolox": "rounded doubling multiply-accumulate",
+      "details": "QMACV does one final rounding but operation-specific doubling/round-before-add and tie policy need matching."
+    },
+    "R293": {
+      "category": "gap",
+      "zerolox": "QMUL15V / QMULV",
+      "details": "Q1.15 nearest even differs from SVE rounding; add explicit policy. Selected-lane operand needs SPLATV before arithmetic; add lane-operand forms selectively."
+    },
+    "R294": {
+      "category": "pending",
+      "zerolox": "QMUL15V / QMULV",
+      "details": "Q1.15 nearest even differs from SVE rounding; add explicit policy."
+    },
+    "R295": {
+      "category": "gap",
+      "zerolox": "bidirectional signed-count rounded/saturating shifts",
+      "details": "SATSHLV is unsigned count left only; right/left signed counts plus optional rounding, saturating narrow forms partly covered."
+    },
+    "R296": {
+      "category": "direct",
+      "zerolox": "SATSHLIV",
+      "details": "Nonnegative immediate shift saturates; output lane width/signedness."
+    },
+    "R297": {
+      "category": "gap",
+      "zerolox": "SUBV SAT=1 + RV/WV literal splat",
+      "details": "No compact arithmetic/logical-immediate form yet; prioritize common add/sub/bitwise. SVE encoding patterns differ."
+    },
+    "R298": {
+      "category": "direct",
+      "zerolox": "SUBV SAT=1",
+      "details": ""
+    },
+    "R299": {
+      "category": "direct",
+      "zerolox": "RSHRV/RSHRIV",
+      "details": "Exact tie behavior needs specification."
+    },
+    "R300": {
+      "category": "sequence",
+      "zerolox": "RSHRV/RSHRIV + ADDV",
+      "details": "Fused round-shift-accumulate may be worthwhile."
+    },
+    "R301": {
+      "category": "sequence",
+      "zerolox": "EXTLV/EXTHV + SHLIV",
+      "details": "Widen then shift; bottom/top parity differs."
+    },
+    "R302": {
+      "category": "sequence",
+      "zerolox": "SARIV/SHRIV + ADDV",
+      "details": ""
+    },
+    "R303": {
+      "category": "pending",
+      "zerolox": "STV/STV.MR/STV.MW/SCATTERV",
+      "details": "Narrow/truncating store and scatter variants examined at form level."
+    },
+    "R304": {
+      "category": "pending",
+      "zerolox": "STV or R/W stores",
+      "details": ""
+    },
+    "R305": {
+      "category": "gap",
+      "zerolox": "SUBV + RV/WV literal splat",
+      "details": "No compact arithmetic/logical-immediate form yet; prioritize common add/sub/bitwise. SVE encoding patterns differ."
+    },
+    "R306": {
+      "category": "sequence",
+      "zerolox": "EXTLV/EXTHV + source routing",
+      "details": ""
+    },
+    "R307": {
+      "category": "gap",
+      "zerolox": "mixed signed/unsigned saturating add",
+      "details": "Single S cannot describe independent signs; clamp in destination domain."
+    },
+    "R308": {
+      "category": "sequence",
+      "zerolox": "SHLIV + SARIV",
+      "details": "Sign extend low subelement within existing lane."
+    },
+    "R309": {
+      "category": "direct",
+      "zerolox": "TBLV/PERM2V",
+      "details": "One/two source table; index OOR must finalize."
+    },
+    "R310": {
+      "category": "gap",
+      "zerolox": "table extension / retain out-of-range",
+      "details": "TBLV zero/fault OOR, not retain base; compose with compare + SELECT."
+    },
+    "R311": {
+      "category": "direct",
+      "zerolox": "TRNEV/TRNOV",
+      "details": ""
+    },
+    "R312": {
+      "category": "specialist",
+      "zerolox": "integer reciprocal estimate",
+      "details": "Fixed-point approximation accuracy contract; not same as FP reciprocal."
+    },
+    "R313": {
+      "category": "sequence",
+      "zerolox": "ANDV + RV/WV constant",
+      "details": "Zero extend low subelement within existing lane."
+    },
+    "R314": {
+      "category": "direct",
+      "zerolox": "UZPEV/UZPOV",
+      "details": ""
+    },
+    "R315": {
+      "category": "other-bank",
+      "zerolox": "R loop-tail mask generation",
+      "details": "Fixed VL tail mask from scalar bound; R mask shifts or optional MASKRANGE."
+    },
+    "R316": {
+      "category": "gap",
+      "zerolox": "cross-lane pointer conflict predicate",
+      "details": "Read/write dependence detection across addresses; related to CONFLICTV."
+    }
+  },
+  "qualifiers": {
+    "Q000": "AVX mask merge/zero or predicate result; R dense/W rich banks; GP/GC where available; memory operand: load/store or gather sequence; memory/fault audit separate",
+    "Q001": "AVX mask merge/zero or predicate result; R dense/W rich banks; GP/GC where available; memory operand: load/store or gather sequence; memory/fault audit separate; 64-bit numeric lanes are V256 generation-gated (raw bitwise may already work)",
+    "Q002": "AVX mask merge/zero or predicate result; R dense/W rich banks; GP/GC where available",
+    "Q003": "AVX mask merge/zero or predicate result; R dense/W rich banks; GP/GC where available; 64-bit numeric lanes are V256 generation-gated (raw bitwise may already work)",
+    "Q004": "",
+    "Q005": "memory operand: load/store or gather sequence; memory/fault audit separate",
+    "Q006": "memory operand: load/store or gather sequence; memory/fault audit separate; 64-bit numeric lanes are V256 generation-gated (raw bitwise may already work)",
+    "Q007": "AVX mask merge/zero or predicate result; R dense/W rich banks; GP/GC where available; memory scalar broadcast; LDSPLATV then compute; fused memory+ALU not required; memory operand: load/store or gather sequence; memory/fault audit separate",
+    "Q008": "AVX mask merge/zero or predicate result; R dense/W rich banks; GP/GC where available; memory scalar broadcast; LDSPLATV then compute; fused memory+ALU not required; memory operand: load/store or gather sequence; memory/fault audit separate; 64-bit numeric lanes are V256 generation-gated (raw bitwise may already work)",
+    "Q009": "embedded rounding; check RM and exception suppression independently; memory operand: load/store or gather sequence; memory/fault audit separate",
+    "Q010": "embedded rounding; check RM and exception suppression independently; memory operand: load/store or gather sequence; memory/fault audit separate; 64-bit numeric lanes are V256 generation-gated (raw bitwise may already work)",
+    "Q011": "suppress-all-exceptions semantic not frozen; memory operand: load/store or gather sequence; memory/fault audit separate",
+    "Q012": "suppress-all-exceptions semantic not frozen; memory operand: load/store or gather sequence; memory/fault audit separate; 64-bit numeric lanes are V256 generation-gated (raw bitwise may already work)",
+    "Q013": "AVX mask merge/zero or predicate result; R dense/W rich banks; GP/GC where available; embedded rounding; check RM and exception suppression independently; memory scalar broadcast; LDSPLATV then compute; fused memory+ALU not required; memory operand: load/store or gather sequence; memory/fault audit separate",
+    "Q014": "AVX mask merge/zero or predicate result; R dense/W rich banks; GP/GC where available; embedded rounding; check RM and exception suppression independently; memory scalar broadcast; LDSPLATV then compute; fused memory+ALU not required; memory operand: load/store or gather sequence; memory/fault audit separate; 64-bit numeric lanes are V256 generation-gated (raw bitwise may already work)",
+    "Q015": "AVX mask merge/zero or predicate result; R dense/W rich banks; GP/GC where available; embedded rounding; check RM and exception suppression independently; memory operand: load/store or gather sequence; memory/fault audit separate",
+    "Q016": "AVX mask merge/zero or predicate result; R dense/W rich banks; GP/GC where available; embedded rounding; check RM and exception suppression independently; memory operand: load/store or gather sequence; memory/fault audit separate; 64-bit numeric lanes are V256 generation-gated (raw bitwise may already work)",
+    "Q017": "AVX mask merge/zero or predicate result; R dense/W rich banks; GP/GC where available; suppress-all-exceptions semantic not frozen; memory scalar broadcast; LDSPLATV then compute; fused memory+ALU not required; memory operand: load/store or gather sequence; memory/fault audit separate; 64-bit numeric lanes are V256 generation-gated (raw bitwise may already work)",
+    "Q018": "AVX mask merge/zero or predicate result; R dense/W rich banks; GP/GC where available; suppress-all-exceptions semantic not frozen; memory operand: load/store or gather sequence; memory/fault audit separate; 64-bit numeric lanes are V256 generation-gated (raw bitwise may already work)",
+    "Q019": "AVX mask merge/zero or predicate result; R dense/W rich banks; GP/GC where available; suppress-all-exceptions semantic not frozen; memory scalar broadcast; LDSPLATV then compute; fused memory+ALU not required; memory operand: load/store or gather sequence; memory/fault audit separate",
+    "Q020": "AVX mask merge/zero or predicate result; R dense/W rich banks; GP/GC where available; suppress-all-exceptions semantic not frozen; memory operand: load/store or gather sequence; memory/fault audit separate",
+    "Q021": "immediate control (not necessarily arithmetic literal); AVX mask merge/zero or predicate result; R dense/W rich banks; GP/GC where available; memory scalar broadcast; LDSPLATV then compute; fused memory+ALU not required; memory operand: load/store or gather sequence; memory/fault audit separate",
+    "Q022": "immediate control (not necessarily arithmetic literal); AVX mask merge/zero or predicate result; R dense/W rich banks; GP/GC where available; memory operand: load/store or gather sequence; memory/fault audit separate",
+    "Q023": "immediate control (not necessarily arithmetic literal); AVX mask merge/zero or predicate result; R dense/W rich banks; GP/GC where available; memory scalar broadcast; LDSPLATV then compute; fused memory+ALU not required; memory operand: load/store or gather sequence; memory/fault audit separate; 64-bit numeric lanes are V256 generation-gated (raw bitwise may already work)",
+    "Q024": "immediate control (not necessarily arithmetic literal); memory operand: load/store or gather sequence; memory/fault audit separate",
+    "Q025": "immediate control (not necessarily arithmetic literal); AVX mask merge/zero or predicate result; R dense/W rich banks; GP/GC where available; suppress-all-exceptions semantic not frozen; memory scalar broadcast; LDSPLATV then compute; fused memory+ALU not required; memory operand: load/store or gather sequence; memory/fault audit separate",
+    "Q026": "immediate control (not necessarily arithmetic literal); AVX mask merge/zero or predicate result; R dense/W rich banks; GP/GC where available; suppress-all-exceptions semantic not frozen; memory scalar broadcast; LDSPLATV then compute; fused memory+ALU not required; memory operand: load/store or gather sequence; memory/fault audit separate; 64-bit numeric lanes are V256 generation-gated (raw bitwise may already work)",
+    "Q027": "immediate control (not necessarily arithmetic literal); AVX mask merge/zero or predicate result; R dense/W rich banks; GP/GC where available; suppress-all-exceptions semantic not frozen; memory operand: load/store or gather sequence; memory/fault audit separate",
+    "Q028": "immediate control (not necessarily arithmetic literal); AVX mask merge/zero or predicate result; R dense/W rich banks; GP/GC where available; suppress-all-exceptions semantic not frozen; memory operand: load/store or gather sequence; memory/fault audit separate; 64-bit numeric lanes are V256 generation-gated (raw bitwise may already work)",
+    "Q029": "immediate control (not necessarily arithmetic literal)",
+    "Q030": "64-bit lane routing future or raw half moves; AVX mask merge/zero or predicate result; R dense/W rich banks; GP/GC where available; memory scalar broadcast; LDSPLATV then compute; fused memory+ALU not required; memory operand: load/store or gather sequence; memory/fault audit separate; 64-bit numeric lanes are V256 generation-gated (raw bitwise may already work)",
+    "Q031": "64-bit lane routing future or raw half moves; AVX mask merge/zero or predicate result; R dense/W rich banks; GP/GC where available; memory scalar broadcast; LDSPLATV then compute; fused memory+ALU not required; memory operand: load/store or gather sequence; memory/fault audit separate",
+    "Q032": "AVX mask merge/zero or predicate result; R dense/W rich banks; GP/GC where available; memory scalar broadcast; LDSPLATV then compute; fused memory+ALU not required; memory operand: load/store or gather sequence; memory/fault audit separate; BF16 distinct future format",
+    "Q033": "immediate control (not necessarily arithmetic literal); AVX mask merge/zero or predicate result; R dense/W rich banks; GP/GC where available",
+    "Q034": "immediate control (not necessarily arithmetic literal); AVX mask merge/zero or predicate result; R dense/W rich banks; GP/GC where available; memory operand: load/store or gather sequence; memory/fault audit separate; 64-bit numeric lanes are V256 generation-gated (raw bitwise may already work)",
+    "Q035": "AVX mask merge/zero or predicate result; R dense/W rich banks; GP/GC where available; memory scalar broadcast; LDSPLATV then compute; fused memory+ALU not required; memory operand: load/store or gather sequence; memory/fault audit separate; FP16 generation-gated",
+    "Q036": "AVX mask merge/zero or predicate result; R dense/W rich banks; GP/GC where available; embedded rounding; check RM and exception suppression independently; memory scalar broadcast; LDSPLATV then compute; fused memory+ALU not required; memory operand: load/store or gather sequence; memory/fault audit separate; FP16 generation-gated",
+    "Q037": "AVX mask merge/zero or predicate result; R dense/W rich banks; GP/GC where available; embedded rounding; check RM and exception suppression independently; memory operand: load/store or gather sequence; memory/fault audit separate; FP16 generation-gated",
+    "Q038": "immediate control (not necessarily arithmetic literal); AVX mask merge/zero or predicate result; R dense/W rich banks; GP/GC where available; memory scalar broadcast; LDSPLATV then compute; fused memory+ALU not required; memory operand: load/store or gather sequence; memory/fault audit separate; FP16 generation-gated",
+    "Q039": "immediate control (not necessarily arithmetic literal); AVX mask merge/zero or predicate result; R dense/W rich banks; GP/GC where available; suppress-all-exceptions semantic not frozen; memory scalar broadcast; LDSPLATV then compute; fused memory+ALU not required; memory operand: load/store or gather sequence; memory/fault audit separate; FP16 generation-gated",
+    "Q040": "immediate control (not necessarily arithmetic literal); AVX mask merge/zero or predicate result; R dense/W rich banks; GP/GC where available; suppress-all-exceptions semantic not frozen; memory operand: load/store or gather sequence; memory/fault audit separate; FP16 generation-gated",
+    "Q041": "suppress-all-exceptions semantic not frozen; memory operand: load/store or gather sequence; memory/fault audit separate; FP16 generation-gated",
+    "Q042": "AVX mask merge/zero or predicate result; R dense/W rich banks; GP/GC where available; memory scalar broadcast; LDSPLATV then compute; fused memory+ALU not required; memory operand: load/store or gather sequence; memory/fault audit separate; FP16 generation-gated; 64-bit numeric lanes are V256 generation-gated (raw bitwise may already work)",
+    "Q043": "AVX mask merge/zero or predicate result; R dense/W rich banks; GP/GC where available; suppress-all-exceptions semantic not frozen; memory scalar broadcast; LDSPLATV then compute; fused memory+ALU not required; memory operand: load/store or gather sequence; memory/fault audit separate; FP16 generation-gated; 64-bit numeric lanes are V256 generation-gated (raw bitwise may already work)",
+    "Q044": "AVX mask merge/zero or predicate result; R dense/W rich banks; GP/GC where available; suppress-all-exceptions semantic not frozen; memory scalar broadcast; LDSPLATV then compute; fused memory+ALU not required; memory operand: load/store or gather sequence; memory/fault audit separate; FP16 generation-gated",
+    "Q045": "AVX mask merge/zero or predicate result; R dense/W rich banks; GP/GC where available; embedded rounding; check RM and exception suppression independently; memory scalar broadcast; LDSPLATV then compute; fused memory+ALU not required; memory operand: load/store or gather sequence; memory/fault audit separate; FP16 generation-gated; 64-bit numeric lanes are V256 generation-gated (raw bitwise may already work)",
+    "Q046": "AVX mask merge/zero or predicate result; R dense/W rich banks; GP/GC where available; suppress-all-exceptions semantic not frozen; memory operand: load/store or gather sequence; memory/fault audit separate; FP16 generation-gated; 64-bit numeric lanes are V256 generation-gated (raw bitwise may already work)",
+    "Q047": "embedded rounding; check RM and exception suppression independently; memory operand: load/store or gather sequence; memory/fault audit separate; FP16 generation-gated",
+    "Q048": "AVX mask merge/zero or predicate result; R dense/W rich banks; GP/GC where available; suppress-all-exceptions semantic not frozen; memory operand: load/store or gather sequence; memory/fault audit separate; FP16 generation-gated",
+    "Q049": "immediate control (not necessarily arithmetic literal); AVX mask merge/zero or predicate result; R dense/W rich banks; GP/GC where available; memory operand: load/store or gather sequence; memory/fault audit separate; FP16 generation-gated",
+    "Q050": "AVX mask merge/zero or predicate result; R dense/W rich banks; GP/GC where available; memory operand: load/store or gather sequence; memory/fault audit separate; FP16 generation-gated",
+    "Q051": "AVX mask merge/zero or predicate result; R dense/W rich banks; GP/GC where available; FP16 generation-gated",
+    "Q052": "memory operand: load/store or gather sequence; memory/fault audit separate; FP16 generation-gated",
+    "Q053": "predication: GP/GC if allocated; otherwise mask/merge sequence or inactive-lane fault policy; fixed V128 integer 8/16/32, FP32; other element widths not promised",
+    "Q054": "fixed V128 integer 8/16/32, FP32; other element widths not promised",
+    "Q055": "architectural alias; fixed V128 integer 8/16/32, FP32; other element widths not promised",
+    "Q056": "FP16 gated until later profile; fixed V128 integer 8/16/32, FP32; other element widths not promised",
+    "Q057": "predication: GP/GC if allocated; otherwise mask/merge sequence or inactive-lane fault policy; architectural alias; fixed V128 integer 8/16/32, FP32; other element widths not promised",
+    "Q058": "multi-register memory; group/transaction semantics deferred; extension/layout on load not yet defined; fixed V128 integer 8/16/32, FP32; other element widths not promised",
+    "Q059": "extension/layout on load not yet defined; fixed V128 integer 8/16/32, FP32; other element widths not promised",
+    "Q060": "gather address/offset; extension/layout on load not yet defined; fixed V128 integer 8/16/32, FP32; other element widths not promised",
+    "Q061": "multi-register memory; group/transaction semantics deferred; fixed V128 integer 8/16/32, FP32; other element widths not promised",
+    "Q062": "scalable predicate-counter/pair not required; fixed V128 integer 8/16/32, FP32; other element widths not promised",
+    "Q063": "multi-register memory; group/transaction semantics deferred; narrow/truncate store and access size not yet defined; fixed V128 integer 8/16/32, FP32; other element widths not promised",
+    "Q064": "narrow/truncate store and access size not yet defined; fixed V128 integer 8/16/32, FP32; other element widths not promised"
+  }
+}
