@@ -2,19 +2,19 @@
 
 Base: `experiments/w-post-fma` at 6d02db36f01909f5babb6eb48e7b1aa37c84a54a. Retain its W instruction inventory and existing W arithmetic/reference. This branch also reapplies the already-tested December 24 whole-register W writeback revision from the W64 full-write experiment: narrow results zero all other bits; explicit widening and true no-write KEEP/guard behavior remain. The old W documentation describing partial writes is superseded by FULLWRITE-AUDIT.md.
 
-V128 is a **format/encoding prototype** and not an executable V backend or a merged ISA. No change to master. Numeric width codes 00/01/10/11 = 8/16/32/64. V128 accepts 8/16/32 integer lanes, code 11 reserved; V256 future uses all four. FP fmt2 uses FP8/16/32/64 slots, with generations independently gating support (V128 initially FP32; FP8 format not specified, FP16 future enablement). 32 V registers. R/W/V remain separate banks; R dense one-bit predicate, W packed four bits/lane, C scalar condition. Arena excluded.
+V128 is a **format/encoding prototype** and not a complete executable V backend or a merged ISA. No change to master. Numeric width codes 00/01/10/11 = 8/16/32/64. V128 accepts 8/16/32 integer lanes, code 11 reserved; V256 future uses all four. FP fmt2 uses FP8/16/32/64 slots, with generations independently gating support (V128 initially FP32; FP8 format not specified, FP16 future enablement). 32 V registers. R/W/V remain separate banks; R dense one-bit predicate, W packed four bits/lane, C scalar condition. Arena excluded.
 
 ## The actual count
-All forms are distinct provisional majors. No multiply-by-format or operand-signedness counting. GUARD and POST explicitly use their own majors; the larger comparison forms have dedicated opcodes too. Some operations overlap semantically (e.g. Q compare versus integer same-scale), and 17 candidate rows are marked for investigation. This is a deliberately generous initial reservation, not a decision to implement all 291 operations or claim equivalent frequency.
+All forms are distinct provisional majors. No multiply-by-format or operand-signedness counting. GUARD and POST explicitly use their own majors; the larger comparison forms have dedicated opcodes too. Some operations overlap semantically (e.g. Q compare versus integer same-scale), and 17 candidate rows are marked for investigation. This is a deliberately generous initial reservation, not a decision to implement all 291 operations or claim equivalent frequency. Seven immediate/shift forms extend the original draft without changing its 291 existing assignments.
 
 | Size | All forms | Core draft | Candidate |
 |---|---:|---:|---:|
-| 4 bytes | 128 | 122 | 6 |
-| 6 bytes | 117 | 106 | 11 |
+| 4 bytes | 132 | 126 | 6 |
+| 6 bytes | 120 | 109 | 11 |
 | 8 bytes | 46 | 46 | 0 |
-| Total | 291 | 274 | 17 |
+| Total | 298 | 281 | 17 |
 
-Conditional/control distinctions: 25 GP, 28 GC/GCR, 35 POST/POSTCMP, 19 numerical W response, 22 comparison, 13 mask, plus masked memory forms counted in memory. FP/Q POST and guards are explicit opcode families rather than ordinary major + opcode prefix.
+Conditional/control distinctions: 25 GP, 28 GC/GCR, 35 POST/POSTCMP, 19 numerical W response, 26 comparison, 13 mask, plus masked memory forms counted in memory. FP/Q POST and guards are explicit opcode families rather than ordinary major + opcode prefix.
 
 ## Opcode allocation and length
 
@@ -33,12 +33,13 @@ The old coarse three-bit length prefix is thus the real constraint, even though 
 | Reserved V block range | Length | Active forms | Remaining within blocks |
 |---|---:|---:|---:|
 | 0x280–0x2ff | 2 parcels | 128 | 0 |
-| 0x300–0x37f | 3 parcels | 117 | 11 |
+| 0x300–0x37f | 3 parcels | 120 | 8 |
 | 0x380–0x3bf | 4 parcels | 46 | 18 |
+| 0x3c0–0x3df | 2 parcels | 4 | 28 |
 
-Families 20–23 are two parcels; 24–27 three; 28–29 four. All other families retain old length. A 5-bit family lookup decides length (32 entries, 2-bit encoded length). The 10-bit major still selects exact operation. Every known inherited R/W remapped header retains its length. The new V blocks are all unoccupied even under the original canonical W opcode listing; W canonical vs remapped are alternative wire schemes, not two simultaneous decoders. Inherited remapped R/W occupy 436 major slots, V adds 291 = 727 active under this model; 297 are not active (not all are necessarily allocatable; 29 unassigned inside V blocks, 0x220–0x27f reserved for W/scalar growth, 0x3c0–0x3ff left spare). The compact 32-bit V family is completely occupied; future 32-bit growth requires another family block or reducing forms. Do not infer unallocated R class patterns are free.
+Families 20–23 and 30 are two parcels; 24–27 three; 28–29 four. All other families retain old length. A 5-bit family lookup decides length (32 entries, 2-bit encoded length). The 10-bit major still selects exact operation. Every known inherited R/W remapped header retains its length. The new V blocks are all unoccupied even under the original canonical W opcode listing; W canonical vs remapped are alternative wire schemes, not two simultaneous decoders. Inherited remapped R/W occupy 436 major slots, V adds 298 = 734 active under this model; 290 are not active (not all are necessarily allocatable; 54 unassigned inside V blocks, 0x220–0x27f reserved for W/scalar growth, 0x3e0–0x3ff left spare). The original compact families are full; family 30 adds 28 free compact slots after four new assignments. Do not infer unallocated R class patterns are free.
 
-No 5-byte physical instructions currently: every instruction is whole 16-bit parcels. There are 56 of the 117 six-byte formats with 22–29 payload bits that *would* fit 40 bits (11-bit header plus up to 29 payload bits), if the architecture moved to compatible byte-level framing. That's a maximum raw saving of one byte per such instruction; no workload weighting and no claim that 40-bit starts work with the current fetch/parcel system. Do not enable 5-byte ops on this branch without explicitly solving byte alignment, branch targets, cancellation, and predecode. The 32-entry length lookup is proposed and functionally checked, not synthesized or timing-tested.
+No 5-byte physical instructions currently: every instruction is whole 16-bit parcels. There are 58 of the 120 six-byte formats with 22–29 payload bits that *would* fit 40 bits (11-bit header plus up to 29 payload bits), if the architecture moved to compatible byte-level framing. That's a maximum raw saving of one byte per such instruction; no workload weighting and no claim that 40-bit starts work with the current fetch/parcel system. Do not enable 5-byte ops on this branch without explicitly solving byte alignment, branch targets, cancellation, and predecode. The 32-entry length lookup is proposed and functionally checked, not synthesized or timing-tested.
 
 ## Field vocabulary
 
@@ -56,6 +57,6 @@ Explicit destructive-looking insert is full output with A base. Directional RV/V
 
 `python3 formats.py` generates v-formats.csv (each op, major, fields, bytes, padding, tier, notes), v-formats.md (readable table), family-lengths.csv and results.json. Original R/W occupied header sets retained in inherited-occupancy.json; inherited-w-map.csv supplies canonical→experimental W remapping for integration. V format table deliberately separate from main dispatch. Format packing is field-width only: it does not enforce generation/semantic operand restrictions, reserved individual selector values or operation results.
 
-Executed: 37,248 raw format encode/decode round-trips over every form, 274 reserved-padding rejection checks, 291 length truncation rejection checks, 65,536 first-parcel framing classifications, unchanged length for every recorded inherited major, no collisions. This is format verification only; illegal combinations also appear deliberately in bit-pattern tests. No simulator, FPGA, RTL or execution-performance claim. W whole-write directed Python reference suite: 11 tests pass.
+Executed: 38,144 raw format encode/decode round-trips over every form, 280 reserved-padding rejection checks, 298 length truncation rejection checks, 65,536 first-parcel framing classifications, unchanged length for every recorded inherited major, no collisions. This is format verification only; illegal combinations also appear deliberately in bit-pattern tests. No complete simulator, FPGA, RTL or execution-performance claim. New immediate/shift subset also has a packet reference model and directed/random value tests; see IMMEDIATE-SHIFT.md. W whole-write directed Python reference suite: 11 tests pass.
 
 Future: implement generation-aware field legality/assembler, compare/v-lane execution, V memory and interrupt transaction model, group lookup in frontend/framer, compare timing against old length prefix, formal/RTL tests; settle atomic operations and exceptional cases separately. No main-branch or existing native decode modification was made by this V proposal.

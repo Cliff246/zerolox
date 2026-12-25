@@ -1,15 +1,15 @@
 {
-  "operations": 291,
-  "core": 274,
+  "operations": 298,
+  "core": 281,
   "candidate": 17,
   "bytes": {
-    "4": 128,
-    "6": 117,
+    "4": 132,
+    "6": 120,
     "8": 46
   },
   "core_bytes": {
-    "4": 122,
-    "6": 106,
+    "4": 126,
+    "6": 109,
     "8": 46
   },
   "families": {
@@ -17,7 +17,7 @@
     "bitfield": 6,
     "bittest": 6,
     "bitwise": 8,
-    "compare": 22,
+    "compare": 26,
     "conversion": 7,
     "fixed": 6,
     "float": 18,
@@ -32,23 +32,23 @@
     "post": 35,
     "response": 19,
     "route": 18,
-    "shift": 13
+    "shift": 16
   },
-  "hypothetical_5B": 56,
-  "padding_bits": 1678,
+  "hypothetical_5B": 58,
+  "padding_bits": 1709,
   "inherited_R": 280,
   "inherited_W": 156,
-  "v_block_slots": 320,
-  "first_unallocated_V_block": "0x3c0",
-  "active_R_W_V": 727,
+  "v_block_slots": 352,
+  "first_unallocated_V_block": "0x3e0",
+  "active_R_W_V": 734,
   "old_length_free": {
     "1": 11,
     "2": 16,
     "3": 67,
     "4": 494
   },
-  "round_trips": 37248,
-  "reserved_payload_rejections": 274,
-  "truncation_rejections": 291,
+  "round_trips": 38144,
+  "reserved_payload_rejections": 280,
+  "truncation_rejections": 298,
   "headers_checked": 65536
 }

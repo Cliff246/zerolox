@@ -249,6 +249,9 @@ Each row is a distinct proposed major (including GP, GC, POST and POSTCMP). Fiel
 | 0x372 | SCATTERV | 6 | 30 | BASE:5 I:5 D:5 M:5 W:2 SCALE:2 K:1 SEL:4 INV:1 | candidate |
 | 0x373 | COMPRESSSTOREV | 6 | 32 | BASE:5 D:5 M:5 W:2 DISP:9 K:1 SEL:4 INV:1 | candidate |
 | 0x374 | EXPANDLOADV | 6 | 32 | BASE:5 D:5 M:5 W:2 DISP:9 K:1 SEL:4 INV:1 | candidate |
+| 0x375 | CMPIV.R | 6 | 32 | A:5 D:5 W:2 S:1 REL:3 IMM:16 | core |
+| 0x376 | CMPIV.W | 6 | 29 | A:5 D:5 W:2 S:1 IMM:16 | core |
+| 0x377 | FSHIV | 6 | 24 | A:5 B:5 D:5 W:2 DIR:1 COUNT:6 | core |
 | 0x380 | CMP4V.R | 8 | 38 | A:5 B:5 E:5 F:5 D:5 W:2 S:1 R1:3 R2:3 TRUTH:4 | core |
 | 0x381 | CMP4V.W | 8 | 38 | A:5 B:5 E:5 F:5 D:5 W:2 S:1 R1:3 R2:3 TRUTH:4 | core |
 | 0x382 | FCMP4V.R | 8 | 39 | A:5 B:5 E:5 F:5 D:5 FMT:2 R1:4 R2:4 TRUTH:4 | core |
@@ -295,3 +298,7 @@ Each row is a distinct proposed major (including GP, GC, POST and POSTCMP). Fiel
 | 0x3ab | QDIVV.POSTCMP | 8 | 42 | A:5 B:5 D:5 QT:8 RM:3 SAT:1 F:5 EBOUND:5 REL:3 ACT:2 | core |
 | 0x3ac | QMACV.POST | 8 | 45 | A:5 B:5 E:5 D:5 QT:8 RM:3 SAT:1 F:5 SEL:6 ACT:2 | core |
 | 0x3ad | QMACV.POSTCMP | 8 | 47 | A:5 B:5 E:5 D:5 QT:8 RM:3 SAT:1 F:5 EBOUND:5 REL:3 ACT:2 | core |
+| 0x3c0 | CMP8IV.R | 4 | 21 | A:5 D:5 IMM:8 REL:3 | core |
+| 0x3c1 | CMP8IV.W | 4 | 19 | A:5 D:5 IMM:8 S:1 | core |
+| 0x3c2 | SATSHLV | 4 | 20 | A:5 B:5 D:5 W:2 S:1 CM:2 | core |
+| 0x3c3 | SATSHLIV | 4 | 19 | A:5 D:5 W:2 S:1 COUNT:6 | core |

@@ -174,6 +174,16 @@ for k in ('R','W'):
     add('STV.M'+k,'memory','BASE:5 A:5 M:5 W:2 DISP:9 INV:1'+sel,'Inactive lane has no access. Store/fault/interrupt semantics pending.')
 add('GATHERV SCATTERV','memory','BASE:5 I:5 D:5 M:5 W:2 SCALE:2 K:1 SEL:4 INV:1','Indexed R base, V indices, direct predication; all-or-nothing interrupt and faults separate; no implicit merging; gather zero inactive.','candidate')
 add('COMPRESSSTOREV EXPANDLOADV','memory','BASE:5 D:5 M:5 W:2 DISP:9 K:1 SEL:4 INV:1','Packed memory by selected lanes; fault/interrupt semantics pending.','candidate')
+# Append-only immediate/shift extension: preserve the first 291 majors and
+# benchmark packet encodings. All shifts are per lane, not whole-register W shifts.
+BASE_FORMS=len(F)
+add('CMP8IV.R','compare',U+' IMM:8 REL:3','Compact unsigned byte compare; IMM literal, R dense output; REL bitmask LT/EQ/GT.')
+add('CMP8IV.W','compare',U+' IMM:8 S:1','Compact byte compare; S signed interpretation; W rich LT/EQ/GT nibble, P3 zero.')
+add('CMPIV.R','compare',U+' W:2 S:1 REL:3 IMM:16','General signed/unsigned immediate compare; extend IMM16 per S; literal must fit selected lane; R dense result.')
+add('CMPIV.W','compare',U+' W:2 S:1 IMM:16','General immediate compare; extend IMM16 per S; literal must fit selected lane; W rich LT/EQ/GT nibble.')
+add('FSHIV','shift',B+' W:2 DIR:1 COUNT:6','Per-lane immediate funnel; DIR=0 left, DIR=1 right; count modulo lane width; count zero copies A.')
+add('SATSHLV','shift',B+' W:2 S:1 CM:2','Saturating per-lane left shift; CM=0 V count, 1 R scalar, 2 W scalar, 3 reserved; unsigned count; clamp exact integer product.')
+add('SATSHLIV','shift',U+' W:2 S:1 COUNT:6','Saturating per-lane immediate left shift; unsigned count, clamp exact integer product.')
 # Deterministic provisional family-length map. All inherited W/R and reserved region below 0x280 unchanged.
 def old_length(op):return 1 if op<0x100 else 2 if op<0x180 else 3 if op<0x200 else 4
 def allocate():
@@ -187,11 +197,24 @@ def allocate():
     table=[old_length(i*32) for i in range(32)]
     start=0x280
     for n in (2,3,4):
-        fs=[x for x in F if x.parcels==n]
+        fs=[x for x in F[:BASE_FORMS] if x.parcels==n]
         for i,x in enumerate(fs):x.opcode=start+i
         slots=(len(fs)+31)//32
         for b in range(start//32,start//32+slots):table[b]=n
         start+=slots*32
+    # Reuse holes in allocated V length families. Allocate one new family
+    # only if needed. Inherited R/W holes are never used here.
+    occupied_v={x.opcode for x in F[:BASE_FORMS]}
+    for f in F[BASE_FORMS:]:
+        candidates=[op for op in range(0x280,start)
+                    if op not in occupied_v and table[op>>5]==f.parcels]
+        if not candidates:
+            assert start+32<=1024
+            table[start>>5]=f.parcels
+            candidates=[start]
+            start+=32
+        f.opcode=candidates[0]
+        occupied_v.add(f.opcode)
     assert start<=1024,(start,Counter(x.parcels for x in F))
     assert len({x.opcode for x in F})==len(F) and not {x.opcode for x in F}&occupied
     assert all(table[x.opcode>>5]==x.parcels for x in F)

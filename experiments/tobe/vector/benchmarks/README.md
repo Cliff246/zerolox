@@ -96,3 +96,15 @@ representative output values, not strict exceptions or interrupt behavior.
 
 No opcode or format changes were made in this lab. Source and test seeds
 are retained for follow-up RTL and richer target-aware compiler tests.
+
+## Immediate/shift follow-up
+
+The original 291-form comparison is retained as a baseline. The parent
+inventory now includes seven append-only forms, documented in
+../IMMEDIATE-SHIFT.md. Run `python3 workload_map.py --optimized --immediate`
+to select the new immediate compares; outputs use -opt-imm and do not
+overwrite the historical results. The operation probe intentionally
+remains pinned to the original 291 rows. New forms are validated by
+`python3 ../test_immediate_ops.py`. In 31 workloads, 7,936 checks passed;
+JSON structural classification 25->13 macros (100->52 bytes), newline
+counting 6->4 (24->16 bytes). No change to variable byte search.

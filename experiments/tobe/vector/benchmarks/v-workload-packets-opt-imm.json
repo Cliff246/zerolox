@@ -1,0 +1,3808 @@
+{
+ "rgba_bgra_128": [
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 1,
+    "D": 1,
+    "DISP": 0
+   },
+   "encoding": "42bf0200"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 3,
+    "D": 3,
+    "DISP": 0
+   },
+   "encoding": "46bf0600"
+  },
+  {
+   "op": "PERM2V",
+   "bytes": 6,
+   "fields": {
+    "A": 1,
+    "B": 1,
+    "E": 3,
+    "D": 2,
+    "W": 0,
+    "OOR": 0
+   },
+   "encoding": "02c6c2100000"
+  },
+  {
+   "op": "STV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 2,
+    "D": 2,
+    "DISP": 0
+   },
+   "encoding": "84bf0400"
+  }
+ ],
+ "rgb_luma_128": [
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 1,
+    "D": 1,
+    "DISP": 0
+   },
+   "encoding": "42bf0200"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 2,
+    "D": 2,
+    "DISP": 0
+   },
+   "encoding": "44bf0400"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 3,
+    "D": 3,
+    "DISP": 0
+   },
+   "encoding": "46bf0600"
+  },
+  {
+   "op": "EXTLV",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "D": 4,
+    "W": 0,
+    "S": 0
+   },
+   "encoding": "02a80800"
+  },
+  {
+   "op": "EXTLV",
+   "bytes": 4,
+   "fields": {
+    "A": 2,
+    "D": 5,
+    "W": 0,
+    "S": 0
+   },
+   "encoding": "04a80a00"
+  },
+  {
+   "op": "EXTLV",
+   "bytes": 4,
+   "fields": {
+    "A": 3,
+    "D": 6,
+    "W": 0,
+    "S": 0
+   },
+   "encoding": "06a80c00"
+  },
+  {
+   "op": "GET16",
+   "bytes": 4,
+   "fields": {
+    "reg": 5,
+    "value": 77
+   },
+   "encoding": null
+  },
+  {
+   "op": "RV",
+   "bytes": 4,
+   "fields": {
+    "A": 5,
+    "D": 8,
+    "W": 1,
+    "MODE": 1,
+    "INDEX": 0,
+    "SIGN": 0
+   },
+   "encoding": "4ab15001"
+  },
+  {
+   "op": "MULV",
+   "bytes": 4,
+   "fields": {
+    "A": 4,
+    "B": 8,
+    "D": 7,
+    "W": 1,
+    "S": 0,
+    "SAT": 0
+   },
+   "encoding": "88a0d009"
+  },
+  {
+   "op": "GET16",
+   "bytes": 4,
+   "fields": {
+    "reg": 6,
+    "value": 150
+   },
+   "encoding": null
+  },
+  {
+   "op": "RV",
+   "bytes": 4,
+   "fields": {
+    "A": 6,
+    "D": 9,
+    "W": 1,
+    "MODE": 1,
+    "INDEX": 0,
+    "SIGN": 0
+   },
+   "encoding": "4cb15201"
+  },
+  {
+   "op": "MULV",
+   "bytes": 4,
+   "fields": {
+    "A": 5,
+    "B": 9,
+    "D": 4,
+    "W": 1,
+    "S": 0,
+    "SAT": 0
+   },
+   "encoding": "8aa01209"
+  },
+  {
+   "op": "GET16",
+   "bytes": 4,
+   "fields": {
+    "reg": 7,
+    "value": 29
+   },
+   "encoding": null
+  },
+  {
+   "op": "RV",
+   "bytes": 4,
+   "fields": {
+    "A": 7,
+    "D": 10,
+    "W": 1,
+    "MODE": 1,
+    "INDEX": 0,
+    "SIGN": 0
+   },
+   "encoding": "4eb15401"
+  },
+  {
+   "op": "MULV",
+   "bytes": 4,
+   "fields": {
+    "A": 6,
+    "B": 10,
+    "D": 5,
+    "W": 1,
+    "S": 0,
+    "SAT": 0
+   },
+   "encoding": "8ca05409"
+  },
+  {
+   "op": "ADDV",
+   "bytes": 4,
+   "fields": {
+    "A": 7,
+    "B": 4,
+    "D": 6,
+    "W": 1,
+    "S": 0,
+    "SAT": 0
+   },
+   "encoding": "0ea08809"
+  },
+  {
+   "op": "ADDV",
+   "bytes": 4,
+   "fields": {
+    "A": 6,
+    "B": 5,
+    "D": 4,
+    "W": 1,
+    "S": 0,
+    "SAT": 0
+   },
+   "encoding": "0ca00a09"
+  },
+  {
+   "op": "GET16",
+   "bytes": 4,
+   "fields": {
+    "reg": 8,
+    "value": 128
+   },
+   "encoding": null
+  },
+  {
+   "op": "RV",
+   "bytes": 4,
+   "fields": {
+    "A": 8,
+    "D": 6,
+    "W": 1,
+    "MODE": 1,
+    "INDEX": 0,
+    "SIGN": 0
+   },
+   "encoding": "50b14c01"
+  },
+  {
+   "op": "ADDV",
+   "bytes": 4,
+   "fields": {
+    "A": 4,
+    "B": 6,
+    "D": 5,
+    "W": 1,
+    "S": 0,
+    "SAT": 0
+   },
+   "encoding": "08a04c09"
+  },
+  {
+   "op": "SHRIV",
+   "bytes": 4,
+   "fields": {
+    "A": 5,
+    "D": 4,
+    "W": 1,
+    "COUNT": 8
+   },
+   "encoding": "0aac4808"
+  },
+  {
+   "op": "EXTHV",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "D": 5,
+    "W": 0,
+    "S": 0
+   },
+   "encoding": "42a80a00"
+  },
+  {
+   "op": "EXTHV",
+   "bytes": 4,
+   "fields": {
+    "A": 2,
+    "D": 1,
+    "W": 0,
+    "S": 0
+   },
+   "encoding": "44a80200"
+  },
+  {
+   "op": "EXTHV",
+   "bytes": 4,
+   "fields": {
+    "A": 3,
+    "D": 2,
+    "W": 0,
+    "S": 0
+   },
+   "encoding": "46a80400"
+  },
+  {
+   "op": "MULV",
+   "bytes": 4,
+   "fields": {
+    "A": 5,
+    "B": 8,
+    "D": 3,
+    "W": 1,
+    "S": 0,
+    "SAT": 0
+   },
+   "encoding": "8aa0d008"
+  },
+  {
+   "op": "MULV",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "B": 9,
+    "D": 5,
+    "W": 1,
+    "S": 0,
+    "SAT": 0
+   },
+   "encoding": "82a05209"
+  },
+  {
+   "op": "MULV",
+   "bytes": 4,
+   "fields": {
+    "A": 2,
+    "B": 10,
+    "D": 1,
+    "W": 1,
+    "S": 0,
+    "SAT": 0
+   },
+   "encoding": "84a05408"
+  },
+  {
+   "op": "ADDV",
+   "bytes": 4,
+   "fields": {
+    "A": 3,
+    "B": 5,
+    "D": 2,
+    "W": 1,
+    "S": 0,
+    "SAT": 0
+   },
+   "encoding": "06a08a08"
+  },
+  {
+   "op": "ADDV",
+   "bytes": 4,
+   "fields": {
+    "A": 2,
+    "B": 1,
+    "D": 3,
+    "W": 1,
+    "S": 0,
+    "SAT": 0
+   },
+   "encoding": "04a0c208"
+  },
+  {
+   "op": "ADDV",
+   "bytes": 4,
+   "fields": {
+    "A": 3,
+    "B": 6,
+    "D": 1,
+    "W": 1,
+    "S": 0,
+    "SAT": 0
+   },
+   "encoding": "06a04c08"
+  },
+  {
+   "op": "SHRIV",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "D": 2,
+    "W": 1,
+    "COUNT": 8
+   },
+   "encoding": "02ac4408"
+  },
+  {
+   "op": "PACKV",
+   "bytes": 4,
+   "fields": {
+    "A": 4,
+    "B": 2,
+    "D": 1,
+    "W": 1,
+    "AS": 0,
+    "DS": 0,
+    "SAT": 0,
+    "ROUND": 0
+   },
+   "encoding": "88a84408"
+  },
+  {
+   "op": "STV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 4,
+    "D": 1,
+    "DISP": 0
+   },
+   "encoding": "88bf0200"
+  }
+ ],
+ "png_sub_128": [
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 1,
+    "D": 1,
+    "DISP": 0
+   },
+   "encoding": "42bf0200"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 2,
+    "D": 2,
+    "DISP": 0
+   },
+   "encoding": "44bf0400"
+  },
+  {
+   "op": "ALIGNV",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "B": 2,
+    "D": 3,
+    "OFF": 12
+   },
+   "encoding": "82b4c460"
+  },
+  {
+   "op": "SUBV",
+   "bytes": 4,
+   "fields": {
+    "A": 2,
+    "B": 3,
+    "D": 1,
+    "W": 0,
+    "S": 0,
+    "SAT": 0
+   },
+   "encoding": "44a04600"
+  },
+  {
+   "op": "STV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 3,
+    "D": 1,
+    "DISP": 0
+   },
+   "encoding": "86bf0200"
+  }
+ ],
+ "png_up_128": [
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 1,
+    "D": 1,
+    "DISP": 0
+   },
+   "encoding": "42bf0200"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 2,
+    "D": 2,
+    "DISP": 0
+   },
+   "encoding": "44bf0400"
+  },
+  {
+   "op": "SUBV",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "B": 2,
+    "D": 3,
+    "W": 0,
+    "S": 0,
+    "SAT": 0
+   },
+   "encoding": "42a0c400"
+  },
+  {
+   "op": "STV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 3,
+    "D": 3,
+    "DISP": 0
+   },
+   "encoding": "86bf0600"
+  }
+ ],
+ "png_average_128": [
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 1,
+    "D": 1,
+    "DISP": 0
+   },
+   "encoding": "42bf0200"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 2,
+    "D": 2,
+    "DISP": 0
+   },
+   "encoding": "44bf0400"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 3,
+    "D": 3,
+    "DISP": 0
+   },
+   "encoding": "46bf0600"
+  },
+  {
+   "op": "ALIGNV",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "B": 2,
+    "D": 4,
+    "OFF": 12
+   },
+   "encoding": "82b40461"
+  },
+  {
+   "op": "AVGV",
+   "bytes": 4,
+   "fields": {
+    "A": 4,
+    "B": 3,
+    "D": 1,
+    "W": 0,
+    "S": 0,
+    "ROUND": 0
+   },
+   "encoding": "c8a24600"
+  },
+  {
+   "op": "SUBV",
+   "bytes": 4,
+   "fields": {
+    "A": 2,
+    "B": 1,
+    "D": 3,
+    "W": 0,
+    "S": 0,
+    "SAT": 0
+   },
+   "encoding": "44a0c200"
+  },
+  {
+   "op": "STV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 4,
+    "D": 3,
+    "DISP": 0
+   },
+   "encoding": "88bf0600"
+  }
+ ],
+ "png_paeth_128": [
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 1,
+    "D": 1,
+    "DISP": 0
+   },
+   "encoding": "42bf0200"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 2,
+    "D": 2,
+    "DISP": 0
+   },
+   "encoding": "44bf0400"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 3,
+    "D": 3,
+    "DISP": 0
+   },
+   "encoding": "46bf0600"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 4,
+    "D": 4,
+    "DISP": 0
+   },
+   "encoding": "48bf0800"
+  },
+  {
+   "op": "ALIGNV",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "B": 2,
+    "D": 5,
+    "OFF": 12
+   },
+   "encoding": "82b44461"
+  },
+  {
+   "op": "ALIGNV",
+   "bytes": 4,
+   "fields": {
+    "A": 3,
+    "B": 4,
+    "D": 1,
+    "OFF": 12
+   },
+   "encoding": "86b44860"
+  },
+  {
+   "op": "EXTLV",
+   "bytes": 4,
+   "fields": {
+    "A": 5,
+    "D": 3,
+    "W": 0,
+    "S": 0
+   },
+   "encoding": "0aa80600"
+  },
+  {
+   "op": "EXTLV",
+   "bytes": 4,
+   "fields": {
+    "A": 4,
+    "D": 6,
+    "W": 0,
+    "S": 0
+   },
+   "encoding": "08a80c00"
+  },
+  {
+   "op": "EXTLV",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "D": 7,
+    "W": 0,
+    "S": 0
+   },
+   "encoding": "02a80e00"
+  },
+  {
+   "op": "ADDV",
+   "bytes": 4,
+   "fields": {
+    "A": 3,
+    "B": 6,
+    "D": 8,
+    "W": 1,
+    "S": 1,
+    "SAT": 0
+   },
+   "encoding": "06a00c2a"
+  },
+  {
+   "op": "SUBV",
+   "bytes": 4,
+   "fields": {
+    "A": 8,
+    "B": 7,
+    "D": 9,
+    "W": 1,
+    "S": 1,
+    "SAT": 0
+   },
+   "encoding": "50a04e2a"
+  },
+  {
+   "op": "SUBV",
+   "bytes": 4,
+   "fields": {
+    "A": 9,
+    "B": 3,
+    "D": 8,
+    "W": 1,
+    "S": 1,
+    "SAT": 0
+   },
+   "encoding": "52a0062a"
+  },
+  {
+   "op": "ABSV",
+   "bytes": 4,
+   "fields": {
+    "A": 8,
+    "D": 10,
+    "W": 1,
+    "S": 1,
+    "SAT": 0
+   },
+   "encoding": "90a25401"
+  },
+  {
+   "op": "SUBV",
+   "bytes": 4,
+   "fields": {
+    "A": 9,
+    "B": 6,
+    "D": 8,
+    "W": 1,
+    "S": 1,
+    "SAT": 0
+   },
+   "encoding": "52a00c2a"
+  },
+  {
+   "op": "ABSV",
+   "bytes": 4,
+   "fields": {
+    "A": 8,
+    "D": 11,
+    "W": 1,
+    "S": 1,
+    "SAT": 0
+   },
+   "encoding": "90a25601"
+  },
+  {
+   "op": "SUBV",
+   "bytes": 4,
+   "fields": {
+    "A": 9,
+    "B": 7,
+    "D": 8,
+    "W": 1,
+    "S": 1,
+    "SAT": 0
+   },
+   "encoding": "52a00e2a"
+  },
+  {
+   "op": "ABSV",
+   "bytes": 4,
+   "fields": {
+    "A": 8,
+    "D": 9,
+    "W": 1,
+    "S": 1,
+    "SAT": 0
+   },
+   "encoding": "90a25201"
+  },
+  {
+   "op": "CMPV.R",
+   "bytes": 4,
+   "fields": {
+    "A": 10,
+    "B": 11,
+    "D": 6,
+    "W": 1,
+    "S": 1,
+    "REL": 3
+   },
+   "encoding": "54b696e9"
+  },
+  {
+   "op": "CMPV.R",
+   "bytes": 4,
+   "fields": {
+    "A": 10,
+    "B": 9,
+    "D": 7,
+    "W": 1,
+    "S": 1,
+    "REL": 3
+   },
+   "encoding": "54b6d2e9"
+  },
+  {
+   "op": "CMPV.R",
+   "bytes": 4,
+   "fields": {
+    "A": 11,
+    "B": 9,
+    "D": 8,
+    "W": 1,
+    "S": 1,
+    "REL": 3
+   },
+   "encoding": "56b612ea"
+  },
+  {
+   "op": "SELECTV.R",
+   "bytes": 6,
+   "fields": {
+    "A": 3,
+    "B": 7,
+    "D": 8,
+    "M": 7,
+    "W": 1,
+    "INV": 0
+   },
+   "encoding": "46ca0f3a0000"
+  },
+  {
+   "op": "SELECTV.R",
+   "bytes": 6,
+   "fields": {
+    "A": 6,
+    "B": 7,
+    "D": 3,
+    "M": 8,
+    "W": 1,
+    "INV": 0
+   },
+   "encoding": "4ccacf400000"
+  },
+  {
+   "op": "SELECTV.R",
+   "bytes": 6,
+   "fields": {
+    "A": 8,
+    "B": 3,
+    "D": 6,
+    "M": 6,
+    "W": 1,
+    "INV": 0
+   },
+   "encoding": "50ca87310000"
+  },
+  {
+   "op": "EXTHV",
+   "bytes": 4,
+   "fields": {
+    "A": 5,
+    "D": 3,
+    "W": 0,
+    "S": 0
+   },
+   "encoding": "4aa80600"
+  },
+  {
+   "op": "EXTHV",
+   "bytes": 4,
+   "fields": {
+    "A": 4,
+    "D": 5,
+    "W": 0,
+    "S": 0
+   },
+   "encoding": "48a80a00"
+  },
+  {
+   "op": "EXTHV",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "D": 4,
+    "W": 0,
+    "S": 0
+   },
+   "encoding": "42a80800"
+  },
+  {
+   "op": "ADDV",
+   "bytes": 4,
+   "fields": {
+    "A": 3,
+    "B": 5,
+    "D": 1,
+    "W": 1,
+    "S": 1,
+    "SAT": 0
+   },
+   "encoding": "06a04a28"
+  },
+  {
+   "op": "SUBV",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "B": 4,
+    "D": 7,
+    "W": 1,
+    "S": 1,
+    "SAT": 0
+   },
+   "encoding": "42a0c829"
+  },
+  {
+   "op": "SUBV",
+   "bytes": 4,
+   "fields": {
+    "A": 7,
+    "B": 3,
+    "D": 1,
+    "W": 1,
+    "S": 1,
+    "SAT": 0
+   },
+   "encoding": "4ea04628"
+  },
+  {
+   "op": "ABSV",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "D": 8,
+    "W": 1,
+    "S": 1,
+    "SAT": 0
+   },
+   "encoding": "82a25001"
+  },
+  {
+   "op": "SUBV",
+   "bytes": 4,
+   "fields": {
+    "A": 7,
+    "B": 5,
+    "D": 1,
+    "W": 1,
+    "S": 1,
+    "SAT": 0
+   },
+   "encoding": "4ea04a28"
+  },
+  {
+   "op": "ABSV",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "D": 9,
+    "W": 1,
+    "S": 1,
+    "SAT": 0
+   },
+   "encoding": "82a25201"
+  },
+  {
+   "op": "SUBV",
+   "bytes": 4,
+   "fields": {
+    "A": 7,
+    "B": 4,
+    "D": 1,
+    "W": 1,
+    "S": 1,
+    "SAT": 0
+   },
+   "encoding": "4ea04828"
+  },
+  {
+   "op": "ABSV",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "D": 7,
+    "W": 1,
+    "S": 1,
+    "SAT": 0
+   },
+   "encoding": "82a24e01"
+  },
+  {
+   "op": "CMPV.R",
+   "bytes": 4,
+   "fields": {
+    "A": 8,
+    "B": 9,
+    "D": 6,
+    "W": 1,
+    "S": 1,
+    "REL": 3
+   },
+   "encoding": "50b692e9"
+  },
+  {
+   "op": "CMPV.R",
+   "bytes": 4,
+   "fields": {
+    "A": 8,
+    "B": 7,
+    "D": 7,
+    "W": 1,
+    "S": 1,
+    "REL": 3
+   },
+   "encoding": "50b6cee9"
+  },
+  {
+   "op": "CMPV.R",
+   "bytes": 4,
+   "fields": {
+    "A": 9,
+    "B": 7,
+    "D": 8,
+    "W": 1,
+    "S": 1,
+    "REL": 3
+   },
+   "encoding": "52b60eea"
+  },
+  {
+   "op": "SELECTV.R",
+   "bytes": 6,
+   "fields": {
+    "A": 3,
+    "B": 4,
+    "D": 1,
+    "M": 7,
+    "W": 1,
+    "INV": 0
+   },
+   "encoding": "46ca49380000"
+  },
+  {
+   "op": "SELECTV.R",
+   "bytes": 6,
+   "fields": {
+    "A": 5,
+    "B": 4,
+    "D": 3,
+    "M": 8,
+    "W": 1,
+    "INV": 0
+   },
+   "encoding": "4acac9400000"
+  },
+  {
+   "op": "SELECTV.R",
+   "bytes": 6,
+   "fields": {
+    "A": 1,
+    "B": 3,
+    "D": 4,
+    "M": 6,
+    "W": 1,
+    "INV": 0
+   },
+   "encoding": "42ca07310000"
+  },
+  {
+   "op": "PACKV",
+   "bytes": 4,
+   "fields": {
+    "A": 6,
+    "B": 4,
+    "D": 1,
+    "W": 1,
+    "AS": 1,
+    "DS": 0,
+    "SAT": 0,
+    "ROUND": 0
+   },
+   "encoding": "8ca84828"
+  },
+  {
+   "op": "SUBV",
+   "bytes": 4,
+   "fields": {
+    "A": 2,
+    "B": 1,
+    "D": 3,
+    "W": 0,
+    "S": 0,
+    "SAT": 0
+   },
+   "encoding": "44a0c200"
+  },
+  {
+   "op": "STV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 5,
+    "D": 3,
+    "DISP": 0
+   },
+   "encoding": "8abf0600"
+  }
+ ],
+ "motion_sad_128": [
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 1,
+    "D": 1,
+    "DISP": 0
+   },
+   "encoding": "42bf0200"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 2,
+    "D": 2,
+    "DISP": 0
+   },
+   "encoding": "44bf0400"
+  },
+  {
+   "op": "SADREDV",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "B": 2,
+    "D": 1,
+    "W": 0,
+    "AS": 0,
+    "BS": 0,
+    "SAT": 0
+   },
+   "encoding": "42be4400"
+  },
+  {
+   "op": "STORE_W",
+   "bytes": 4,
+   "fields": {
+    "bank": "W",
+    "reg": 1,
+    "ptr": 3,
+    "nbytes": 8
+   },
+   "encoding": null
+  }
+ ],
+ "image_threshold_128": [
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 1,
+    "D": 1,
+    "DISP": 0
+   },
+   "encoding": "42bf0200"
+  },
+  {
+   "op": "RV",
+   "bytes": 4,
+   "fields": {
+    "A": 2,
+    "D": 2,
+    "W": 0,
+    "MODE": 1,
+    "INDEX": 0,
+    "SIGN": 0
+   },
+   "encoding": "44b10401"
+  },
+  {
+   "op": "GET16",
+   "bytes": 4,
+   "fields": {
+    "reg": 2,
+    "value": 0
+   },
+   "encoding": null
+  },
+  {
+   "op": "RV",
+   "bytes": 4,
+   "fields": {
+    "A": 2,
+    "D": 3,
+    "W": 0,
+    "MODE": 1,
+    "INDEX": 0,
+    "SIGN": 0
+   },
+   "encoding": "44b10601"
+  },
+  {
+   "op": "GET16",
+   "bytes": 4,
+   "fields": {
+    "reg": 2,
+    "value": 255
+   },
+   "encoding": null
+  },
+  {
+   "op": "RV",
+   "bytes": 4,
+   "fields": {
+    "A": 2,
+    "D": 4,
+    "W": 0,
+    "MODE": 1,
+    "INDEX": 0,
+    "SIGN": 0
+   },
+   "encoding": "44b10801"
+  },
+  {
+   "op": "CMPV.R",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "B": 2,
+    "D": 2,
+    "W": 0,
+    "S": 0,
+    "REL": 6
+   },
+   "encoding": "42b68580"
+  },
+  {
+   "op": "SELECTV.R",
+   "bytes": 6,
+   "fields": {
+    "A": 4,
+    "B": 3,
+    "D": 1,
+    "M": 2,
+    "W": 0,
+    "INV": 0
+   },
+   "encoding": "48ca46100000"
+  },
+  {
+   "op": "STV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 3,
+    "D": 1,
+    "DISP": 0
+   },
+   "encoding": "86bf0200"
+  }
+ ],
+ "stereo_split_128": [
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 1,
+    "D": 1,
+    "DISP": 0
+   },
+   "encoding": "42bf0200"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 2,
+    "D": 2,
+    "DISP": 0
+   },
+   "encoding": "44bf0400"
+  },
+  {
+   "op": "UZPEV",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "B": 2,
+    "D": 3,
+    "W": 1
+   },
+   "encoding": "02b3c408"
+  },
+  {
+   "op": "UZPOV",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "B": 2,
+    "D": 4,
+    "W": 1
+   },
+   "encoding": "42b30409"
+  },
+  {
+   "op": "STV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 3,
+    "D": 3,
+    "DISP": 0
+   },
+   "encoding": "86bf0600"
+  },
+  {
+   "op": "STV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 4,
+    "D": 4,
+    "DISP": 0
+   },
+   "encoding": "88bf0800"
+  }
+ ],
+ "stereo_join_128": [
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 1,
+    "D": 1,
+    "DISP": 0
+   },
+   "encoding": "42bf0200"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 2,
+    "D": 2,
+    "DISP": 0
+   },
+   "encoding": "44bf0400"
+  },
+  {
+   "op": "ZIPLV",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "B": 2,
+    "D": 3,
+    "W": 1
+   },
+   "encoding": "82b2c408"
+  },
+  {
+   "op": "ZIPHV",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "B": 2,
+    "D": 4,
+    "W": 1
+   },
+   "encoding": "c2b20409"
+  },
+  {
+   "op": "STV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 3,
+    "D": 3,
+    "DISP": 0
+   },
+   "encoding": "86bf0600"
+  },
+  {
+   "op": "STV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 4,
+    "D": 4,
+    "DISP": 0
+   },
+   "encoding": "88bf0800"
+  }
+ ],
+ "pcm_mix_128": [
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 1,
+    "D": 1,
+    "DISP": 0
+   },
+   "encoding": "42bf0200"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 2,
+    "D": 2,
+    "DISP": 0
+   },
+   "encoding": "44bf0400"
+  },
+  {
+   "op": "ADDV",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "B": 2,
+    "D": 3,
+    "W": 1,
+    "S": 1,
+    "SAT": 1
+   },
+   "encoding": "02a0c468"
+  },
+  {
+   "op": "STV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 3,
+    "D": 3,
+    "DISP": 0
+   },
+   "encoding": "86bf0600"
+  }
+ ],
+ "q15_dot_128": [
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 1,
+    "D": 1,
+    "DISP": 0
+   },
+   "encoding": "42bf0200"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 2,
+    "D": 2,
+    "DISP": 0
+   },
+   "encoding": "44bf0400"
+  },
+  {
+   "op": "DOTREDV",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "B": 2,
+    "D": 1,
+    "W": 1,
+    "AS": 1,
+    "BS": 1,
+    "SAT": 0
+   },
+   "encoding": "02be4468"
+  },
+  {
+   "op": "STORE_W",
+   "bytes": 4,
+   "fields": {
+    "bank": "W",
+    "reg": 1,
+    "ptr": 3,
+    "nbytes": 8
+   },
+   "encoding": null
+  }
+ ],
+ "fir4_128": [
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 1,
+    "D": 1,
+    "DISP": 0
+   },
+   "encoding": "42bf0200"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 2,
+    "D": 2,
+    "DISP": 0
+   },
+   "encoding": "44bf0400"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 3,
+    "D": 3,
+    "DISP": 0
+   },
+   "encoding": "46bf0600"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 4,
+    "D": 4,
+    "DISP": 0
+   },
+   "encoding": "48bf0800"
+  },
+  {
+   "op": "WV",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "D": 6,
+    "W": 2,
+    "MODE": 1,
+    "INDEX": 0,
+    "SIGN": 0
+   },
+   "encoding": "c2b18c01"
+  },
+  {
+   "op": "FMULV",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "B": 6,
+    "D": 5,
+    "FMT": 2,
+    "RM": 0
+   },
+   "encoding": "02a44c11"
+  },
+  {
+   "op": "WV",
+   "bytes": 4,
+   "fields": {
+    "A": 2,
+    "D": 6,
+    "W": 2,
+    "MODE": 1,
+    "INDEX": 0,
+    "SIGN": 0
+   },
+   "encoding": "c4b18c01"
+  },
+  {
+   "op": "FMAV",
+   "bytes": 6,
+   "fields": {
+    "A": 2,
+    "B": 6,
+    "E": 5,
+    "D": 1,
+    "FMT": 2,
+    "RM": 0,
+    "SIGNS": 0
+   },
+   "encoding": "84c14c090200"
+  },
+  {
+   "op": "WV",
+   "bytes": 4,
+   "fields": {
+    "A": 3,
+    "D": 5,
+    "W": 2,
+    "MODE": 1,
+    "INDEX": 0,
+    "SIGN": 0
+   },
+   "encoding": "c6b18a01"
+  },
+  {
+   "op": "FMAV",
+   "bytes": 6,
+   "fields": {
+    "A": 3,
+    "B": 5,
+    "E": 1,
+    "D": 2,
+    "FMT": 2,
+    "RM": 0,
+    "SIGNS": 0
+   },
+   "encoding": "86c14a100200"
+  },
+  {
+   "op": "WV",
+   "bytes": 4,
+   "fields": {
+    "A": 4,
+    "D": 3,
+    "W": 2,
+    "MODE": 1,
+    "INDEX": 0,
+    "SIGN": 0
+   },
+   "encoding": "c8b18601"
+  },
+  {
+   "op": "FMAV",
+   "bytes": 6,
+   "fields": {
+    "A": 4,
+    "B": 3,
+    "E": 2,
+    "D": 1,
+    "FMT": 2,
+    "RM": 0,
+    "SIGNS": 0
+   },
+   "encoding": "88c186080200"
+  },
+  {
+   "op": "STV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 5,
+    "D": 1,
+    "DISP": 0
+   },
+   "encoding": "8abf0200"
+  }
+ ],
+ "fft_butterfly_128": [
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 1,
+    "D": 1,
+    "DISP": 0
+   },
+   "encoding": "42bf0200"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 2,
+    "D": 2,
+    "DISP": 0
+   },
+   "encoding": "44bf0400"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 3,
+    "D": 3,
+    "DISP": 0
+   },
+   "encoding": "46bf0600"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 4,
+    "D": 4,
+    "DISP": 0
+   },
+   "encoding": "48bf0800"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 5,
+    "D": 5,
+    "DISP": 0
+   },
+   "encoding": "4abf0a00"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 6,
+    "D": 6,
+    "DISP": 0
+   },
+   "encoding": "4cbf0c00"
+  },
+  {
+   "op": "UZPEV",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "B": 2,
+    "D": 7,
+    "W": 2
+   },
+   "encoding": "02b3c411"
+  },
+  {
+   "op": "UZPOV",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "B": 2,
+    "D": 8,
+    "W": 2
+   },
+   "encoding": "42b30412"
+  },
+  {
+   "op": "UZPEV",
+   "bytes": 4,
+   "fields": {
+    "A": 3,
+    "B": 4,
+    "D": 1,
+    "W": 2
+   },
+   "encoding": "06b34810"
+  },
+  {
+   "op": "UZPOV",
+   "bytes": 4,
+   "fields": {
+    "A": 3,
+    "B": 4,
+    "D": 2,
+    "W": 2
+   },
+   "encoding": "46b38810"
+  },
+  {
+   "op": "FMULV",
+   "bytes": 4,
+   "fields": {
+    "A": 2,
+    "B": 6,
+    "D": 3,
+    "FMT": 2,
+    "RM": 0
+   },
+   "encoding": "04a4cc10"
+  },
+  {
+   "op": "FNEGV",
+   "bytes": 4,
+   "fields": {
+    "A": 3,
+    "D": 4,
+    "FMT": 2,
+    "RM": 0
+   },
+   "encoding": "c6a58800"
+  },
+  {
+   "op": "FMAV",
+   "bytes": 6,
+   "fields": {
+    "A": 1,
+    "B": 5,
+    "E": 4,
+    "D": 3,
+    "FMT": 2,
+    "RM": 0,
+    "SIGNS": 0
+   },
+   "encoding": "82c10a190200"
+  },
+  {
+   "op": "FMULV",
+   "bytes": 4,
+   "fields": {
+    "A": 2,
+    "B": 5,
+    "D": 4,
+    "FMT": 2,
+    "RM": 0
+   },
+   "encoding": "04a40a11"
+  },
+  {
+   "op": "FMAV",
+   "bytes": 6,
+   "fields": {
+    "A": 1,
+    "B": 6,
+    "E": 4,
+    "D": 2,
+    "FMT": 2,
+    "RM": 0,
+    "SIGNS": 0
+   },
+   "encoding": "82c10c110200"
+  },
+  {
+   "op": "FADDV",
+   "bytes": 4,
+   "fields": {
+    "A": 7,
+    "B": 3,
+    "D": 1,
+    "FMT": 2,
+    "RM": 0
+   },
+   "encoding": "8ea34610"
+  },
+  {
+   "op": "FADDV",
+   "bytes": 4,
+   "fields": {
+    "A": 8,
+    "B": 2,
+    "D": 4,
+    "FMT": 2,
+    "RM": 0
+   },
+   "encoding": "90a30411"
+  },
+  {
+   "op": "FSUBV",
+   "bytes": 4,
+   "fields": {
+    "A": 7,
+    "B": 3,
+    "D": 5,
+    "FMT": 2,
+    "RM": 0
+   },
+   "encoding": "cea34611"
+  },
+  {
+   "op": "FSUBV",
+   "bytes": 4,
+   "fields": {
+    "A": 8,
+    "B": 2,
+    "D": 3,
+    "FMT": 2,
+    "RM": 0
+   },
+   "encoding": "d0a3c410"
+  },
+  {
+   "op": "ZIPLV",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "B": 4,
+    "D": 2,
+    "W": 2
+   },
+   "encoding": "82b28810"
+  },
+  {
+   "op": "ZIPHV",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "B": 4,
+    "D": 6,
+    "W": 2
+   },
+   "encoding": "c2b28811"
+  },
+  {
+   "op": "ZIPLV",
+   "bytes": 4,
+   "fields": {
+    "A": 5,
+    "B": 3,
+    "D": 1,
+    "W": 2
+   },
+   "encoding": "8ab24610"
+  },
+  {
+   "op": "ZIPHV",
+   "bytes": 4,
+   "fields": {
+    "A": 5,
+    "B": 3,
+    "D": 4,
+    "W": 2
+   },
+   "encoding": "cab20611"
+  },
+  {
+   "op": "STV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 7,
+    "D": 2,
+    "DISP": 0
+   },
+   "encoding": "8ebf0400"
+  },
+  {
+   "op": "STV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 8,
+    "D": 6,
+    "DISP": 0
+   },
+   "encoding": "90bf0c00"
+  },
+  {
+   "op": "STV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 9,
+    "D": 1,
+    "DISP": 0
+   },
+   "encoding": "92bf0200"
+  },
+  {
+   "op": "STV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 10,
+    "D": 4,
+    "DISP": 0
+   },
+   "encoding": "94bf0800"
+  }
+ ],
+ "saxpy_128": [
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 1,
+    "D": 1,
+    "DISP": 0
+   },
+   "encoding": "42bf0200"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 2,
+    "D": 2,
+    "DISP": 0
+   },
+   "encoding": "44bf0400"
+  },
+  {
+   "op": "WV",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "D": 4,
+    "W": 2,
+    "MODE": 1,
+    "INDEX": 0,
+    "SIGN": 0
+   },
+   "encoding": "c2b18801"
+  },
+  {
+   "op": "FMAV",
+   "bytes": 6,
+   "fields": {
+    "A": 1,
+    "B": 4,
+    "E": 2,
+    "D": 3,
+    "FMT": 2,
+    "RM": 0,
+    "SIGNS": 0
+   },
+   "encoding": "82c188180200"
+  },
+  {
+   "op": "STV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 3,
+    "D": 3,
+    "DISP": 0
+   },
+   "encoding": "86bf0600"
+  }
+ ],
+ "sgemm_row4_128": [
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 1,
+    "D": 1,
+    "DISP": 0
+   },
+   "encoding": "42bf0200"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 2,
+    "D": 2,
+    "DISP": 0
+   },
+   "encoding": "44bf0400"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 3,
+    "D": 3,
+    "DISP": 0
+   },
+   "encoding": "46bf0600"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 4,
+    "D": 4,
+    "DISP": 0
+   },
+   "encoding": "48bf0800"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 5,
+    "D": 5,
+    "DISP": 0
+   },
+   "encoding": "4abf0a00"
+  },
+  {
+   "op": "WV",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "D": 7,
+    "W": 2,
+    "MODE": 1,
+    "INDEX": 0,
+    "SIGN": 0
+   },
+   "encoding": "c2b18e01"
+  },
+  {
+   "op": "FMAV",
+   "bytes": 6,
+   "fields": {
+    "A": 1,
+    "B": 7,
+    "E": 5,
+    "D": 6,
+    "FMT": 2,
+    "RM": 0,
+    "SIGNS": 0
+   },
+   "encoding": "82c14e310200"
+  },
+  {
+   "op": "WV",
+   "bytes": 4,
+   "fields": {
+    "A": 2,
+    "D": 5,
+    "W": 2,
+    "MODE": 1,
+    "INDEX": 0,
+    "SIGN": 0
+   },
+   "encoding": "c4b18a01"
+  },
+  {
+   "op": "FMAV",
+   "bytes": 6,
+   "fields": {
+    "A": 2,
+    "B": 5,
+    "E": 6,
+    "D": 1,
+    "FMT": 2,
+    "RM": 0,
+    "SIGNS": 0
+   },
+   "encoding": "84c18a090200"
+  },
+  {
+   "op": "WV",
+   "bytes": 4,
+   "fields": {
+    "A": 3,
+    "D": 5,
+    "W": 2,
+    "MODE": 1,
+    "INDEX": 0,
+    "SIGN": 0
+   },
+   "encoding": "c6b18a01"
+  },
+  {
+   "op": "FMAV",
+   "bytes": 6,
+   "fields": {
+    "A": 3,
+    "B": 5,
+    "E": 1,
+    "D": 2,
+    "FMT": 2,
+    "RM": 0,
+    "SIGNS": 0
+   },
+   "encoding": "86c14a100200"
+  },
+  {
+   "op": "WV",
+   "bytes": 4,
+   "fields": {
+    "A": 4,
+    "D": 3,
+    "W": 2,
+    "MODE": 1,
+    "INDEX": 0,
+    "SIGN": 0
+   },
+   "encoding": "c8b18601"
+  },
+  {
+   "op": "FMAV",
+   "bytes": 6,
+   "fields": {
+    "A": 4,
+    "B": 3,
+    "E": 2,
+    "D": 1,
+    "FMT": 2,
+    "RM": 0,
+    "SIGNS": 0
+   },
+   "encoding": "88c186080200"
+  },
+  {
+   "op": "STV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 6,
+    "D": 1,
+    "DISP": 0
+   },
+   "encoding": "8cbf0200"
+  }
+ ],
+ "sdot_128": [
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 1,
+    "D": 1,
+    "DISP": 0
+   },
+   "encoding": "42bf0200"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 2,
+    "D": 2,
+    "DISP": 0
+   },
+   "encoding": "44bf0400"
+  },
+  {
+   "op": "FDOTREDV",
+   "bytes": 6,
+   "fields": {
+    "A": 1,
+    "B": 2,
+    "D": 1,
+    "SF": 2,
+    "DF": 2,
+    "RM": 0,
+    "FUSED": 0
+   },
+   "encoding": "82da44500000"
+  },
+  {
+   "op": "STORE_W",
+   "bytes": 4,
+   "fields": {
+    "bank": "W",
+    "reg": 1,
+    "ptr": 3,
+    "nbytes": 4
+   },
+   "encoding": null
+  }
+ ],
+ "jacobi2d_128": [
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 1,
+    "D": 1,
+    "DISP": 0
+   },
+   "encoding": "42bf0200"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 2,
+    "D": 2,
+    "DISP": 0
+   },
+   "encoding": "44bf0400"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 3,
+    "D": 3,
+    "DISP": 0
+   },
+   "encoding": "46bf0600"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 4,
+    "D": 4,
+    "DISP": 0
+   },
+   "encoding": "48bf0800"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 5,
+    "D": 5,
+    "DISP": 0
+   },
+   "encoding": "4abf0a00"
+  },
+  {
+   "op": "FADDV",
+   "bytes": 4,
+   "fields": {
+    "A": 2,
+    "B": 3,
+    "D": 6,
+    "FMT": 2,
+    "RM": 0
+   },
+   "encoding": "84a38611"
+  },
+  {
+   "op": "FADDV",
+   "bytes": 4,
+   "fields": {
+    "A": 4,
+    "B": 5,
+    "D": 2,
+    "FMT": 2,
+    "RM": 0
+   },
+   "encoding": "88a38a10"
+  },
+  {
+   "op": "FADDV",
+   "bytes": 4,
+   "fields": {
+    "A": 6,
+    "B": 2,
+    "D": 3,
+    "FMT": 2,
+    "RM": 0
+   },
+   "encoding": "8ca3c410"
+  },
+  {
+   "op": "FADDV",
+   "bytes": 4,
+   "fields": {
+    "A": 3,
+    "B": 1,
+    "D": 2,
+    "FMT": 2,
+    "RM": 0
+   },
+   "encoding": "86a38210"
+  },
+  {
+   "op": "GET32",
+   "bytes": 6,
+   "fields": {
+    "reg": 7,
+    "value": 1045220557
+   },
+   "encoding": null
+  },
+  {
+   "op": "RV",
+   "bytes": 4,
+   "fields": {
+    "A": 7,
+    "D": 3,
+    "W": 2,
+    "MODE": 1,
+    "INDEX": 0,
+    "SIGN": 0
+   },
+   "encoding": "4eb18601"
+  },
+  {
+   "op": "FMULV",
+   "bytes": 4,
+   "fields": {
+    "A": 2,
+    "B": 3,
+    "D": 1,
+    "FMT": 2,
+    "RM": 0
+   },
+   "encoding": "04a44610"
+  },
+  {
+   "op": "STV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 6,
+    "D": 1,
+    "DISP": 0
+   },
+   "encoding": "8cbf0200"
+  }
+ ],
+ "particle_step_128": [
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 1,
+    "D": 1,
+    "DISP": 0
+   },
+   "encoding": "42bf0200"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 2,
+    "D": 2,
+    "DISP": 0
+   },
+   "encoding": "44bf0400"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 3,
+    "D": 3,
+    "DISP": 0
+   },
+   "encoding": "46bf0600"
+  },
+  {
+   "op": "WV",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "D": 5,
+    "W": 2,
+    "MODE": 1,
+    "INDEX": 0,
+    "SIGN": 0
+   },
+   "encoding": "c2b18a01"
+  },
+  {
+   "op": "FMAV",
+   "bytes": 6,
+   "fields": {
+    "A": 3,
+    "B": 5,
+    "E": 2,
+    "D": 4,
+    "FMT": 2,
+    "RM": 0,
+    "SIGNS": 0
+   },
+   "encoding": "86c18a200200"
+  },
+  {
+   "op": "FMAV",
+   "bytes": 6,
+   "fields": {
+    "A": 4,
+    "B": 5,
+    "E": 1,
+    "D": 2,
+    "FMT": 2,
+    "RM": 0,
+    "SIGNS": 0
+   },
+   "encoding": "88c14a100200"
+  },
+  {
+   "op": "STV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 4,
+    "D": 2,
+    "DISP": 0
+   },
+   "encoding": "88bf0400"
+  },
+  {
+   "op": "STV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 5,
+    "D": 4,
+    "DISP": 0
+   },
+   "encoding": "8abf0800"
+  }
+ ],
+ "transform4_128": [
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 1,
+    "D": 1,
+    "DISP": 0
+   },
+   "encoding": "42bf0200"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 2,
+    "D": 2,
+    "DISP": 0
+   },
+   "encoding": "44bf0400"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 3,
+    "D": 3,
+    "DISP": 0
+   },
+   "encoding": "46bf0600"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 4,
+    "D": 4,
+    "DISP": 0
+   },
+   "encoding": "48bf0800"
+  },
+  {
+   "op": "WV",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "D": 6,
+    "W": 2,
+    "MODE": 1,
+    "INDEX": 0,
+    "SIGN": 0
+   },
+   "encoding": "c2b18c01"
+  },
+  {
+   "op": "FMULV",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "B": 6,
+    "D": 5,
+    "FMT": 2,
+    "RM": 0
+   },
+   "encoding": "02a44c11"
+  },
+  {
+   "op": "WV",
+   "bytes": 4,
+   "fields": {
+    "A": 2,
+    "D": 7,
+    "W": 2,
+    "MODE": 1,
+    "INDEX": 0,
+    "SIGN": 0
+   },
+   "encoding": "c4b18e01"
+  },
+  {
+   "op": "FMAV",
+   "bytes": 6,
+   "fields": {
+    "A": 2,
+    "B": 7,
+    "E": 5,
+    "D": 6,
+    "FMT": 2,
+    "RM": 0,
+    "SIGNS": 0
+   },
+   "encoding": "84c14e310200"
+  },
+  {
+   "op": "WV",
+   "bytes": 4,
+   "fields": {
+    "A": 3,
+    "D": 7,
+    "W": 2,
+    "MODE": 1,
+    "INDEX": 0,
+    "SIGN": 0
+   },
+   "encoding": "c6b18e01"
+  },
+  {
+   "op": "FMAV",
+   "bytes": 6,
+   "fields": {
+    "A": 3,
+    "B": 7,
+    "E": 6,
+    "D": 5,
+    "FMT": 2,
+    "RM": 0,
+    "SIGNS": 0
+   },
+   "encoding": "86c18e290200"
+  },
+  {
+   "op": "WV",
+   "bytes": 4,
+   "fields": {
+    "A": 4,
+    "D": 7,
+    "W": 2,
+    "MODE": 1,
+    "INDEX": 0,
+    "SIGN": 0
+   },
+   "encoding": "c8b18e01"
+  },
+  {
+   "op": "FMAV",
+   "bytes": 6,
+   "fields": {
+    "A": 4,
+    "B": 7,
+    "E": 5,
+    "D": 6,
+    "FMT": 2,
+    "RM": 0,
+    "SIGNS": 0
+   },
+   "encoding": "88c14e310200"
+  },
+  {
+   "op": "WV",
+   "bytes": 4,
+   "fields": {
+    "A": 5,
+    "D": 7,
+    "W": 2,
+    "MODE": 1,
+    "INDEX": 0,
+    "SIGN": 0
+   },
+   "encoding": "cab18e01"
+  },
+  {
+   "op": "FMULV",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "B": 7,
+    "D": 5,
+    "FMT": 2,
+    "RM": 0
+   },
+   "encoding": "02a44e11"
+  },
+  {
+   "op": "WV",
+   "bytes": 4,
+   "fields": {
+    "A": 6,
+    "D": 8,
+    "W": 2,
+    "MODE": 1,
+    "INDEX": 0,
+    "SIGN": 0
+   },
+   "encoding": "ccb19001"
+  },
+  {
+   "op": "FMAV",
+   "bytes": 6,
+   "fields": {
+    "A": 2,
+    "B": 8,
+    "E": 5,
+    "D": 7,
+    "FMT": 2,
+    "RM": 0,
+    "SIGNS": 0
+   },
+   "encoding": "84c150390200"
+  },
+  {
+   "op": "WV",
+   "bytes": 4,
+   "fields": {
+    "A": 7,
+    "D": 8,
+    "W": 2,
+    "MODE": 1,
+    "INDEX": 0,
+    "SIGN": 0
+   },
+   "encoding": "ceb19001"
+  },
+  {
+   "op": "FMAV",
+   "bytes": 6,
+   "fields": {
+    "A": 3,
+    "B": 8,
+    "E": 7,
+    "D": 5,
+    "FMT": 2,
+    "RM": 0,
+    "SIGNS": 0
+   },
+   "encoding": "86c1d0290200"
+  },
+  {
+   "op": "WV",
+   "bytes": 4,
+   "fields": {
+    "A": 8,
+    "D": 8,
+    "W": 2,
+    "MODE": 1,
+    "INDEX": 0,
+    "SIGN": 0
+   },
+   "encoding": "d0b19001"
+  },
+  {
+   "op": "FMAV",
+   "bytes": 6,
+   "fields": {
+    "A": 4,
+    "B": 8,
+    "E": 5,
+    "D": 7,
+    "FMT": 2,
+    "RM": 0,
+    "SIGNS": 0
+   },
+   "encoding": "88c150390200"
+  },
+  {
+   "op": "WV",
+   "bytes": 4,
+   "fields": {
+    "A": 9,
+    "D": 8,
+    "W": 2,
+    "MODE": 1,
+    "INDEX": 0,
+    "SIGN": 0
+   },
+   "encoding": "d2b19001"
+  },
+  {
+   "op": "FMULV",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "B": 8,
+    "D": 5,
+    "FMT": 2,
+    "RM": 0
+   },
+   "encoding": "02a45011"
+  },
+  {
+   "op": "WV",
+   "bytes": 4,
+   "fields": {
+    "A": 10,
+    "D": 9,
+    "W": 2,
+    "MODE": 1,
+    "INDEX": 0,
+    "SIGN": 0
+   },
+   "encoding": "d4b19201"
+  },
+  {
+   "op": "FMAV",
+   "bytes": 6,
+   "fields": {
+    "A": 2,
+    "B": 9,
+    "E": 5,
+    "D": 8,
+    "FMT": 2,
+    "RM": 0,
+    "SIGNS": 0
+   },
+   "encoding": "84c152410200"
+  },
+  {
+   "op": "WV",
+   "bytes": 4,
+   "fields": {
+    "A": 11,
+    "D": 9,
+    "W": 2,
+    "MODE": 1,
+    "INDEX": 0,
+    "SIGN": 0
+   },
+   "encoding": "d6b19201"
+  },
+  {
+   "op": "FMAV",
+   "bytes": 6,
+   "fields": {
+    "A": 3,
+    "B": 9,
+    "E": 8,
+    "D": 5,
+    "FMT": 2,
+    "RM": 0,
+    "SIGNS": 0
+   },
+   "encoding": "86c1122a0200"
+  },
+  {
+   "op": "WV",
+   "bytes": 4,
+   "fields": {
+    "A": 12,
+    "D": 9,
+    "W": 2,
+    "MODE": 1,
+    "INDEX": 0,
+    "SIGN": 0
+   },
+   "encoding": "d8b19201"
+  },
+  {
+   "op": "FMAV",
+   "bytes": 6,
+   "fields": {
+    "A": 4,
+    "B": 9,
+    "E": 5,
+    "D": 8,
+    "FMT": 2,
+    "RM": 0,
+    "SIGNS": 0
+   },
+   "encoding": "88c152410200"
+  },
+  {
+   "op": "WV",
+   "bytes": 4,
+   "fields": {
+    "A": 13,
+    "D": 9,
+    "W": 2,
+    "MODE": 1,
+    "INDEX": 0,
+    "SIGN": 0
+   },
+   "encoding": "dab19201"
+  },
+  {
+   "op": "FMULV",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "B": 9,
+    "D": 5,
+    "FMT": 2,
+    "RM": 0
+   },
+   "encoding": "02a45211"
+  },
+  {
+   "op": "WV",
+   "bytes": 4,
+   "fields": {
+    "A": 14,
+    "D": 9,
+    "W": 2,
+    "MODE": 1,
+    "INDEX": 0,
+    "SIGN": 0
+   },
+   "encoding": "dcb19201"
+  },
+  {
+   "op": "FMAV",
+   "bytes": 6,
+   "fields": {
+    "A": 2,
+    "B": 9,
+    "E": 5,
+    "D": 1,
+    "FMT": 2,
+    "RM": 0,
+    "SIGNS": 0
+   },
+   "encoding": "84c152090200"
+  },
+  {
+   "op": "WV",
+   "bytes": 4,
+   "fields": {
+    "A": 15,
+    "D": 5,
+    "W": 2,
+    "MODE": 1,
+    "INDEX": 0,
+    "SIGN": 0
+   },
+   "encoding": "deb18a01"
+  },
+  {
+   "op": "FMAV",
+   "bytes": 6,
+   "fields": {
+    "A": 3,
+    "B": 5,
+    "E": 1,
+    "D": 2,
+    "FMT": 2,
+    "RM": 0,
+    "SIGNS": 0
+   },
+   "encoding": "86c14a100200"
+  },
+  {
+   "op": "WV",
+   "bytes": 4,
+   "fields": {
+    "A": 16,
+    "D": 3,
+    "W": 2,
+    "MODE": 1,
+    "INDEX": 0,
+    "SIGN": 0
+   },
+   "encoding": "e0b18601"
+  },
+  {
+   "op": "FMAV",
+   "bytes": 6,
+   "fields": {
+    "A": 4,
+    "B": 3,
+    "E": 2,
+    "D": 1,
+    "FMT": 2,
+    "RM": 0,
+    "SIGNS": 0
+   },
+   "encoding": "88c186080200"
+  },
+  {
+   "op": "STV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 5,
+    "D": 6,
+    "DISP": 0
+   },
+   "encoding": "8abf0c00"
+  },
+  {
+   "op": "STV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 6,
+    "D": 7,
+    "DISP": 0
+   },
+   "encoding": "8cbf0e00"
+  },
+  {
+   "op": "STV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 7,
+    "D": 8,
+    "DISP": 0
+   },
+   "encoding": "8ebf1000"
+  },
+  {
+   "op": "STV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 8,
+    "D": 1,
+    "DISP": 0
+   },
+   "encoding": "90bf0200"
+  }
+ ],
+ "aabb_axis_128": [
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 1,
+    "D": 1,
+    "DISP": 0
+   },
+   "encoding": "42bf0200"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 2,
+    "D": 2,
+    "DISP": 0
+   },
+   "encoding": "44bf0400"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 3,
+    "D": 3,
+    "DISP": 0
+   },
+   "encoding": "46bf0600"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 4,
+    "D": 4,
+    "DISP": 0
+   },
+   "encoding": "48bf0800"
+  },
+  {
+   "op": "FCMP4V.R",
+   "bytes": 8,
+   "fields": {
+    "A": 1,
+    "B": 4,
+    "E": 3,
+    "F": 2,
+    "D": 6,
+    "FMT": 2,
+    "R1": 3,
+    "R2": 3,
+    "TRUTH": 8
+   },
+   "encoding": "82e0c810c6190400"
+  },
+  {
+   "op": "STORE_R",
+   "bytes": 4,
+   "fields": {
+    "bank": "R",
+    "reg": 6,
+    "ptr": 5,
+    "nbytes": 4
+   },
+   "encoding": null
+  }
+ ],
+ "byte_search_128": [
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 1,
+    "D": 1,
+    "DISP": 0
+   },
+   "encoding": "42bf0200"
+  },
+  {
+   "op": "RV",
+   "bytes": 4,
+   "fields": {
+    "A": 2,
+    "D": 2,
+    "W": 0,
+    "MODE": 1,
+    "INDEX": 0,
+    "SIGN": 0
+   },
+   "encoding": "44b10401"
+  },
+  {
+   "op": "CMPV.R",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "B": 2,
+    "D": 2,
+    "W": 0,
+    "S": 0,
+    "REL": 2
+   },
+   "encoding": "42b68480"
+  },
+  {
+   "op": "FIRSTMASKV",
+   "bytes": 4,
+   "fields": {
+    "A": 2,
+    "D": 4,
+    "W": 0,
+    "K": 0,
+    "SEL": 0,
+    "INV": 0
+   },
+   "encoding": "44b90800"
+  },
+  {
+   "op": "STORE_R",
+   "bytes": 4,
+   "fields": {
+    "bank": "R",
+    "reg": 4,
+    "ptr": 3,
+    "nbytes": 4
+   },
+   "encoding": null
+  }
+ ],
+ "newline_count_128": [
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 1,
+    "D": 1,
+    "DISP": 0
+   },
+   "encoding": "42bf0200"
+  },
+  {
+   "op": "CMP8IV.R",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "D": 3,
+    "IMM": 10,
+    "REL": 2
+   },
+   "encoding": "02f08682"
+  },
+  {
+   "op": "COUNTMASKV",
+   "bytes": 4,
+   "fields": {
+    "A": 3,
+    "D": 4,
+    "W": 0,
+    "K": 0,
+    "SEL": 0,
+    "INV": 0
+   },
+   "encoding": "06b90800"
+  },
+  {
+   "op": "STORE_R",
+   "bytes": 4,
+   "fields": {
+    "bank": "R",
+    "reg": 4,
+    "ptr": 2,
+    "nbytes": 4
+   },
+   "encoding": null
+  }
+ ],
+ "json_structural_128": [
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 1,
+    "D": 1,
+    "DISP": 0
+   },
+   "encoding": "42bf0200"
+  },
+  {
+   "op": "CMP8IV.R",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "D": 3,
+    "IMM": 123,
+    "REL": 2
+   },
+   "encoding": "02f0c69e"
+  },
+  {
+   "op": "CMP8IV.R",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "D": 4,
+    "IMM": 125,
+    "REL": 2
+   },
+   "encoding": "02f0489f"
+  },
+  {
+   "op": "CMP8IV.R",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "D": 5,
+    "IMM": 91,
+    "REL": 2
+   },
+   "encoding": "02f0ca96"
+  },
+  {
+   "op": "CMP8IV.R",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "D": 6,
+    "IMM": 93,
+    "REL": 2
+   },
+   "encoding": "02f04c97"
+  },
+  {
+   "op": "CMP8IV.R",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "D": 7,
+    "IMM": 44,
+    "REL": 2
+   },
+   "encoding": "02f00e8b"
+  },
+  {
+   "op": "CMP8IV.R",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "D": 8,
+    "IMM": 58,
+    "REL": 2
+   },
+   "encoding": "02f0908e"
+  },
+  {
+   "op": "MASK_OR",
+   "bytes": 4,
+   "fields": {
+    "bank": "R",
+    "A": 3,
+    "B": 4,
+    "D": 9
+   },
+   "encoding": null
+  },
+  {
+   "op": "MASK_OR",
+   "bytes": 4,
+   "fields": {
+    "bank": "R",
+    "A": 5,
+    "B": 6,
+    "D": 3
+   },
+   "encoding": null
+  },
+  {
+   "op": "MASK_OR",
+   "bytes": 4,
+   "fields": {
+    "bank": "R",
+    "A": 7,
+    "B": 8,
+    "D": 4
+   },
+   "encoding": null
+  },
+  {
+   "op": "MASK_OR",
+   "bytes": 4,
+   "fields": {
+    "bank": "R",
+    "A": 9,
+    "B": 3,
+    "D": 5
+   },
+   "encoding": null
+  },
+  {
+   "op": "MASK_OR",
+   "bytes": 4,
+   "fields": {
+    "bank": "R",
+    "A": 4,
+    "B": 5,
+    "D": 3
+   },
+   "encoding": null
+  },
+  {
+   "op": "STORE_R",
+   "bytes": 4,
+   "fields": {
+    "bank": "R",
+    "reg": 3,
+    "ptr": 2,
+    "nbytes": 4
+   },
+   "encoding": null
+  }
+ ],
+ "nibble_lookup_128": [
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 1,
+    "D": 1,
+    "DISP": 0
+   },
+   "encoding": "42bf0200"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 2,
+    "D": 2,
+    "DISP": 0
+   },
+   "encoding": "44bf0400"
+  },
+  {
+   "op": "PERMV",
+   "bytes": 4,
+   "fields": {
+    "A": 2,
+    "B": 1,
+    "D": 3,
+    "W": 0,
+    "OOR": 0
+   },
+   "encoding": "84b5c200"
+  },
+  {
+   "op": "STV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 3,
+    "D": 3,
+    "DISP": 0
+   },
+   "encoding": "86bf0600"
+  }
+ ],
+ "hash32_round_128": [
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 1,
+    "D": 1,
+    "DISP": 0
+   },
+   "encoding": "42bf0200"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 2,
+    "D": 2,
+    "DISP": 0
+   },
+   "encoding": "44bf0400"
+  },
+  {
+   "op": "GET32",
+   "bytes": 6,
+   "fields": {
+    "reg": 4,
+    "value": 2246822519
+   },
+   "encoding": null
+  },
+  {
+   "op": "RV",
+   "bytes": 4,
+   "fields": {
+    "A": 4,
+    "D": 4,
+    "W": 2,
+    "MODE": 1,
+    "INDEX": 0,
+    "SIGN": 0
+   },
+   "encoding": "48b18801"
+  },
+  {
+   "op": "MULV",
+   "bytes": 4,
+   "fields": {
+    "A": 2,
+    "B": 4,
+    "D": 3,
+    "W": 2,
+    "S": 0,
+    "SAT": 0
+   },
+   "encoding": "84a0c810"
+  },
+  {
+   "op": "ADDV",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "B": 3,
+    "D": 2,
+    "W": 2,
+    "S": 0,
+    "SAT": 0
+   },
+   "encoding": "02a08610"
+  },
+  {
+   "op": "ROLIV",
+   "bytes": 4,
+   "fields": {
+    "A": 2,
+    "D": 1,
+    "W": 2,
+    "COUNT": 13
+   },
+   "encoding": "84ac820d"
+  },
+  {
+   "op": "GET32",
+   "bytes": 6,
+   "fields": {
+    "reg": 4,
+    "value": 2654435761
+   },
+   "encoding": null
+  },
+  {
+   "op": "RV",
+   "bytes": 4,
+   "fields": {
+    "A": 4,
+    "D": 3,
+    "W": 2,
+    "MODE": 1,
+    "INDEX": 0,
+    "SIGN": 0
+   },
+   "encoding": "48b18601"
+  },
+  {
+   "op": "MULV",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "B": 3,
+    "D": 2,
+    "W": 2,
+    "S": 0,
+    "SAT": 0
+   },
+   "encoding": "82a08610"
+  },
+  {
+   "op": "STV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 3,
+    "D": 2,
+    "DISP": 0
+   },
+   "encoding": "86bf0400"
+  }
+ ],
+ "hamming_128": [
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 1,
+    "D": 1,
+    "DISP": 0
+   },
+   "encoding": "42bf0200"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 2,
+    "D": 2,
+    "DISP": 0
+   },
+   "encoding": "44bf0400"
+  },
+  {
+   "op": "XORV",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "B": 2,
+    "D": 3,
+    "W": 2
+   },
+   "encoding": "42a9c410"
+  },
+  {
+   "op": "POPCNTREDV",
+   "bytes": 4,
+   "fields": {
+    "A": 3,
+    "D": 1,
+    "W": 2,
+    "S": 0,
+    "SAT": 0
+   },
+   "encoding": "c6bd8200"
+  },
+  {
+   "op": "STORE_W",
+   "bytes": 4,
+   "fields": {
+    "bank": "W",
+    "reg": 1,
+    "ptr": 3,
+    "nbytes": 8
+   },
+   "encoding": null
+  }
+ ],
+ "bitset_intersection_128": [
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 1,
+    "D": 1,
+    "DISP": 0
+   },
+   "encoding": "42bf0200"
+  },
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 2,
+    "D": 2,
+    "DISP": 0
+   },
+   "encoding": "44bf0400"
+  },
+  {
+   "op": "ANDV",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "B": 2,
+    "D": 3,
+    "W": 2
+   },
+   "encoding": "c2a8c410"
+  },
+  {
+   "op": "POPCNTREDV",
+   "bytes": 4,
+   "fields": {
+    "A": 3,
+    "D": 1,
+    "W": 2,
+    "S": 0,
+    "SAT": 0
+   },
+   "encoding": "c6bd8200"
+  },
+  {
+   "op": "STORE_W",
+   "bytes": 4,
+   "fields": {
+    "bank": "W",
+    "reg": 1,
+    "ptr": 3,
+    "nbytes": 8
+   },
+   "encoding": null
+  }
+ ],
+ "byteswap32_128": [
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 1,
+    "D": 1,
+    "DISP": 0
+   },
+   "encoding": "42bf0200"
+  },
+  {
+   "op": "REVBYTEV",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "D": 2,
+    "W": 2
+   },
+   "encoding": "42ae8400"
+  },
+  {
+   "op": "STV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 2,
+    "D": 2,
+    "DISP": 0
+   },
+   "encoding": "84bf0400"
+  }
+ ],
+ "range_filter_128": [
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 1,
+    "D": 1,
+    "DISP": 0
+   },
+   "encoding": "42bf0200"
+  },
+  {
+   "op": "RV",
+   "bytes": 4,
+   "fields": {
+    "A": 2,
+    "D": 2,
+    "W": 2,
+    "MODE": 1,
+    "INDEX": 0,
+    "SIGN": 0
+   },
+   "encoding": "44b18401"
+  },
+  {
+   "op": "RV",
+   "bytes": 4,
+   "fields": {
+    "A": 3,
+    "D": 3,
+    "W": 2,
+    "MODE": 1,
+    "INDEX": 0,
+    "SIGN": 0
+   },
+   "encoding": "46b18601"
+  },
+  {
+   "op": "CMP3V.R",
+   "bytes": 6,
+   "fields": {
+    "A": 1,
+    "B": 2,
+    "E": 3,
+    "D": 2,
+    "W": 2,
+    "S": 0,
+    "R1": 6,
+    "R2": 3,
+    "TRUTH": 8,
+    "ADJ": 0
+   },
+   "encoding": "42c7c410f210"
+  },
+  {
+   "op": "COUNTMASKV",
+   "bytes": 4,
+   "fields": {
+    "A": 2,
+    "D": 3,
+    "W": 2,
+    "K": 0,
+    "SEL": 0,
+    "INV": 0
+   },
+   "encoding": "04b98600"
+  },
+  {
+   "op": "STORE_R",
+   "bytes": 4,
+   "fields": {
+    "bank": "R",
+    "reg": 2,
+    "ptr": 4,
+    "nbytes": 4
+   },
+   "encoding": null
+  },
+  {
+   "op": "STORE_R",
+   "bytes": 4,
+   "fields": {
+    "bank": "R",
+    "reg": 3,
+    "ptr": 5,
+    "nbytes": 4
+   },
+   "encoding": null
+  }
+ ],
+ "range_filter_m4_128": [
+  {
+   "op": "LDV",
+   "bytes": 4,
+   "fields": {
+    "BASE": 1,
+    "D": 1,
+    "DISP": 0
+   },
+   "encoding": "42bf0200"
+  },
+  {
+   "op": "RV",
+   "bytes": 4,
+   "fields": {
+    "A": 2,
+    "D": 2,
+    "W": 2,
+    "MODE": 1,
+    "INDEX": 0,
+    "SIGN": 0
+   },
+   "encoding": "44b18401"
+  },
+  {
+   "op": "RV",
+   "bytes": 4,
+   "fields": {
+    "A": 3,
+    "D": 3,
+    "W": 2,
+    "MODE": 1,
+    "INDEX": 0,
+    "SIGN": 0
+   },
+   "encoding": "46b18601"
+  },
+  {
+   "op": "CMP3V.W",
+   "bytes": 6,
+   "fields": {
+    "A": 1,
+    "B": 2,
+    "E": 3,
+    "D": 1,
+    "W": 2,
+    "S": 0,
+    "R1": 6,
+    "R2": 3,
+    "TRUTH": 8,
+    "ADJ": 0
+   },
+   "encoding": "82c7c408f210"
+  },
+  {
+   "op": "COUNTMASKV",
+   "bytes": 4,
+   "fields": {
+    "A": 1,
+    "D": 2,
+    "W": 2,
+    "K": 1,
+    "SEL": 1,
+    "INV": 0
+   },
+   "encoding": "02b98403"
+  },
+  {
+   "op": "STORE_W",
+   "bytes": 4,
+   "fields": {
+    "bank": "W",
+    "reg": 1,
+    "ptr": 4,
+    "nbytes": 8
+   },
+   "encoding": null
+  },
+  {
+   "op": "STORE_R",
+   "bytes": 4,
+   "fields": {
+    "bank": "R",
+    "reg": 2,
+    "ptr": 5,
+    "nbytes": 4
+   },
+   "encoding": null
+  }
+ ]
+}

@@ -8,6 +8,7 @@ import vtest as vt
 if not Path(__file__).with_name("formats.py").exists():
     sys.path.insert(0,str(Path(__file__).resolve().parent.parent))
 import formats as fmt
+import immediate_ops as immops
 P=Path(__file__).resolve().parent
 WDT=(8,16,32,64)
 def width(w):return WDT.index(w)
@@ -131,6 +132,19 @@ class Block:
         else:fields=dict(A=self.reg[a[0]][1],B=self.reg[a[1]][1],E=self.reg[a[2]][1],F=self.reg[a[3]][1],D=d,R1=int(a[4]),R2=int(a[5]),TRUTH=8)
         fields.update(FMT=width(q.w)) if q.fp else fields.update(W=width(q.w),S=int(q.sint))
         self.emit(name,**fields)
+    elif o.startswith('cmpi.'):
+        q=self.k.types[a[0]];value=int(a[1]);rel=o[5:]
+        short=q.w==8 and (not q.sint or rel=='rel')
+        name='CMP8IV' if short else 'CMPIV'
+        fields=dict(A=self.reg[a[0]][1],IMM=value&((255 if short else 65535)))
+        if not short:fields.update(W=width(q.w),S=int(q.sint))
+        if rel=='rel':
+            if short:fields['S']=int(q.sint)
+            self.emit(name+'.W',D=d,**fields)
+        elif b=='R':self.emit(name+'.R',D=d,REL=REL[rel],**fields)
+        else:
+            m=self.alloc('R');self.emit(name+'.R',D=m,REL=REL[rel],**fields)
+            self.emit('MEXPAND',A=m,D=d,W=w,PAT=1);self.give('R',m)
     elif o.startswith('cmp.'):
 
         q=self.k.types[a[0]];name='FCMPV' if q.fp else 'CMPV'
@@ -203,6 +217,9 @@ class Block:
             xx=zs if 'F' in v else xs
             hits=[int(bool(rel(a,b)&v['R1']) and bool(rel(c,e)&v['R2'])) for a,b,c,e in zip(xs,ys,xx,ws)]
             stride=4 if name.endswith('.W') else 1;wr(name[-1],d,sum(x<<(j*stride) for j,x in enumerate(hits)));continue
+        if name.startswith('CMP') and name in immops.NEW:
+            wr(name[-1],d,
+               immops.execute(p,rd('V',v['A'])));continue
         if name in ('CMPV.R','CMPV.W','FCMPV.R','FCMPV.W'):
 
             xs=vec(v['A'],t);ys=vec(v['B'],t);rel=[]
@@ -293,12 +310,34 @@ def optimize(k):
                         dead.update(z.name for z in h+sums+lo+hi);i.op='avg.fused';i.args=[z.args[0] for z in lo]
     k.code=[i for i in k.code if i.name not in dead]
     return k
+def optimize_immediates(k):
+    # Use a constant splat only as an immediate when its exact literal fits.
+    # Retain shared splats if any surviving user still needs the vector.
+    by={i.name:i for i in k.code};dead=set()
+    for i in k.code:
+        if not i.op.startswith('cmp.') or i.op[4:] not in (*REL,'rel'):continue
+        left,right=i.args
+        t=k.types[left]
+        if t.fp:continue
+        splat=by.get(right)
+        if not splat or splat.op!='splat':continue
+        c=by.get(splat.args[0])
+        if not c or c.op!='const':continue
+        v=vt.num(vt.norm(int(c.args[0],0),c.t),c.t)
+        lo,hi=(-32768,32767) if t.sint else (0,65535)
+        if not lo<=v<=hi:continue
+        i.op='cmpi.'+i.op[4:];i.args=[left,str(v)];dead.add(right)
+    uses=collections.Counter(x for i in k.code for x in i.args);uses.update(k.outs)
+    k.code=[i for i in k.code if i.name not in dead or uses[i.name]]
+    return k
 def main():
  p=vt.parse(P/'workloads.vt');rows=[];packets={};tests=0
- optim='--optimized' in sys.argv
+ optim='--optimized' in sys.argv; immediate='--immediate' in sys.argv
+ if immediate and not optim:raise ValueError('--immediate requires --optimized')
  for original in p.kernels.values():
     if original.V!=128:continue
     k=optimize(original) if optim else original
+    if immediate:k=optimize_immediates(k)
     rng=random.Random(0xA2026) # identical input stream per block on both variants
     b=Block(k);cnt=collections.Counter(x[0] for x in b.steps)
     for j in range(256):
@@ -311,7 +350,7 @@ def main():
         tests+=1
     rows.append({'kernel':k.name,'macros':len(b.steps),'bytes_without_return':sum(x[1] for x in b.steps),'v_macros':sum(x[3] is not None for x in b.steps),'scalar_setup_or_store':sum(x[3] is None for x in b.steps),'broadcasts':b.splat_count,'literal_pool_bytes':sum(len(v) for v in b.literal.values()),'packet_counts':json.dumps(dict(sorted(cnt.items())))})
     packets[k.name]=[dict(op=n,bytes=s,fields=f,encoding=p.hex() if p else None) for n,s,f,p in b.steps]
- suffix='-opt' if optim else ''
+ suffix=('-opt' if optim else '')+('-imm' if immediate else '')
  with (P/('v-workload-counts'+suffix+'.csv')).open('w') as f:
     wr=csv.DictWriter(f,fieldnames=list(rows[0]));wr.writeheader();wr.writerows(rows)
  (P/('v-workload-packets'+suffix+'.json')).write_text(json.dumps(packets,indent=1)+'\n');print('V packet workloads:',len(rows),'cases passed:',tests,'emitted V packets:',sum(r['v_macros'] for r in rows),'optimized:',optim)

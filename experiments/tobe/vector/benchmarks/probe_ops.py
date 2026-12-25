@@ -7,7 +7,7 @@ import vtest, csv, re, collections, pathlib, json, sys
 P=pathlib.Path(__file__).resolve().parent
 table=P/'v-formats.csv'
 if not table.exists():table=P.parent/'v-formats.csv'
-R=list(csv.DictReader(table.open()))
+R=list(csv.DictReader(table.open()))[:291]  # freeze original comparison inventory; new forms have separate tests
 I=ir.IntType; F32=ir.FloatType()
 def V(w,n=None,fp=False):return ir.VectorType(F32 if fp else I(w),n or 128//w)
 def c(t,x):return ir.Constant(t,x)

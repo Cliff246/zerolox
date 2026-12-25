@@ -290,3 +290,10 @@ GATHERV,candidate,memory,0x371,6,3,30,7,BASE:5 I:5 D:5 M:5 W:2 SCALE:2 K:1 SEL:4
 SCATTERV,candidate,memory,0x372,6,3,30,7,BASE:5 I:5 D:5 M:5 W:2 SCALE:2 K:1 SEL:4 INV:1,False,"Indexed R base, V indices, direct predication; all-or-nothing interrupt and faults separate; no implicit merging; gather zero inactive."
 COMPRESSSTOREV,candidate,memory,0x373,6,3,32,5,BASE:5 D:5 M:5 W:2 DISP:9 K:1 SEL:4 INV:1,False,Packed memory by selected lanes; fault/interrupt semantics pending.
 EXPANDLOADV,candidate,memory,0x374,6,3,32,5,BASE:5 D:5 M:5 W:2 DISP:9 K:1 SEL:4 INV:1,False,Packed memory by selected lanes; fault/interrupt semantics pending.
+CMP8IV.R,core,compare,0x3c0,4,2,21,0,A:5 D:5 IMM:8 REL:3,False,"Compact unsigned byte compare; IMM literal, R dense output; REL bitmask LT/EQ/GT."
+CMP8IV.W,core,compare,0x3c1,4,2,19,2,A:5 D:5 IMM:8 S:1,False,"Compact byte compare; S signed interpretation; W rich LT/EQ/GT nibble, P3 zero."
+CMPIV.R,core,compare,0x375,6,3,32,5,A:5 D:5 W:2 S:1 REL:3 IMM:16,False,General signed/unsigned immediate compare; extend IMM16 per S; literal must fit selected lane; R dense result.
+CMPIV.W,core,compare,0x376,6,3,29,8,A:5 D:5 W:2 S:1 IMM:16,True,General immediate compare; extend IMM16 per S; literal must fit selected lane; W rich LT/EQ/GT nibble.
+FSHIV,core,shift,0x377,6,3,24,13,A:5 B:5 D:5 W:2 DIR:1 COUNT:6,True,"Per-lane immediate funnel; DIR=0 left, DIR=1 right; count modulo lane width; count zero copies A."
+SATSHLV,core,shift,0x3c2,4,2,20,1,A:5 B:5 D:5 W:2 S:1 CM:2,False,"Saturating per-lane left shift; CM=0 V count, 1 R scalar, 2 W scalar, 3 reserved; unsigned count; clamp exact integer product."
+SATSHLIV,core,shift,0x3c3,4,2,19,2,A:5 D:5 W:2 S:1 COUNT:6,False,"Saturating per-lane immediate left shift; unsigned count, clamp exact integer product."
