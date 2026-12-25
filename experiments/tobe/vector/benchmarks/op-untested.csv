@@ -1,0 +1,43 @@
+operation,family,reason
+ADCV,integer,unfinalized or profile-specific semantics; see workload/new comparisons
+SBBV,integer,unfinalized or profile-specific semantics; see workload/new comparisons
+DOTV,multiply,unfinalized or profile-specific semantics; see workload/new comparisons
+FREMV,float,unfinalized or profile-specific semantics; see workload/new comparisons
+FMALV,float,unfinalized or profile-specific semantics; see workload/new comparisons
+FMAHV,float,unfinalized or profile-specific semantics; see workload/new comparisons
+FDOTV,float,unfinalized or profile-specific semantics; see workload/new comparisons
+QRESCALEV,fixed,unfinalized or profile-specific semantics; see workload/new comparisons
+QPACKV,fixed,unfinalized or profile-specific semantics; see workload/new comparisons
+FCVTV,conversion,mixed/nonenabled FP format or scale/rounding policy
+RSHRPACKV,conversion,mixed/nonenabled FP format or scale/rounding policy
+FSHV,shift,rounding/funnel variants pending dedicated translation
+RSHRV,shift,rounding/funnel variants pending dedicated translation
+RSHRIV,shift,rounding/funnel variants pending dedicated translation
+BTESTV,bittest,test mode and destination representation not finalized
+MASKTESTV,bittest,test mode and destination representation not finalized
+BFEXTV,bitfield,memory/fault or specialised bitfield operation; see other probes
+BFINSV,bitfield,memory/fault or specialised bitfield operation; see other probes
+CLMULV,bitfield,memory/fault or specialised bitfield operation; see other probes
+CLMULHIV,bitfield,memory/fault or specialised bitfield operation; see other probes
+BDEPOSITV,bitfield,memory/fault or specialised bitfield operation; see other probes
+BCOMPRESSV,bitfield,memory/fault or specialised bitfield operation; see other probes
+SHUFFLEV,route,unresolved immediate shuffle/compaction/scan mode; targeted workload gap
+COMPRESSV,route,unresolved immediate shuffle/compaction/scan mode; targeted workload gap
+EXPANDV,route,unresolved immediate shuffle/compaction/scan mode; targeted workload gap
+PREFIXV,route,unresolved immediate shuffle/compaction/scan mode; targeted workload gap
+BITV.GP,guard-p,special opcode/variant does not have scalar uniform reference in probe
+BITV.GC,guard-c,special opcode/variant does not have scalar uniform reference in probe
+QMUL15V.POST,post,special opcode/variant does not have scalar uniform reference in probe
+LDV,memory,memory/fault or specialised bitfield operation; see other probes
+STV,memory,memory/fault or specialised bitfield operation; see other probes
+LDSPLATV,memory,memory/fault or specialised bitfield operation; see other probes
+LDLANEV,memory,memory/fault or specialised bitfield operation; see other probes
+STLANEV,memory,memory/fault or specialised bitfield operation; see other probes
+LDV.MR,memory,memory/fault or specialised bitfield operation; see other probes
+STV.MR,memory,memory/fault or specialised bitfield operation; see other probes
+LDV.MW,memory,memory/fault or specialised bitfield operation; see other probes
+STV.MW,memory,memory/fault or specialised bitfield operation; see other probes
+GATHERV,memory,memory/fault or specialised bitfield operation; see other probes
+SCATTERV,memory,memory/fault or specialised bitfield operation; see other probes
+COMPRESSSTOREV,memory,memory/fault or specialised bitfield operation; see other probes
+EXPANDLOADV,memory,memory/fault or specialised bitfield operation; see other probes

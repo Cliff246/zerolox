@@ -1,0 +1,250 @@
+operation,family,v_bytes,notes,sse41_insns,sse41_calls,avx2_insns,avx2_calls,avx512vbmi_insns,avx512vbmi_calls,neon_insns,neon_calls,rvv_insns,rvv_calls,vsx_insns,vsx_calls
+ADDV,integer,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",1,0,1,0,1,0,1,0,2,0,1,0
+SUBV,integer,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",1,0,1,0,1,0,1,0,2,0,1,0
+MULV,integer,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",1,0,1,0,1,0,1,0,2,0,1,0
+MULHIV,integer,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",6,0,6,0,6,0,3,0,2,0,41,0
+DIVV,integer,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",22,0,22,0,23,0,16,0,2,0,23,0
+REMV,integer,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",22,0,22,0,23,0,20,0,2,0,31,0
+MINV,integer,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",1,0,1,0,1,0,1,0,2,0,1,0
+MAXV,integer,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",1,0,1,0,1,0,1,0,2,0,1,0
+ABDIFFV,integer,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",4,0,3,0,3,0,1,0,4,0,3,0
+NEGV,integer,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",3,0,2,0,2,0,1,0,2,0,2,0
+ABSV,integer,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",1,0,1,0,1,0,1,0,3,0,3,0
+AVGV,integer,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",5,0,4,0,4,0,1,0,3,0,5,0
+MACV,multiply,6,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",2,0,2,0,2,0,2,0,2,0,2,0
+MULLV,multiply,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",3,0,3,0,3,0,1,0,3,0,9,0
+MULHV,multiply,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",4,0,4,0,4,0,1,0,5,0,9,0
+MACLV,multiply,6,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",4,0,4,0,4,0,2,0,3,0,10,0
+MACHV,multiply,6,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",5,0,5,0,5,0,2,0,6,0,10,0
+FADDV,float,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",1,0,1,0,1,0,1,0,2,0,1,0
+FSUBV,float,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",1,0,1,0,1,0,1,0,2,0,1,0
+FMULV,float,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",1,0,1,0,1,0,1,0,2,0,1,0
+FDIVV,float,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",1,0,1,0,1,0,1,0,2,0,1,0
+FMINV,float,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",5,0,3,0,4,0,1,0,2,0,1,0
+FMAXV,float,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",5,0,3,0,4,0,1,0,2,0,1,0
+FMODV,float,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",28,4,23,4,23,4,28,4,80,4,55,4
+FSQRTV,float,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",1,0,1,0,1,0,1,0,2,0,1,0
+FNEGV,float,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",1,0,2,0,1,0,1,0,2,0,1,0
+FABSV,float,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",1,0,2,0,1,0,1,0,2,0,1,0
+FROUNDV,float,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",1,0,1,0,1,0,1,0,11,0,43,4
+FRECIPV,float,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",3,0,2,0,2,0,2,0,4,0,5,0
+FRSQRTV,float,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",3,0,3,0,3,0,3,0,5,0,6,0
+FMAV,float,6,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",34,4,1,0,1,0,2,0,2,0,2,0
+QMULV,fixed,6,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",39,0,18,0,18,0,30,0,20,0,65,0
+QDIVV,fixed,6,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",97,0,71,0,68,0,75,0,23,0,135,0
+QMACV,fixed,6,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",42,0,20,0,19,0,33,0,23,0,79,0
+QMUL15V,fixed,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",39,0,18,0,18,0,30,0,20,0,65,0
+ITOFV,conversion,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",1,0,1,0,1,0,1,0,2,0,1,0
+FTOIV,conversion,4,"in-range conversion only, finite inputs; V saturating/NaN semantics not fixed",1,0,1,0,1,0,1,0,2,0,1,0
+EXTLV,conversion,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",1,0,1,0,1,0,1,0,3,0,5,0
+EXTHV,conversion,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",2,0,2,0,2,0,1,0,4,0,5,0
+PACKV,conversion,4,signed saturating narrowing example,1,0,1,0,3,0,2,0,11,0,11,0
+ANDV,bitwise,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",1,0,1,0,1,0,1,0,2,0,1,0
+ORV,bitwise,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",1,0,1,0,1,0,1,0,2,0,1,0
+XORV,bitwise,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",1,0,1,0,1,0,1,0,2,0,1,0
+ANDNV,bitwise,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",2,0,1,0,1,0,1,0,3,0,1,0
+ORNV,bitwise,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",3,0,3,0,2,0,1,0,3,0,1,0
+XNORV,bitwise,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",3,0,3,0,2,0,2,0,3,0,1,0
+NOTV,bitwise,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",2,0,2,0,1,0,1,0,2,0,1,0
+LOG3V,bitwise,6,representative majority truth table,5,0,4,0,2,0,4,0,5,0,4,0
+SHLV,shift,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",17,0,11,0,4,0,5,0,5,0,5,0
+SHRV,shift,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",31,0,11,0,4,0,6,0,5,0,5,0
+SARV,shift,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",26,0,7,0,1,0,4,0,4,0,3,0
+ROLV,shift,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",15,0,11,0,1,0,8,0,7,0,1,0
+RORV,shift,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",17,0,11,0,1,0,8,0,7,0,3,0
+SHLIV,shift,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",1,0,1,0,1,0,1,0,2,0,2,0
+SHRIV,shift,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",1,0,1,0,1,0,1,0,2,0,2,0
+SARIV,shift,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",1,0,1,0,1,0,1,0,2,0,2,0
+ROLIV,shift,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",4,0,3,0,1,0,3,0,4,0,2,0
+RORIV,shift,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",4,0,3,0,1,0,3,0,4,0,2,0
+POPCNTV,bitcount,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",16,0,14,0,1,0,3,0,21,0,1,0
+CLZV,bitcount,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",22,0,19,0,1,0,1,0,8,0,1,0
+CTZV,bitcount,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",19,0,17,0,4,0,6,0,11,0,4,0
+CLSV,bitcount,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",27,0,23,0,5,0,5,0,11,0,5,0
+REVBITV,bitcount,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",12,0,10,0,2,0,2,0,33,0,100,0
+REVBYTEV,bitcount,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",1,0,1,0,1,0,1,0,12,0,6,0
+BSETV,bittest,4,valid bit-index lanes; out-of-range handling not fixed,12,0,8,0,4,0,5,0,5,0,3,0
+BCLRV,bittest,4,valid bit-index lanes; out-of-range handling not fixed,13,0,8,0,4,0,5,0,6,0,3,0
+BTOGV,bittest,4,valid bit-index lanes; out-of-range handling not fixed,12,0,8,0,4,0,5,0,5,0,3,0
+BGETV,bittest,4,valid bit-index lanes; out-of-range handling not fixed,27,0,8,0,3,0,6,0,4,0,3,0
+MOVV,move,4,register copy may disappear through allocation,0,0,0,0,0,0,0,0,0,0,0,0
+RV,move,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",2,0,2,0,1,0,1,0,2,0,2,0
+VR,move,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",1,0,1,0,1,0,1,0,3,0,1,0
+WV,move,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",2,0,2,0,1,0,1,0,2,0,2,0
+VW,move,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",1,0,1,0,1,0,1,0,5,0,1,0
+SPLATV,move,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",1,0,1,0,1,0,1,0,3,0,1,0
+INSERTV,move,6,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",1,0,1,0,1,0,1,0,3,0,7,0
+EXCHV,move,6,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",1,0,1,0,1,0,2,0,7,0,6,0
+ZIPLV,route,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",1,0,1,0,1,0,1,0,5,0,1,0
+ZIPHV,route,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",1,0,1,0,1,0,1,0,12,0,1,0
+UZPEV,route,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",4,0,4,0,3,0,1,0,5,0,1,0
+UZPOV,route,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",4,0,4,0,2,0,1,0,5,0,6,0
+TRNEV,route,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",4,0,4,0,3,0,1,0,6,0,6,0
+TRNOV,route,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",4,0,4,0,2,0,1,0,7,0,6,0
+JOINLV,route,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",1,0,1,0,1,0,1,0,2,0,1,0
+JOINHV,route,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",1,0,1,0,1,0,1,0,6,0,1,0
+ALIGNV,route,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",2,0,1,0,1,0,1,0,3,0,1,0
+REVERSEV,route,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",1,0,1,0,1,0,2,0,5,0,6,0
+ROTLANEV,route,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",1,0,1,0,1,0,1,0,4,0,1,0
+PERMV,route,4,"generic indexed LLVM IR, out-of-range zero; may scalarize, targeted table lookup workload separately",129,0,131,0,131,0,115,0,178,0,249,0
+TBLV,route,4,"generic indexed LLVM IR, out-of-range zero; may scalarize, targeted table lookup workload separately",129,0,131,0,131,0,115,0,178,0,249,0
+PERM2V,route,6,"generic indexed LLVM IR, out-of-range zero; may scalarize, targeted table lookup workload separately",263,0,263,0,263,0,212,0,297,0,452,0
+CMPV.R,compare,4,rich W full relation nibble for simple compare; compounded W uses Boolean P0,2,0,2,0,2,0,7,0,5,0,17,0
+CMPV.W,compare,4,rich W full relation nibble for simple compare; compounded W uses Boolean P0,23,0,23,0,21,0,24,0,33,0,21,0
+FCMPV.R,compare,4,rich W full relation nibble for simple compare; compounded W uses Boolean P0,2,0,2,0,2,0,7,0,5,0,17,0
+FCMPV.W,compare,4,rich W full relation nibble for simple compare; compounded W uses Boolean P0,27,0,27,0,23,0,31,0,37,0,29,0
+QCMPV.R,compare,6,rich W full relation nibble for simple compare; compounded W uses Boolean P0,4,0,4,0,2,0,7,0,5,0,21,0
+QCMPV.W,compare,6,rich W full relation nibble for simple compare; compounded W uses Boolean P0,38,0,36,0,37,0,30,0,53,0,28,0
+CMP3V.R,compare,6,rich W full relation nibble for simple compare; compounded W uses Boolean P0,4,0,4,0,3,0,9,0,7,0,20,0
+CMP3V.W,compare,6,rich W full relation nibble for simple compare; compounded W uses Boolean P0,14,0,14,0,14,0,17,0,27,0,18,0
+FCMP3V.R,compare,6,rich W full relation nibble for simple compare; compounded W uses Boolean P0,5,0,4,0,3,0,9,0,7,0,19,0
+FCMP3V.W,compare,6,rich W full relation nibble for simple compare; compounded W uses Boolean P0,15,0,14,0,14,0,17,0,27,0,17,0
+CMP4V.R,compare,8,rich W full relation nibble for simple compare; compounded W uses Boolean P0,4,0,4,0,3,0,9,0,7,0,20,0
+CMP4V.W,compare,8,rich W full relation nibble for simple compare; compounded W uses Boolean P0,14,0,14,0,14,0,17,0,27,0,18,0
+FCMP4V.R,compare,8,rich W full relation nibble for simple compare; compounded W uses Boolean P0,4,0,4,0,3,0,9,0,7,0,19,0
+FCMP4V.W,compare,8,rich W full relation nibble for simple compare; compounded W uses Boolean P0,14,0,14,0,14,0,17,0,27,0,17,0
+PCHAINV.R,compare,6,rich W full relation nibble for simple compare; compounded W uses Boolean P0,7,0,6,0,4,0,11,0,9,0,22,0
+PCHAINV.W,compare,6,rich W full relation nibble for simple compare; compounded W uses Boolean P0,17,0,16,0,15,0,19,0,29,0,20,0
+FPCHAINV.R,compare,6,rich W full relation nibble for simple compare; compounded W uses Boolean P0,6,0,6,0,4,0,11,0,9,0,21,0
+FPCHAINV.W,compare,6,rich W full relation nibble for simple compare; compounded W uses Boolean P0,16,0,16,0,15,0,19,0,29,0,19,0
+CMPCV.R,compare,6,rich W full relation nibble for simple compare; compounded W uses Boolean P0,22,0,18,0,3,0,21,0,8,0,25,0
+CMPCV.W,compare,6,rich W full relation nibble for simple compare; compounded W uses Boolean P0,29,0,29,0,28,0,26,0,38,0,27,0
+FCMPCV.R,compare,6,rich W full relation nibble for simple compare; compounded W uses Boolean P0,22,0,18,0,3,0,21,0,8,0,25,0
+FCMPCV.W,compare,6,rich W full relation nibble for simple compare; compounded W uses Boolean P0,29,0,29,0,28,0,26,0,38,0,27,0
+SELECTV.R,mask,6,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",8,0,6,0,2,0,11,0,4,0,19,0
+SELECTV.W,mask,6,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",19,0,17,0,16,0,14,0,17,0,12,0
+SELECTPATV,mask,6,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",19,0,17,0,16,0,19,0,18,0,15,0
+MTEST,mask,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",17,0,17,0,16,0,18,0,17,0,27,0
+MEXPAND,mask,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",20,0,20,0,13,0,11,0,25,0,6,0
+MASKFILLV,mask,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",5,0,5,0,2,0,10,0,5,0,18,0
+MASKGETV,mask,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",1,0,1,0,1,0,7,0,5,0,18,0
+ANYV,mask,4,"four lanes; LAST no-hit=-1 example, sentinel not final; ANY/ALL/NONE scalar predicate ABI materialized",3,0,3,0,3,0,2,0,2,0,4,0
+ALLV,mask,4,"four lanes; LAST no-hit=-1 example, sentinel not final; ANY/ALL/NONE scalar predicate ABI materialized",4,0,4,0,4,0,3,0,3,0,4,0
+NONEV,mask,4,"four lanes; LAST no-hit=-1 example, sentinel not final; ANY/ALL/NONE scalar predicate ABI materialized",3,0,3,0,3,0,2,0,2,0,3,0
+COUNTMASKV,mask,4,"four lanes; LAST no-hit=-1 example, sentinel not final; ANY/ALL/NONE scalar predicate ABI materialized",5,0,2,0,2,0,4,0,19,0,2,0
+FIRSTMASKV,mask,4,"four lanes; LAST no-hit=-1 example, sentinel not final; ANY/ALL/NONE scalar predicate ABI materialized",2,0,2,0,2,0,3,0,11,0,4,0
+LASTMASKV,mask,4,"four lanes; LAST no-hit=-1 example, sentinel not final; ANY/ALL/NONE scalar predicate ABI materialized",5,0,4,0,4,0,4,0,32,0,3,0
+ADDV.RESP,response,6,V result plus W group-1 relation to zero; no general exception-status export,23,0,22,0,18,0,24,0,32,0,24,0
+SUBV.RESP,response,6,V result plus W group-1 relation to zero; no general exception-status export,23,0,23,0,19,0,25,0,33,0,25,0
+MULV.RESP,response,6,V result plus W group-1 relation to zero; no general exception-status export,23,0,22,0,18,0,24,0,32,0,24,0
+MULHIV.RESP,response,6,V result plus W group-1 relation to zero; no general exception-status export,41,0,40,0,32,0,34,0,39,0,68,0
+DIVV.RESP,response,6,V result plus W group-1 relation to zero; no general exception-status export,44,0,43,0,39,0,39,0,32,0,46,0
+REMV.RESP,response,6,V result plus W group-1 relation to zero; no general exception-status export,44,0,43,0,39,0,43,0,32,0,54,0
+NEGV.RESP,response,4,V result plus W group-1 relation to zero; no general exception-status export,24,0,23,0,19,0,25,0,33,0,25,0
+ABSV.RESP,response,4,V result plus W group-1 relation to zero; no general exception-status export,23,0,23,0,19,0,25,0,33,0,26,0
+FADDV.RESP,response,6,V result plus W group-1 relation to zero; no general exception-status export,29,0,29,0,25,0,31,0,39,0,28,0
+FSUBV.RESP,response,6,V result plus W group-1 relation to zero; no general exception-status export,29,0,29,0,25,0,31,0,39,0,28,0
+FMULV.RESP,response,6,V result plus W group-1 relation to zero; no general exception-status export,29,0,29,0,25,0,31,0,39,0,28,0
+FDIVV.RESP,response,6,V result plus W group-1 relation to zero; no general exception-status export,29,0,29,0,25,0,31,0,39,0,28,0
+FSQRTV.RESP,response,6,V result plus W group-1 relation to zero; no general exception-status export,24,0,25,0,22,0,27,0,38,0,28,0
+FRECIPV.RESP,response,6,V result plus W group-1 relation to zero; no general exception-status export,31,0,30,0,26,0,32,0,41,0,32,0
+FRSQRTV.RESP,response,6,V result plus W group-1 relation to zero; no general exception-status export,31,0,31,0,27,0,33,0,42,0,33,0
+FMAV.RESP,response,6,V result plus W group-1 relation to zero; no general exception-status export,62,4,29,0,25,0,32,0,39,0,29,0
+QMULV.RESP,response,6,V result plus W group-1 relation to zero; no general exception-status export,72,0,48,0,48,0,64,0,68,0,95,0
+QDIVV.RESP,response,6,V result plus W group-1 relation to zero; no general exception-status export,130,0,101,0,99,0,109,0,71,0,164,0
+QMACV.RESP,response,8,V result plus W group-1 relation to zero; no general exception-status export,75,0,50,0,49,0,67,0,69,0,109,0
+ADDV.GP,guard-p,6,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",9,0,7,0,3,0,12,0,5,0,20,0
+ADDV.GC,guard-c,8,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",20,0,18,0,17,0,15,0,18,0,13,0
+SUBV.GP,guard-p,6,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",9,0,7,0,3,0,12,0,5,0,20,0
+SUBV.GC,guard-c,8,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",20,0,18,0,17,0,15,0,18,0,13,0
+MULV.GP,guard-p,6,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",9,0,7,0,3,0,12,0,5,0,20,0
+MULV.GC,guard-c,8,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",20,0,18,0,17,0,15,0,18,0,13,0
+MULHIV.GP,guard-p,6,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",13,0,12,0,8,0,14,0,5,0,61,0
+MULHIV.GC,guard-c,8,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",25,0,23,0,22,0,17,0,18,0,53,0
+DIVV.GP,guard-p,6,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",32,0,31,0,27,0,31,0,9,0,48,0
+DIVV.GC,guard-c,8,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",43,0,42,0,41,0,33,0,20,0,38,0
+REMV.GP,guard-p,6,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",32,0,30,0,27,0,35,0,9,0,56,0
+REMV.GC,guard-c,8,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",43,0,41,0,41,0,37,0,20,0,46,0
+MINV.GP,guard-p,6,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",9,0,7,0,3,0,12,0,5,0,20,0
+MINV.GC,guard-c,8,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",20,0,18,0,17,0,15,0,18,0,13,0
+MAXV.GP,guard-p,6,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",9,0,7,0,3,0,12,0,5,0,20,0
+MAXV.GC,guard-c,8,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",20,0,18,0,17,0,15,0,18,0,13,0
+NEGV.GP,guard-p,6,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",9,0,8,0,4,0,12,0,5,0,21,0
+NEGV.GC,guard-c,8,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",20,0,18,0,18,0,15,0,18,0,13,0
+ABSV.GP,guard-p,6,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",8,0,7,0,3,0,12,0,6,0,22,0
+ABSV.GC,guard-c,8,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",20,0,18,0,17,0,15,0,21,0,14,0
+MACV.GP,guard-p,8,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",10,0,8,0,4,0,13,0,5,0,21,0
+MACV.GC,guard-c,8,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",21,0,19,0,18,0,15,0,18,0,14,0
+FADDV.GP,guard-p,6,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",9,0,7,0,3,0,12,0,5,0,20,0
+FADDV.GC,guard-c,8,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",20,0,18,0,17,0,15,0,18,0,13,0
+FSUBV.GP,guard-p,6,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",9,0,7,0,3,0,12,0,5,0,20,0
+FSUBV.GC,guard-c,8,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",20,0,18,0,17,0,15,0,18,0,13,0
+FMULV.GP,guard-p,6,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",9,0,7,0,3,0,12,0,5,0,20,0
+FMULV.GC,guard-c,8,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",20,0,18,0,17,0,15,0,18,0,13,0
+FDIVV.GP,guard-p,6,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",9,0,7,0,3,0,12,0,5,0,20,0
+FDIVV.GC,guard-c,8,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",20,0,18,0,17,0,15,0,19,0,13,0
+FMINV.GP,guard-p,6,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",14,0,11,0,7,0,14,0,8,0,22,0
+FMINV.GC,guard-c,8,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",28,0,22,0,23,0,17,0,20,0,16,0
+FMAXV.GP,guard-p,6,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",14,0,11,0,7,0,14,0,8,0,22,0
+FMAXV.GC,guard-c,8,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",28,0,22,0,23,0,17,0,20,0,16,0
+FSQRTV.GP,guard-p,6,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",8,0,7,0,3,0,12,0,5,0,20,0
+FSQRTV.GC,guard-c,8,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",20,0,18,0,17,0,15,0,19,0,13,0
+FRECIPV.GP,guard-p,6,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",9,0,8,0,4,0,13,0,7,0,24,0
+FRECIPV.GC,guard-c,8,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",21,0,19,0,18,0,16,0,22,0,17,0
+FRSQRTV.GP,guard-p,6,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",10,0,9,0,5,0,14,0,9,0,25,0
+FRSQRTV.GC,guard-c,8,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",22,0,20,0,19,0,17,0,24,0,18,0
+FMAV.GP,guard-p,8,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",41,4,10,0,6,0,16,0,9,0,23,0
+FMAV.GC,guard-c,8,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",55,4,22,0,21,0,19,0,21,0,17,0
+FMAV.GCR,guard-c,8,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",85,4,50,0,44,0,49,0,61,0,44,0
+QMULV.GP,guard-p,8,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",57,0,28,0,20,0,68,0,26,0,122,0
+QMULV.GC,guard-c,8,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",80,0,53,0,51,0,61,0,57,0,120,0
+QMULV.GCR,guard-c,8,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",121,0,90,0,89,0,90,0,110,0,150,0
+QDIVV.GP,guard-p,8,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",121,0,82,0,73,0,119,0,31,0,193,0
+QDIVV.GC,guard-c,8,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",144,0,109,0,103,0,113,0,64,0,191,0
+QDIVV.GCR,guard-c,8,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",185,0,146,0,142,0,143,0,117,0,221,0
+QMACV.GP,guard-p,8,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",62,0,30,0,21,0,71,0,26,0,136,0
+QMACV.GC,guard-c,8,"lane mask, explicit merge, value lowering with safe inactive operands; GC optional W output disabled; GCR returns relation group; FP sticky flags NOT tested",85,0,55,0,52,0,62,0,59,0,134,0
+ADDV.POST,post,6,"replace-on-less: original candidate negative or below bound; only value semantics, no general fresh status/FP traps",2,0,2,0,3,0,3,0,4,0,4,0
+ADDV.POSTCMP,post,6,"replace-on-less: original candidate negative or below bound; only value semantics, no general fresh status/FP traps",6,0,3,0,3,0,3,0,4,0,3,0
+SUBV.POST,post,6,"replace-on-less: original candidate negative or below bound; only value semantics, no general fresh status/FP traps",2,0,2,0,3,0,3,0,4,0,4,0
+SUBV.POSTCMP,post,6,"replace-on-less: original candidate negative or below bound; only value semantics, no general fresh status/FP traps",6,0,3,0,3,0,3,0,4,0,3,0
+MULV.POST,post,6,"replace-on-less: original candidate negative or below bound; only value semantics, no general fresh status/FP traps",2,0,2,0,3,0,3,0,4,0,4,0
+MULV.POSTCMP,post,6,"replace-on-less: original candidate negative or below bound; only value semantics, no general fresh status/FP traps",6,0,3,0,3,0,3,0,4,0,3,0
+NEGV.POST,post,6,"replace-on-less: original candidate negative or below bound; only value semantics, no general fresh status/FP traps",5,0,3,0,4,0,3,0,4,0,4,0
+NEGV.POSTCMP,post,6,"replace-on-less: original candidate negative or below bound; only value semantics, no general fresh status/FP traps",6,0,4,0,4,0,3,0,4,0,4,0
+ABSV.POST,post,6,"replace-on-less: original candidate negative or below bound; only value semantics, no general fresh status/FP traps",2,0,2,0,3,0,3,0,5,0,5,0
+ABSV.POSTCMP,post,6,"replace-on-less: original candidate negative or below bound; only value semantics, no general fresh status/FP traps",5,0,3,0,3,0,3,0,5,0,5,0
+FADDV.POST,post,6,"replace-on-less: original candidate negative or below bound; only value semantics, no general fresh status/FP traps",7,0,4,0,4,0,3,0,5,0,4,0
+FADDV.POSTCMP,post,6,"replace-on-less: original candidate negative or below bound; only value semantics, no general fresh status/FP traps",6,0,3,0,3,0,3,0,4,0,3,0
+FSUBV.POST,post,6,"replace-on-less: original candidate negative or below bound; only value semantics, no general fresh status/FP traps",7,0,4,0,4,0,3,0,5,0,4,0
+FSUBV.POSTCMP,post,6,"replace-on-less: original candidate negative or below bound; only value semantics, no general fresh status/FP traps",6,0,3,0,3,0,3,0,4,0,3,0
+FMULV.POST,post,6,"replace-on-less: original candidate negative or below bound; only value semantics, no general fresh status/FP traps",7,0,4,0,4,0,3,0,5,0,4,0
+FMULV.POSTCMP,post,6,"replace-on-less: original candidate negative or below bound; only value semantics, no general fresh status/FP traps",6,0,3,0,3,0,3,0,4,0,3,0
+FNEGV.POST,post,6,"replace-on-less: original candidate negative or below bound; only value semantics, no general fresh status/FP traps",7,0,4,0,4,0,3,0,5,0,4,0
+FNEGV.POSTCMP,post,6,"replace-on-less: original candidate negative or below bound; only value semantics, no general fresh status/FP traps",6,0,4,0,3,0,3,0,4,0,3,0
+FABSV.POST,post,6,"replace-on-less: original candidate negative or below bound; only value semantics, no general fresh status/FP traps",1,0,2,0,1,0,1,0,2,0,1,0
+FABSV.POSTCMP,post,6,"replace-on-less: original candidate negative or below bound; only value semantics, no general fresh status/FP traps",6,0,4,0,3,0,3,0,4,0,3,0
+FMAV.POST,post,8,"replace-on-less: original candidate negative or below bound; only value semantics, no general fresh status/FP traps",39,4,4,0,4,0,3,0,5,0,4,0
+FMAV.POSTCMP,post,8,"replace-on-less: original candidate negative or below bound; only value semantics, no general fresh status/FP traps",39,4,3,0,3,0,3,0,4,0,3,0
+QMULV.POST,post,8,"replace-on-less: original candidate negative or below bound; only value semantics, no general fresh status/FP traps",44,0,21,0,20,0,32,0,22,0,68,0
+QMULV.POSTCMP,post,8,"replace-on-less: original candidate negative or below bound; only value semantics, no general fresh status/FP traps",43,0,20,0,20,0,32,0,22,0,67,0
+QDIVV.POST,post,8,"replace-on-less: original candidate negative or below bound; only value semantics, no general fresh status/FP traps",101,0,74,0,70,0,77,0,25,0,137,0
+QDIVV.POSTCMP,post,8,"replace-on-less: original candidate negative or below bound; only value semantics, no general fresh status/FP traps",101,0,73,0,70,0,77,0,25,0,137,0
+QMACV.POST,post,8,"replace-on-less: original candidate negative or below bound; only value semantics, no general fresh status/FP traps",47,0,23,0,21,0,35,0,25,0,82,0
+QMACV.POSTCMP,post,8,"replace-on-less: original candidate negative or below bound; only value semantics, no general fresh status/FP traps",46,0,22,0,21,0,35,0,25,0,81,0
+MOVV.POST,post,6,"replace-on-less: original candidate negative or below bound; only value semantics, no general fresh status/FP traps",1,0,1,0,2,0,2,0,3,0,3,0
+MOVV.POSTCMP,post,6,"replace-on-less: original candidate negative or below bound; only value semantics, no general fresh status/FP traps",5,0,2,0,2,0,2,0,3,0,2,0
+FMOVV.POST,post,6,"replace-on-less: original candidate negative or below bound; only value semantics, no general fresh status/FP traps",5,0,3,0,3,0,2,0,4,0,3,0
+FMOVV.POSTCMP,post,6,"replace-on-less: original candidate negative or below bound; only value semantics, no general fresh status/FP traps",4,0,2,0,2,0,2,0,3,0,2,0
+QMOVV.POST,post,6,"replace-on-less: original candidate negative or below bound; only value semantics, no general fresh status/FP traps",5,0,3,0,2,0,2,0,3,0,3,0
+QMOVV.POSTCMP,post,6,"replace-on-less: original candidate negative or below bound; only value semantics, no general fresh status/FP traps",5,0,2,0,2,0,2,0,3,0,2,0
+PAIRADDV,horizontal,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",1,0,1,0,1,0,1,0,12,0,8,0
+PAIRMINV,horizontal,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",4,0,3,0,5,0,3,0,12,0,8,0
+PAIRMAXV,horizontal,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",4,0,3,0,5,0,3,0,12,0,8,0
+WPAIRADDV,horizontal,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",6,0,5,0,5,0,3,0,4,0,8,0
+FPAIRADDV,horizontal,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",1,0,1,0,1,0,1,0,12,0,8,0
+FPAIRMINV,horizontal,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",8,0,5,0,5,0,3,0,12,0,8,0
+FPAIRMAXV,horizontal,4,"ordinary values; representative width; FP default rounding, finite/special value behavior not exhaustive",8,0,5,0,5,0,3,0,12,0,8,0
+SUMV,horizontal,4,"ordered FP accumulation or exact widened integer sum; FP min/max finite values, exception/NaN details pending",10,0,9,0,9,0,8,0,6,0,17,0
+MINREDV,horizontal,4,"ordered FP accumulation or exact widened integer sum; FP min/max finite values, exception/NaN details pending",11,0,11,0,11,0,11,0,20,0,14,0
+MAXREDV,horizontal,4,"ordered FP accumulation or exact widened integer sum; FP min/max finite values, exception/NaN details pending",11,0,11,0,11,0,11,0,20,0,14,0
+ANDREDV,horizontal,4,"ordered FP accumulation or exact widened integer sum; FP min/max finite values, exception/NaN details pending",7,0,7,0,6,0,7,0,11,0,8,0
+ORREDV,horizontal,4,"ordered FP accumulation or exact widened integer sum; FP min/max finite values, exception/NaN details pending",7,0,7,0,6,0,7,0,11,0,8,0
+XORREDV,horizontal,4,"ordered FP accumulation or exact widened integer sum; FP min/max finite values, exception/NaN details pending",7,0,7,0,6,0,7,0,11,0,8,0
+POPCNTREDV,horizontal,4,"ordered FP accumulation or exact widened integer sum; FP min/max finite values, exception/NaN details pending",23,0,23,0,10,0,11,0,27,0,11,0
+DOTREDV,horizontal,4,"ordered FP accumulation or exact widened integer sum; FP min/max finite values, exception/NaN details pending",33,0,26,0,19,0,20,0,8,0,103,0
+SADREDV,horizontal,4,"ordered FP accumulation or exact widened integer sum; FP min/max finite values, exception/NaN details pending",35,0,47,0,45,0,45,0,9,0,77,0
+FSUMV,horizontal,4,"ordered FP accumulation or exact widened integer sum; FP min/max finite values, exception/NaN details pending",7,0,6,0,6,0,6,0,9,0,8,0
+FMINREDV,horizontal,4,"ordered FP accumulation or exact widened integer sum; FP min/max finite values, exception/NaN details pending",9,0,6,0,6,0,9,0,25,0,16,0
+FMAXREDV,horizontal,4,"ordered FP accumulation or exact widened integer sum; FP min/max finite values, exception/NaN details pending",9,0,6,0,6,0,9,0,25,0,16,0
+FDOTREDV,horizontal,6,"ordered FP accumulation or exact widened integer sum; FP min/max finite values, exception/NaN details pending",8,0,7,0,7,0,7,0,10,0,9,0

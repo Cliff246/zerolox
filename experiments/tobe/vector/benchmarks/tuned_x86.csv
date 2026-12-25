@@ -1,0 +1,10 @@
+function,instructions_without_return,symbol_bytes_including_return
+tuned_sad,5,22
+tuned_q15_dot,19,81
+tuned_byte_search,7,29
+tuned_newline_count,7,29
+tuned_lookup,10,44
+tuned_rgba,4,18
+tuned_png_average,12,53
+tuned_aabb,7,30
+tuned_hamming,8,36

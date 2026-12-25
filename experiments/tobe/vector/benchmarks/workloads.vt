@@ -1,0 +1,877 @@
+profile 128
+
+kernel rgba_bgra_128
+in a v.u8
+let r v.u8 = shuffle a a 2 1 0 3 6 5 4 7 10 9 8 11 14 13 12 15
+out r
+end
+
+kernel rgb_luma_128
+in r v.u8
+in g v.u8
+in b v.u8
+let cr u16 = const 77
+let cg u16 = const 150
+let cb u16 = const 29
+let rnd u16 = const 128
+let shift u16 = const 8
+let rlo v.u16 = widen.lo r
+let glo v.u16 = widen.lo g
+let blo v.u16 = widen.lo b
+let trlo v.u16 = mul rlo cr
+let tglo v.u16 = mul glo cg
+let tblo v.u16 = mul blo cb
+let ulo v.u16 = add trlo tglo
+let vlo v.u16 = add ulo tblo
+let qlo v.u16 = add vlo rnd
+let ylo v.u16 = shr qlo shift
+let rhi v.u16 = widen.hi r
+let ghi v.u16 = widen.hi g
+let bhi v.u16 = widen.hi b
+let trhi v.u16 = mul rhi cr
+let tghi v.u16 = mul ghi cg
+let tbhi v.u16 = mul bhi cb
+let uhi v.u16 = add trhi tghi
+let vhi v.u16 = add uhi tbhi
+let qhi v.u16 = add vhi rnd
+let yhi v.u16 = shr qhi shift
+let y v.u8 = pack.trunc ylo yhi
+out y
+end
+
+kernel png_sub_128
+in prev v.u8
+in cur v.u8
+let left v.u8 = align prev cur 12
+let r v.u8 = sub cur left
+out r
+end
+
+kernel png_up_128
+in cur v.u8
+in above v.u8
+let r v.u8 = sub cur above
+out r
+end
+
+kernel png_average_128
+in prev v.u8
+in cur v.u8
+in above v.u8
+let left v.u8 = align prev cur 12
+let one u16 = const 1
+let alo v.u16 = widen.lo left
+let blo v.u16 = widen.lo above
+let slo v.u16 = add alo blo
+let qlo v.u16 = shr slo one
+let ahi v.u16 = widen.hi left
+let bhi v.u16 = widen.hi above
+let shi v.u16 = add ahi bhi
+let qhi v.u16 = shr shi one
+let pred v.u8 = pack.trunc qlo qhi
+let r v.u8 = sub cur pred
+out r
+end
+
+kernel png_paeth_128
+in prev v.u8
+in cur v.u8
+in aboveprev v.u8
+in above v.u8
+let left v.u8 = align prev cur 12
+let upperleft v.u8 = align aboveprev above 12
+let alo v.s16 = widen.lo left
+let blo v.s16 = widen.lo above
+let clo v.s16 = widen.lo upperleft
+let slo v.s16 = add alo blo
+let plo v.s16 = sub slo clo
+let dalo v.s16 = sub plo alo
+let distalo v.s16 = abs dalo
+let dblo v.s16 = sub plo blo
+let distblo v.s16 = abs dblo
+let dclo v.s16 = sub plo clo
+let distclo v.s16 = abs dclo
+let ablo p.16 = cmp.le distalo distblo
+let aclo p.16 = cmp.le distalo distclo
+let bclo p.16 = cmp.le distblo distclo
+let bestaclo v.s16 = select aclo alo clo
+let bestbclo v.s16 = select bclo blo clo
+let predlo v.s16 = select ablo bestaclo bestbclo
+let ahi v.s16 = widen.hi left
+let bhi v.s16 = widen.hi above
+let chi v.s16 = widen.hi upperleft
+let shi v.s16 = add ahi bhi
+let phi v.s16 = sub shi chi
+let dahi v.s16 = sub phi ahi
+let distahi v.s16 = abs dahi
+let dbhi v.s16 = sub phi bhi
+let distbhi v.s16 = abs dbhi
+let dchi v.s16 = sub phi chi
+let distchi v.s16 = abs dchi
+let abhi p.16 = cmp.le distahi distbhi
+let achi p.16 = cmp.le distahi distchi
+let bchi p.16 = cmp.le distbhi distchi
+let bestachi v.s16 = select achi ahi chi
+let bestbchi v.s16 = select bchi bhi chi
+let predhi v.s16 = select abhi bestachi bestbchi
+let pred v.u8 = pack.trunc predlo predhi
+let r v.u8 = sub cur pred
+out r
+end
+
+kernel motion_sad_128
+in a v.u8
+in b v.u8
+let hi v.u8 = max a b
+let lo v.u8 = min a b
+let d v.u8 = sub hi lo
+let r u64 = reduce.sum d
+out r
+end
+
+kernel image_threshold_128
+in a v.u8
+in cut u8
+let black u8 = const 0
+let white u8 = const 255
+let t v.u8 = splat cut
+let lo v.u8 = splat black
+let hi v.u8 = splat white
+let m p.8 = cmp.ge a t
+let r v.u8 = select m hi lo
+out r
+end
+
+kernel stereo_split_128
+in a v.s16
+in b v.s16
+let l v.s16 = unzip.even a b
+let r v.s16 = unzip.odd a b
+out l r
+end
+
+kernel stereo_join_128
+in l v.s16
+in r v.s16
+let a v.s16 = zip.lo l r
+let b v.s16 = zip.hi l r
+out a b
+end
+
+kernel pcm_mix_128
+in a v.s16
+in b v.s16
+let r v.s16 = sat.add a b
+out r
+end
+
+kernel q15_dot_128
+in a v.s16
+in b v.s16
+let r s64 = dot a b
+out r
+end
+
+kernel fir4_128
+in x0 v.f32
+in x1 v.f32
+in x2 v.f32
+in x3 v.f32
+in h0 f32
+in h1 f32
+in h2 f32
+in h3 f32
+let a v.f32 = mul x0 h0
+let b v.f32 = fma x1 h1 a
+let c v.f32 = fma x2 h2 b
+let r v.f32 = fma x3 h3 c
+out r
+end
+
+kernel fft_butterfly_128
+in a0 v.f32
+in a1 v.f32
+in b0 v.f32
+in b1 v.f32
+in wr v.f32
+in wi v.f32
+let ar v.f32 = unzip.even a0 a1
+let ai v.f32 = unzip.odd a0 a1
+let br v.f32 = unzip.even b0 b1
+let bi v.f32 = unzip.odd b0 b1
+let m v.f32 = mul bi wi
+let negm v.f32 = neg m
+let tr v.f32 = fma br wr negm
+let m2 v.f32 = mul bi wr
+let ti v.f32 = fma br wi m2
+let pr v.f32 = add ar tr
+let pi v.f32 = add ai ti
+let qr v.f32 = sub ar tr
+let qi v.f32 = sub ai ti
+let p0 v.f32 = zip.lo pr pi
+let p1 v.f32 = zip.hi pr pi
+let q0 v.f32 = zip.lo qr qi
+let q1 v.f32 = zip.hi qr qi
+out p0 p1 q0 q1
+end
+
+kernel saxpy_128
+in x v.f32
+in y v.f32
+in a f32
+let r v.f32 = fma x a y
+out r
+end
+
+kernel sgemm_row4_128
+in b0 v.f32
+in b1 v.f32
+in b2 v.f32
+in b3 v.f32
+in a0 f32
+in a1 f32
+in a2 f32
+in a3 f32
+in c v.f32
+let c0 v.f32 = fma b0 a0 c
+let c1 v.f32 = fma b1 a1 c0
+let c2 v.f32 = fma b2 a2 c1
+let r v.f32 = fma b3 a3 c2
+out r
+end
+
+kernel sdot_128
+in a v.f32
+in b v.f32
+let r f32 = dot a b
+out r
+end
+
+kernel jacobi2d_128
+in c v.f32
+in n v.f32
+in s v.f32
+in e v.f32
+in w v.f32
+let a f32 = const 0.2
+let v0 v.f32 = add n s
+let v1 v.f32 = add e w
+let v2 v.f32 = add v0 v1
+let v3 v.f32 = add v2 c
+let r v.f32 = mul v3 a
+out r
+end
+
+kernel particle_step_128
+in x v.f32
+in v v.f32
+in a v.f32
+in dt f32
+let nv v.f32 = fma a dt v
+let nx v.f32 = fma nv dt x
+out nx nv
+end
+
+kernel transform4_128
+in x v.f32
+in y v.f32
+in z v.f32
+in wvec v.f32
+in m00 f32
+in m01 f32
+in m02 f32
+in m03 f32
+in m10 f32
+in m11 f32
+in m12 f32
+in m13 f32
+in m20 f32
+in m21 f32
+in m22 f32
+in m23 f32
+in m30 f32
+in m31 f32
+in m32 f32
+in m33 f32
+let t0 v.f32 = mul x m00
+let u0 v.f32 = fma y m01 t0
+let q0 v.f32 = fma z m02 u0
+let r0 v.f32 = fma wvec m03 q0
+let t1 v.f32 = mul x m10
+let u1 v.f32 = fma y m11 t1
+let q1 v.f32 = fma z m12 u1
+let r1 v.f32 = fma wvec m13 q1
+let t2 v.f32 = mul x m20
+let u2 v.f32 = fma y m21 t2
+let q2 v.f32 = fma z m22 u2
+let r2 v.f32 = fma wvec m23 q2
+let t3 v.f32 = mul x m30
+let u3 v.f32 = fma y m31 t3
+let q3 v.f32 = fma z m32 u3
+let r3 v.f32 = fma wvec m33 q3
+out r0 r1 r2 r3
+end
+
+kernel aabb_axis_128
+in amin v.f32
+in amax v.f32
+in bmin v.f32
+in bmax v.f32
+let m0 p.32 = cmp.le amin bmax
+let m1 p.32 = cmp.le bmin amax
+let m p.32 = mask.and m0 m1
+out m
+end
+
+kernel byte_search_128
+in x v.u8
+in target u8
+let t v.u8 = splat target
+let m p.8 = cmp.eq x t
+let r u32 = mask.first m
+out r
+end
+
+kernel newline_count_128
+in x v.u8
+let c u8 = const 10
+let t v.u8 = splat c
+let m p.8 = cmp.eq x t
+let r u32 = mask.count m
+out r
+end
+
+kernel json_structural_128
+in x v.u8
+let c0 u8 = const 123
+let v0 v.u8 = splat c0
+let m0 p.8 = cmp.eq x v0
+let c1 u8 = const 125
+let v1 v.u8 = splat c1
+let m1 p.8 = cmp.eq x v1
+let c2 u8 = const 91
+let v2 v.u8 = splat c2
+let m2 p.8 = cmp.eq x v2
+let c3 u8 = const 93
+let v3 v.u8 = splat c3
+let m3 p.8 = cmp.eq x v3
+let c4 u8 = const 44
+let v4 v.u8 = splat c4
+let m4 p.8 = cmp.eq x v4
+let c5 u8 = const 58
+let v5 v.u8 = splat c5
+let m5 p.8 = cmp.eq x v5
+let a p.8 = mask.or m0 m1
+let b p.8 = mask.or m2 m3
+let c p.8 = mask.or m4 m5
+let d p.8 = mask.or a b
+let r p.8 = mask.or c d
+out r
+end
+
+kernel nibble_lookup_128
+in indices v.u8
+in table v.u8
+let r v.u8 = permute table indices
+out r
+end
+
+kernel hash32_round_128
+in acc v.u32
+in x v.u32
+let p2 u32 = const 2246822519
+let p1 u32 = const 2654435761
+let rot u32 = const 13
+let t v.u32 = mul x p2
+let a v.u32 = add acc t
+let b v.u32 = rol a rot
+let r v.u32 = mul b p1
+out r
+end
+
+kernel hamming_128
+in a v.u32
+in b v.u32
+let d v.u32 = xor a b
+let r u64 = reduce.popcnt d
+out r
+end
+
+kernel bitset_intersection_128
+in a v.u32
+in b v.u32
+let d v.u32 = and a b
+let r u64 = reduce.popcnt d
+out r
+end
+
+kernel byteswap32_128
+in a v.u8
+let r v.u8 = shuffle a a 3 2 1 0 7 6 5 4 11 10 9 8 15 14 13 12
+out r
+end
+
+kernel range_filter_128
+in x v.u32
+in lo u32
+in hi u32
+let l v.u32 = splat lo
+let h v.u32 = splat hi
+let m0 p.32 = cmp.ge x l
+let m1 p.32 = cmp.le x h
+let m p.32 = mask.and m0 m1
+let r u32 = mask.count m
+out m r
+end
+
+kernel range_filter_m4_128
+in x v.u32
+in lo u32
+in hi u32
+let l v.u32 = splat lo
+let h v.u32 = splat hi
+let m0 m.32 = cmp.ge x l
+let m1 m.32 = cmp.le x h
+let m m.32 = mask.and m0 m1
+let r u32 = mask.count m 1
+out m r
+end
+
+profile 256
+
+kernel rgba_bgra_256
+in a v.u8
+let r v.u8 = shuffle a a 2 1 0 3 6 5 4 7 10 9 8 11 14 13 12 15 18 17 16 19 22 21 20 23 26 25 24 27 30 29 28 31
+out r
+end
+
+kernel rgb_luma_256
+in r v.u8
+in g v.u8
+in b v.u8
+let cr u16 = const 77
+let cg u16 = const 150
+let cb u16 = const 29
+let rnd u16 = const 128
+let shift u16 = const 8
+let rlo v.u16 = widen.lo r
+let glo v.u16 = widen.lo g
+let blo v.u16 = widen.lo b
+let trlo v.u16 = mul rlo cr
+let tglo v.u16 = mul glo cg
+let tblo v.u16 = mul blo cb
+let ulo v.u16 = add trlo tglo
+let vlo v.u16 = add ulo tblo
+let qlo v.u16 = add vlo rnd
+let ylo v.u16 = shr qlo shift
+let rhi v.u16 = widen.hi r
+let ghi v.u16 = widen.hi g
+let bhi v.u16 = widen.hi b
+let trhi v.u16 = mul rhi cr
+let tghi v.u16 = mul ghi cg
+let tbhi v.u16 = mul bhi cb
+let uhi v.u16 = add trhi tghi
+let vhi v.u16 = add uhi tbhi
+let qhi v.u16 = add vhi rnd
+let yhi v.u16 = shr qhi shift
+let y v.u8 = pack.trunc ylo yhi
+out y
+end
+
+kernel png_sub_256
+in prev v.u8
+in cur v.u8
+let left v.u8 = align prev cur 28
+let r v.u8 = sub cur left
+out r
+end
+
+kernel png_up_256
+in cur v.u8
+in above v.u8
+let r v.u8 = sub cur above
+out r
+end
+
+kernel png_average_256
+in prev v.u8
+in cur v.u8
+in above v.u8
+let left v.u8 = align prev cur 28
+let one u16 = const 1
+let alo v.u16 = widen.lo left
+let blo v.u16 = widen.lo above
+let slo v.u16 = add alo blo
+let qlo v.u16 = shr slo one
+let ahi v.u16 = widen.hi left
+let bhi v.u16 = widen.hi above
+let shi v.u16 = add ahi bhi
+let qhi v.u16 = shr shi one
+let pred v.u8 = pack.trunc qlo qhi
+let r v.u8 = sub cur pred
+out r
+end
+
+kernel png_paeth_256
+in prev v.u8
+in cur v.u8
+in aboveprev v.u8
+in above v.u8
+let left v.u8 = align prev cur 28
+let upperleft v.u8 = align aboveprev above 28
+let alo v.s16 = widen.lo left
+let blo v.s16 = widen.lo above
+let clo v.s16 = widen.lo upperleft
+let slo v.s16 = add alo blo
+let plo v.s16 = sub slo clo
+let dalo v.s16 = sub plo alo
+let distalo v.s16 = abs dalo
+let dblo v.s16 = sub plo blo
+let distblo v.s16 = abs dblo
+let dclo v.s16 = sub plo clo
+let distclo v.s16 = abs dclo
+let ablo p.16 = cmp.le distalo distblo
+let aclo p.16 = cmp.le distalo distclo
+let bclo p.16 = cmp.le distblo distclo
+let bestaclo v.s16 = select aclo alo clo
+let bestbclo v.s16 = select bclo blo clo
+let predlo v.s16 = select ablo bestaclo bestbclo
+let ahi v.s16 = widen.hi left
+let bhi v.s16 = widen.hi above
+let chi v.s16 = widen.hi upperleft
+let shi v.s16 = add ahi bhi
+let phi v.s16 = sub shi chi
+let dahi v.s16 = sub phi ahi
+let distahi v.s16 = abs dahi
+let dbhi v.s16 = sub phi bhi
+let distbhi v.s16 = abs dbhi
+let dchi v.s16 = sub phi chi
+let distchi v.s16 = abs dchi
+let abhi p.16 = cmp.le distahi distbhi
+let achi p.16 = cmp.le distahi distchi
+let bchi p.16 = cmp.le distbhi distchi
+let bestachi v.s16 = select achi ahi chi
+let bestbchi v.s16 = select bchi bhi chi
+let predhi v.s16 = select abhi bestachi bestbchi
+let pred v.u8 = pack.trunc predlo predhi
+let r v.u8 = sub cur pred
+out r
+end
+
+kernel motion_sad_256
+in a v.u8
+in b v.u8
+let hi v.u8 = max a b
+let lo v.u8 = min a b
+let d v.u8 = sub hi lo
+let r u128 = reduce.sum d
+out r
+end
+
+kernel image_threshold_256
+in a v.u8
+in cut u8
+let black u8 = const 0
+let white u8 = const 255
+let t v.u8 = splat cut
+let lo v.u8 = splat black
+let hi v.u8 = splat white
+let m p.8 = cmp.ge a t
+let r v.u8 = select m hi lo
+out r
+end
+
+kernel stereo_split_256
+in a v.s16
+in b v.s16
+let l v.s16 = unzip.even a b
+let r v.s16 = unzip.odd a b
+out l r
+end
+
+kernel stereo_join_256
+in l v.s16
+in r v.s16
+let a v.s16 = zip.lo l r
+let b v.s16 = zip.hi l r
+out a b
+end
+
+kernel pcm_mix_256
+in a v.s16
+in b v.s16
+let r v.s16 = sat.add a b
+out r
+end
+
+kernel q15_dot_256
+in a v.s16
+in b v.s16
+let r s128 = dot a b
+out r
+end
+
+kernel fir4_256
+in x0 v.f32
+in x1 v.f32
+in x2 v.f32
+in x3 v.f32
+in h0 f32
+in h1 f32
+in h2 f32
+in h3 f32
+let a v.f32 = mul x0 h0
+let b v.f32 = fma x1 h1 a
+let c v.f32 = fma x2 h2 b
+let r v.f32 = fma x3 h3 c
+out r
+end
+
+kernel fft_butterfly_256
+in a0 v.f32
+in a1 v.f32
+in b0 v.f32
+in b1 v.f32
+in wr v.f32
+in wi v.f32
+let ar v.f32 = unzip.even a0 a1
+let ai v.f32 = unzip.odd a0 a1
+let br v.f32 = unzip.even b0 b1
+let bi v.f32 = unzip.odd b0 b1
+let m v.f32 = mul bi wi
+let negm v.f32 = neg m
+let tr v.f32 = fma br wr negm
+let m2 v.f32 = mul bi wr
+let ti v.f32 = fma br wi m2
+let pr v.f32 = add ar tr
+let pi v.f32 = add ai ti
+let qr v.f32 = sub ar tr
+let qi v.f32 = sub ai ti
+let p0 v.f32 = zip.lo pr pi
+let p1 v.f32 = zip.hi pr pi
+let q0 v.f32 = zip.lo qr qi
+let q1 v.f32 = zip.hi qr qi
+out p0 p1 q0 q1
+end
+
+kernel saxpy_256
+in x v.f32
+in y v.f32
+in a f32
+let r v.f32 = fma x a y
+out r
+end
+
+kernel sgemm_row4_256
+in b0 v.f32
+in b1 v.f32
+in b2 v.f32
+in b3 v.f32
+in a0 f32
+in a1 f32
+in a2 f32
+in a3 f32
+in c v.f32
+let c0 v.f32 = fma b0 a0 c
+let c1 v.f32 = fma b1 a1 c0
+let c2 v.f32 = fma b2 a2 c1
+let r v.f32 = fma b3 a3 c2
+out r
+end
+
+kernel sdot_256
+in a v.f32
+in b v.f32
+let r f32 = dot a b
+out r
+end
+
+kernel jacobi2d_256
+in c v.f32
+in n v.f32
+in s v.f32
+in e v.f32
+in w v.f32
+let a f32 = const 0.2
+let v0 v.f32 = add n s
+let v1 v.f32 = add e w
+let v2 v.f32 = add v0 v1
+let v3 v.f32 = add v2 c
+let r v.f32 = mul v3 a
+out r
+end
+
+kernel particle_step_256
+in x v.f32
+in v v.f32
+in a v.f32
+in dt f32
+let nv v.f32 = fma a dt v
+let nx v.f32 = fma nv dt x
+out nx nv
+end
+
+kernel transform4_256
+in x v.f32
+in y v.f32
+in z v.f32
+in wvec v.f32
+in m00 f32
+in m01 f32
+in m02 f32
+in m03 f32
+in m10 f32
+in m11 f32
+in m12 f32
+in m13 f32
+in m20 f32
+in m21 f32
+in m22 f32
+in m23 f32
+in m30 f32
+in m31 f32
+in m32 f32
+in m33 f32
+let t0 v.f32 = mul x m00
+let u0 v.f32 = fma y m01 t0
+let q0 v.f32 = fma z m02 u0
+let r0 v.f32 = fma wvec m03 q0
+let t1 v.f32 = mul x m10
+let u1 v.f32 = fma y m11 t1
+let q1 v.f32 = fma z m12 u1
+let r1 v.f32 = fma wvec m13 q1
+let t2 v.f32 = mul x m20
+let u2 v.f32 = fma y m21 t2
+let q2 v.f32 = fma z m22 u2
+let r2 v.f32 = fma wvec m23 q2
+let t3 v.f32 = mul x m30
+let u3 v.f32 = fma y m31 t3
+let q3 v.f32 = fma z m32 u3
+let r3 v.f32 = fma wvec m33 q3
+out r0 r1 r2 r3
+end
+
+kernel aabb_axis_256
+in amin v.f32
+in amax v.f32
+in bmin v.f32
+in bmax v.f32
+let m0 p.32 = cmp.le amin bmax
+let m1 p.32 = cmp.le bmin amax
+let m p.32 = mask.and m0 m1
+out m
+end
+
+kernel byte_search_256
+in x v.u8
+in target u8
+let t v.u8 = splat target
+let m p.8 = cmp.eq x t
+let r u32 = mask.first m
+out r
+end
+
+kernel newline_count_256
+in x v.u8
+let c u8 = const 10
+let t v.u8 = splat c
+let m p.8 = cmp.eq x t
+let r u32 = mask.count m
+out r
+end
+
+kernel json_structural_256
+in x v.u8
+let c0 u8 = const 123
+let v0 v.u8 = splat c0
+let m0 p.8 = cmp.eq x v0
+let c1 u8 = const 125
+let v1 v.u8 = splat c1
+let m1 p.8 = cmp.eq x v1
+let c2 u8 = const 91
+let v2 v.u8 = splat c2
+let m2 p.8 = cmp.eq x v2
+let c3 u8 = const 93
+let v3 v.u8 = splat c3
+let m3 p.8 = cmp.eq x v3
+let c4 u8 = const 44
+let v4 v.u8 = splat c4
+let m4 p.8 = cmp.eq x v4
+let c5 u8 = const 58
+let v5 v.u8 = splat c5
+let m5 p.8 = cmp.eq x v5
+let a p.8 = mask.or m0 m1
+let b p.8 = mask.or m2 m3
+let c p.8 = mask.or m4 m5
+let d p.8 = mask.or a b
+let r p.8 = mask.or c d
+out r
+end
+
+kernel nibble_lookup_256
+in indices v.u8
+in table v.u8
+let r v.u8 = permute table indices
+out r
+end
+
+kernel hash32_round_256
+in acc v.u32
+in x v.u32
+let p2 u32 = const 2246822519
+let p1 u32 = const 2654435761
+let rot u32 = const 13
+let t v.u32 = mul x p2
+let a v.u32 = add acc t
+let b v.u32 = rol a rot
+let r v.u32 = mul b p1
+out r
+end
+
+kernel hamming_256
+in a v.u32
+in b v.u32
+let d v.u32 = xor a b
+let r u128 = reduce.popcnt d
+out r
+end
+
+kernel bitset_intersection_256
+in a v.u32
+in b v.u32
+let d v.u32 = and a b
+let r u128 = reduce.popcnt d
+out r
+end
+
+kernel byteswap32_256
+in a v.u8
+let r v.u8 = shuffle a a 3 2 1 0 7 6 5 4 11 10 9 8 15 14 13 12 19 18 17 16 23 22 21 20 27 26 25 24 31 30 29 28
+out r
+end
+
+kernel range_filter_256
+in x v.u32
+in lo u32
+in hi u32
+let l v.u32 = splat lo
+let h v.u32 = splat hi
+let m0 p.32 = cmp.ge x l
+let m1 p.32 = cmp.le x h
+let m p.32 = mask.and m0 m1
+let r u32 = mask.count m
+out m r
+end
+
+kernel range_filter_m4_256
+in x v.u32
+in lo u32
+in hi u32
+let l v.u32 = splat lo
+let h v.u32 = splat hi
+let m0 m.32 = cmp.ge x l
+let m1 m.32 = cmp.le x h
+let m m.32 = mask.and m0 m1
+let r u32 = mask.count m 1
+out m r
+end

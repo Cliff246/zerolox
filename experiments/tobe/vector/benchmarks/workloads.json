@@ -1,0 +1,436 @@
+[
+  {
+    "kernel": "rgba_bgra_128",
+    "workload": "rgba_bgra",
+    "category": "image",
+    "profile": 128,
+    "description": "RGBA to BGRA, byte channel swizzle"
+  },
+  {
+    "kernel": "rgb_luma_128",
+    "workload": "rgb_luma",
+    "category": "image",
+    "profile": 128,
+    "description": "planar RGB to approximate full-range luma, fixed coefficients"
+  },
+  {
+    "kernel": "png_sub_128",
+    "workload": "png_sub",
+    "category": "codec",
+    "profile": 128,
+    "description": "PNG Sub encoder with previous raw block, RGBA bytes"
+  },
+  {
+    "kernel": "png_up_128",
+    "workload": "png_up",
+    "category": "codec",
+    "profile": 128,
+    "description": "PNG Up encoder"
+  },
+  {
+    "kernel": "png_average_128",
+    "workload": "png_average",
+    "category": "codec",
+    "profile": 128,
+    "description": "PNG Average encoder with widened sum"
+  },
+  {
+    "kernel": "png_paeth_128",
+    "workload": "png_paeth",
+    "category": "codec",
+    "profile": 128,
+    "description": "PNG Paeth encoder with exact tie priority a,b,c"
+  },
+  {
+    "kernel": "motion_sad_128",
+    "workload": "motion_sad",
+    "category": "codec",
+    "profile": 128,
+    "description": "video motion estimation sum of absolute byte differences"
+  },
+  {
+    "kernel": "image_threshold_128",
+    "workload": "image_threshold",
+    "category": "image",
+    "profile": 128,
+    "description": "binary threshold image segmentation"
+  },
+  {
+    "kernel": "stereo_split_128",
+    "workload": "stereo_split",
+    "category": "dsp",
+    "profile": 128,
+    "description": "interleaved PCM to two channels"
+  },
+  {
+    "kernel": "stereo_join_128",
+    "workload": "stereo_join",
+    "category": "dsp",
+    "profile": 128,
+    "description": "two channels to interleaved PCM"
+  },
+  {
+    "kernel": "pcm_mix_128",
+    "workload": "pcm_mix",
+    "category": "dsp",
+    "profile": 128,
+    "description": "two PCM16 streams with saturating mix"
+  },
+  {
+    "kernel": "q15_dot_128",
+    "workload": "q15_dot",
+    "category": "dsp",
+    "profile": 128,
+    "description": "Q15 correlation / integer dot product, full-width result"
+  },
+  {
+    "kernel": "fir4_128",
+    "workload": "fir4",
+    "category": "dsp",
+    "profile": 128,
+    "description": "4-tap FIR across adjacent sample windows, fused accumulation"
+  },
+  {
+    "kernel": "fft_butterfly_128",
+    "workload": "fft_butterfly",
+    "category": "dsp",
+    "profile": 128,
+    "description": "complex FFT butterfly with real/imaginary twiddle vectors"
+  },
+  {
+    "kernel": "saxpy_128",
+    "workload": "saxpy",
+    "category": "numerical",
+    "profile": 128,
+    "description": "BLAS y = a*x + y, fused"
+  },
+  {
+    "kernel": "sgemm_row4_128",
+    "workload": "sgemm_row4",
+    "category": "numerical",
+    "profile": 128,
+    "description": "one packed matrix microkernel row, four k updates"
+  },
+  {
+    "kernel": "sdot_128",
+    "workload": "sdot",
+    "category": "numerical",
+    "profile": 128,
+    "description": "ordered floating-point dot block"
+  },
+  {
+    "kernel": "jacobi2d_128",
+    "workload": "jacobi2d",
+    "category": "numerical",
+    "profile": 128,
+    "description": "five-point Jacobi stencil (north/south/east/west/center)"
+  },
+  {
+    "kernel": "particle_step_128",
+    "workload": "particle_step",
+    "category": "graphics",
+    "profile": 128,
+    "description": "semi-implicit Euler particle integration across one SoA coordinate"
+  },
+  {
+    "kernel": "transform4_128",
+    "workload": "transform4",
+    "category": "graphics",
+    "profile": 128,
+    "description": "4x4 homogeneous transform of SoA vertex positions"
+  },
+  {
+    "kernel": "aabb_axis_128",
+    "workload": "aabb_axis",
+    "category": "graphics",
+    "profile": 128,
+    "description": "1D overlap for broadphase AABB pairs"
+  },
+  {
+    "kernel": "byte_search_128",
+    "workload": "byte_search",
+    "category": "text",
+    "profile": 128,
+    "description": "memchr first matching byte in a block"
+  },
+  {
+    "kernel": "newline_count_128",
+    "workload": "newline_count",
+    "category": "text",
+    "profile": 128,
+    "description": "line delimiter count in text or CSV"
+  },
+  {
+    "kernel": "json_structural_128",
+    "workload": "json_structural",
+    "category": "text",
+    "profile": 128,
+    "description": "JSON stage-1 punctuation classifier only, before quote handling"
+  },
+  {
+    "kernel": "nibble_lookup_128",
+    "workload": "nibble_lookup",
+    "category": "text",
+    "profile": 128,
+    "description": "lookup of pre-extracted nibble into a hex ASCII table"
+  },
+  {
+    "kernel": "hash32_round_128",
+    "workload": "hash32_round",
+    "category": "bitwork",
+    "profile": 128,
+    "description": "xxHash32 vectorized independent accumulator rounds"
+  },
+  {
+    "kernel": "hamming_128",
+    "workload": "hamming",
+    "category": "bitwork",
+    "profile": 128,
+    "description": "Hamming distance between packed bitsets"
+  },
+  {
+    "kernel": "bitset_intersection_128",
+    "workload": "bitset_intersection",
+    "category": "bitwork",
+    "profile": 128,
+    "description": "set-intersection cardinality (bitset AND then popcount)"
+  },
+  {
+    "kernel": "byteswap32_128",
+    "workload": "byteswap32",
+    "category": "bitwork",
+    "profile": 128,
+    "description": "network byte order conversion, packed 32-bit words"
+  },
+  {
+    "kernel": "range_filter_128",
+    "workload": "range_filter",
+    "category": "database",
+    "profile": 128,
+    "description": "columnar unsigned integer range predicate"
+  },
+  {
+    "kernel": "range_filter_m4_128",
+    "workload": "range_filter_m4",
+    "category": "mask_variant",
+    "profile": 128,
+    "description": "same columnar range filter, four-bit boolean field result"
+  },
+  {
+    "kernel": "rgba_bgra_256",
+    "workload": "rgba_bgra",
+    "category": "image",
+    "profile": 256,
+    "description": "RGBA to BGRA, byte channel swizzle"
+  },
+  {
+    "kernel": "rgb_luma_256",
+    "workload": "rgb_luma",
+    "category": "image",
+    "profile": 256,
+    "description": "planar RGB to approximate full-range luma, fixed coefficients"
+  },
+  {
+    "kernel": "png_sub_256",
+    "workload": "png_sub",
+    "category": "codec",
+    "profile": 256,
+    "description": "PNG Sub encoder with previous raw block, RGBA bytes"
+  },
+  {
+    "kernel": "png_up_256",
+    "workload": "png_up",
+    "category": "codec",
+    "profile": 256,
+    "description": "PNG Up encoder"
+  },
+  {
+    "kernel": "png_average_256",
+    "workload": "png_average",
+    "category": "codec",
+    "profile": 256,
+    "description": "PNG Average encoder with widened sum"
+  },
+  {
+    "kernel": "png_paeth_256",
+    "workload": "png_paeth",
+    "category": "codec",
+    "profile": 256,
+    "description": "PNG Paeth encoder with exact tie priority a,b,c"
+  },
+  {
+    "kernel": "motion_sad_256",
+    "workload": "motion_sad",
+    "category": "codec",
+    "profile": 256,
+    "description": "video motion estimation sum of absolute byte differences"
+  },
+  {
+    "kernel": "image_threshold_256",
+    "workload": "image_threshold",
+    "category": "image",
+    "profile": 256,
+    "description": "binary threshold image segmentation"
+  },
+  {
+    "kernel": "stereo_split_256",
+    "workload": "stereo_split",
+    "category": "dsp",
+    "profile": 256,
+    "description": "interleaved PCM to two channels"
+  },
+  {
+    "kernel": "stereo_join_256",
+    "workload": "stereo_join",
+    "category": "dsp",
+    "profile": 256,
+    "description": "two channels to interleaved PCM"
+  },
+  {
+    "kernel": "pcm_mix_256",
+    "workload": "pcm_mix",
+    "category": "dsp",
+    "profile": 256,
+    "description": "two PCM16 streams with saturating mix"
+  },
+  {
+    "kernel": "q15_dot_256",
+    "workload": "q15_dot",
+    "category": "dsp",
+    "profile": 256,
+    "description": "Q15 correlation / integer dot product, full-width result"
+  },
+  {
+    "kernel": "fir4_256",
+    "workload": "fir4",
+    "category": "dsp",
+    "profile": 256,
+    "description": "4-tap FIR across adjacent sample windows, fused accumulation"
+  },
+  {
+    "kernel": "fft_butterfly_256",
+    "workload": "fft_butterfly",
+    "category": "dsp",
+    "profile": 256,
+    "description": "complex FFT butterfly with real/imaginary twiddle vectors"
+  },
+  {
+    "kernel": "saxpy_256",
+    "workload": "saxpy",
+    "category": "numerical",
+    "profile": 256,
+    "description": "BLAS y = a*x + y, fused"
+  },
+  {
+    "kernel": "sgemm_row4_256",
+    "workload": "sgemm_row4",
+    "category": "numerical",
+    "profile": 256,
+    "description": "one packed matrix microkernel row, four k updates"
+  },
+  {
+    "kernel": "sdot_256",
+    "workload": "sdot",
+    "category": "numerical",
+    "profile": 256,
+    "description": "ordered floating-point dot block"
+  },
+  {
+    "kernel": "jacobi2d_256",
+    "workload": "jacobi2d",
+    "category": "numerical",
+    "profile": 256,
+    "description": "five-point Jacobi stencil (north/south/east/west/center)"
+  },
+  {
+    "kernel": "particle_step_256",
+    "workload": "particle_step",
+    "category": "graphics",
+    "profile": 256,
+    "description": "semi-implicit Euler particle integration across one SoA coordinate"
+  },
+  {
+    "kernel": "transform4_256",
+    "workload": "transform4",
+    "category": "graphics",
+    "profile": 256,
+    "description": "4x4 homogeneous transform of SoA vertex positions"
+  },
+  {
+    "kernel": "aabb_axis_256",
+    "workload": "aabb_axis",
+    "category": "graphics",
+    "profile": 256,
+    "description": "1D overlap for broadphase AABB pairs"
+  },
+  {
+    "kernel": "byte_search_256",
+    "workload": "byte_search",
+    "category": "text",
+    "profile": 256,
+    "description": "memchr first matching byte in a block"
+  },
+  {
+    "kernel": "newline_count_256",
+    "workload": "newline_count",
+    "category": "text",
+    "profile": 256,
+    "description": "line delimiter count in text or CSV"
+  },
+  {
+    "kernel": "json_structural_256",
+    "workload": "json_structural",
+    "category": "text",
+    "profile": 256,
+    "description": "JSON stage-1 punctuation classifier only, before quote handling"
+  },
+  {
+    "kernel": "nibble_lookup_256",
+    "workload": "nibble_lookup",
+    "category": "text",
+    "profile": 256,
+    "description": "lookup of pre-extracted nibble into a hex ASCII table"
+  },
+  {
+    "kernel": "hash32_round_256",
+    "workload": "hash32_round",
+    "category": "bitwork",
+    "profile": 256,
+    "description": "xxHash32 vectorized independent accumulator rounds"
+  },
+  {
+    "kernel": "hamming_256",
+    "workload": "hamming",
+    "category": "bitwork",
+    "profile": 256,
+    "description": "Hamming distance between packed bitsets"
+  },
+  {
+    "kernel": "bitset_intersection_256",
+    "workload": "bitset_intersection",
+    "category": "bitwork",
+    "profile": 256,
+    "description": "set-intersection cardinality (bitset AND then popcount)"
+  },
+  {
+    "kernel": "byteswap32_256",
+    "workload": "byteswap32",
+    "category": "bitwork",
+    "profile": 256,
+    "description": "network byte order conversion, packed 32-bit words"
+  },
+  {
+    "kernel": "range_filter_256",
+    "workload": "range_filter",
+    "category": "database",
+    "profile": 256,
+    "description": "columnar unsigned integer range predicate"
+  },
+  {
+    "kernel": "range_filter_m4_256",
+    "workload": "range_filter_m4",
+    "category": "mask_variant",
+    "profile": 256,
+    "description": "same columnar range filter, four-bit boolean field result"
+  }
+]
